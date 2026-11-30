@@ -87,6 +87,17 @@ export default function ReadScreen() {
         <ThemedText themeColor="textSecondary">Couldn’t load this chapter: {error.message}</ThemedText>
       ) : !verses ? (
         <ActivityIndicator style={styles.loading} />
+      ) : verses.length === 0 ? (
+        <ThemedView type="backgroundElement" style={styles.notice}>
+          <ThemedText type="smallBold">
+            {getTranslation(translation).coverage === 'nt'
+              ? `${getTranslation(translation).name} has only the New Testament.`
+              : `${getBook(book).name} ${chapter} isn’t in this version.`}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Choose another version with Version ▾ to read {getBook(book).name}.
+          </ThemedText>
+        </ThemedView>
       ) : (
         <View onLayout={onListLayout}>
           {verses.map((v) => {
@@ -127,6 +138,12 @@ export default function ReadScreen() {
             );
           })}
         </View>
+      )}
+
+      {!!getTranslation(translation).notice && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
+          {getTranslation(translation).notice}
+        </ThemedText>
       )}
 
       <NotesList
@@ -186,6 +203,8 @@ function NotesList({
 }
 
 const styles = StyleSheet.create({
+  notice: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
+  credit: { fontSize: 11, lineHeight: 16, marginTop: Spacing.three },
   versionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   heading: { fontFamily: Fonts.serif },

@@ -1,8 +1,12 @@
 import cuvs from '@/data/bibles/cuvs';
 import cuvt from '@/data/bibles/cuvt';
+import feb from '@/data/bibles/feb';
 import kjv from '@/data/bibles/kjv';
 import lsg from '@/data/bibles/lsg';
+import occbs from '@/data/bibles/occbs';
+import occbt from '@/data/bibles/occbt';
 import rv1909 from '@/data/bibles/rv1909';
+import wcb from '@/data/bibles/wcb';
 import web from '@/data/bibles/web';
 
 import type { Translation } from './types';
@@ -48,6 +52,54 @@ export const TRANSLATIONS: Translation[] = [
     license: 'Public domain',
     source: 'eBible.org cmn-cu89t',
     load: cuvt,
+  },
+  {
+    id: 'occbs',
+    abbreviation: '当代译本',
+    name: 'Biblica® 圣经当代译本开放资源 Open Chinese Contemporary Bible (简体)',
+    language: 'zh-Hans',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org cmncbs',
+    notice:
+      'Biblica® 圣经当代译本™开放资源 版权所有 © 1979, 2005, 2007, 2011, 2022 Biblica, Inc. ' +
+      'Biblica® Open Chinese Contemporary Bible™ (Simplified Script), © Biblica, Inc. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Unmodified text from eBible.org.',
+    load: occbs,
+  },
+  {
+    id: 'occbt',
+    abbreviation: '當代譯本',
+    name: 'Biblica® 聖經當代譯本開放資源 Open Chinese Contemporary Bible (繁體)',
+    language: 'zh-Hant',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org cmncbt',
+    notice:
+      'Biblica® 聖經當代譯本™開放資源 版權所有 © 1979, 2005, 2007, 2012, 2023 Biblica, Inc. ' +
+      'Biblica® Open Chinese Contemporary Bible™ (Traditional Script), © Biblica, Inc. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Unmodified text from eBible.org.',
+    load: occbt,
+  },
+  {
+    id: 'wcb',
+    abbreviation: '世界中文',
+    name: '世界中文圣经 World Chinese Bible (简体, translation draft)',
+    language: 'zh-Hans',
+    license: 'Public domain',
+    source: 'eBible.org cmnswcb',
+    load: wcb,
+  },
+  {
+    id: 'feb',
+    abbreviation: '易读圣经',
+    name: '免费的易读圣经 Free Easy-to-read Bible (简体, New Testament)',
+    language: 'zh-Hans',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org cmnfeb',
+    coverage: 'nt',
+    notice:
+      '免费的易读圣经 Free Easy-to-read Bible © 2022 Free Bible Ministry, Inc. Developed from the Free Bible Version. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Text from eBible.org.',
+    load: feb,
   },
   {
     id: 'lsg',

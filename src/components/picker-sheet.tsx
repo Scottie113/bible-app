@@ -36,7 +36,8 @@ export function PickerSheet({ visible, title, hint, options, selected, mode, onC
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
       <ThemedView style={styles.sheet}>
-        <SafeAreaView edges={['bottom']}>
+        {/* The list shrinks to fit and scrolls, so every option is reachable on short screens. */}
+        <SafeAreaView edges={['bottom']} style={styles.shrink}>
           <View style={styles.header}>
             <ThemedText type="smallBold" style={styles.title}>
               {title}
@@ -50,7 +51,7 @@ export function PickerSheet({ visible, title, hint, options, selected, mode, onC
               {hint}
             </ThemedText>
           )}
-          <ScrollView contentContainerStyle={styles.list}>
+          <ScrollView style={styles.shrink} contentContainerStyle={styles.list}>
             {options.map((o) => {
               const on = selected.includes(o.id);
               return (
@@ -95,7 +96,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: Spacing.four,
     borderTopRightRadius: Spacing.four,
     paddingTop: Spacing.three,
+    flexShrink: 1,
   },
+  shrink: { flexShrink: 1, minHeight: 0 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.four },
   title: { flex: 1, fontSize: 17 },
   hint: { paddingHorizontal: Spacing.four, paddingTop: Spacing.one },

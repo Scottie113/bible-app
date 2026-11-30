@@ -162,12 +162,29 @@ export default function OriginalScreen() {
                       {t.abbreviation}
                       {'  '}
                     </ThemedText>
-                    {text || <ThemedText themeColor="textSecondary">—</ThemedText>}
+                    {text || (
+                      <ThemedText themeColor="textSecondary">
+                        {t.coverage === 'nt' && book < 40 ? '(New Testament only)' : '—'}
+                      </ThemedText>
+                    )}
                   </ThemedText>
                 );
               })}
             </ThemedView>
           ))}
+        </View>
+      )}
+
+      {compare.some((id) => getTranslation(id).notice) && (
+        <View style={styles.credits}>
+          {compare
+            .map(getTranslation)
+            .filter((t) => t.notice)
+            .map((t) => (
+              <ThemedText key={t.id} type="small" themeColor="textSecondary" style={styles.credit}>
+                {t.notice}
+              </ThemedText>
+            ))}
         </View>
       )}
 
@@ -206,6 +223,8 @@ function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: (
 
 const styles = StyleSheet.create({
   controls: { gap: Spacing.two },
+  credits: { gap: Spacing.two, marginTop: Spacing.three },
+  credit: { fontSize: 11, lineHeight: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   toggle: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.three, borderRadius: Spacing.three },
   heading: { fontFamily: Fonts.serif },

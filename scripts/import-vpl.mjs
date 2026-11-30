@@ -3,7 +3,10 @@
  * Convert an eBible.org "verse per line" file (…_vpl.txt) into the app's
  * per-book JSON files.
  *
- *   node scripts/import-vpl.mjs <translation-id> <path/to/xxx_vpl.txt>
+ *   node scripts/import-vpl.mjs <translation-id> <path/to/xxx_vpl.txt> [--partial]
+ *
+ * --partial: the translation has only some books (e.g. New Testament only);
+ * missing books are written as empty and not reported as errors.
  *
  * Output: src/data/bibles/<id>/<BB>.json  — an array of chapters, each an
  * array of verse strings (index 0 = verse 1; "" if a verse is missing),
@@ -16,7 +19,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [, , id, file] = process.argv;
+const [, , id, file, flag] = process.argv;
+const partial = flag === '--partial';
 if (!id || !file || !/^[a-z0-9-]+$/.test(id)) {
   console.error('usage: node scripts/import-vpl.mjs <translation-id> <file_vpl.txt>');
   process.exit(1);
@@ -66,7 +70,8 @@ const problems = [];
 for (const book of books) {
   const chapters = data.get(book.id);
   if (!chapters) {
-    problems.push(`${book.code}: missing`);
+    if (partial) writeFileSync(join(outDir, `${String(book.id).padStart(2, '0')}.json`), '[]');
+    else problems.push(`${book.code}: missing`);
     continue;
   }
   if (chapters.length !== book.chapters) {
@@ -95,4 +100,4 @@ writeFileSync(
     `const loaders: BookLoaders = {\n${loaders}\n};\n\nexport default loaders;\n`,
 );
 
-console.log(`${id}: ${kept} verses in 66 books written to ${outDir} (${skipped} other-book verses skipped)`);
+console.log(`${id}: ${kept} verses in ${data.size} books written to ${outDir} (${skipped} other-book verses skipped)`);

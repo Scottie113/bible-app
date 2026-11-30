@@ -138,8 +138,10 @@ so it lines up with the translations.
 ## Adding a translation
 
 1. Download the "verse per line" zip for a public-domain translation from
-   `https://ebible.org/Scriptures/<id>_vpl.zip` and check its `_about.htm` for the license.
-2. `npm run import-bible -- <short-id> path/to/<id>_vpl.txt`
+   `https://ebible.org/Scriptures/<id>_vpl.zip` and check its `_about.htm` for the license
+   (also the `Redistributable` column of https://ebible.org/Scriptures/translations.csv).
+2. `npm run import-bible -- <short-id> path/to/<id>_vpl.txt` (add `--partial` for e.g. New Testament-only editions,
+   and set `coverage: 'nt'` on its entry)
 3. Add an entry to `src/bible/translations.ts`.
 
 The script keeps the 66 Protestant-canon books and checks chapter counts.
@@ -162,6 +164,9 @@ node scripts/import-step.mjs path/to/folder
 | King James Version (1769) | Public domain (Crown patent applies only in the UK) | eBible.org `eng-kjv2006` |
 | World English Bible | Public domain ("World English Bible" is a trademark: keep the name only if the text is unchanged) | eBible.org `eng-web` |
 | 和合本 Chinese Union Version (Simplified, Traditional) | Public domain | eBible.org `cmn-cu89s`, `cmn-cu89t` |
+| Biblica® 圣经当代译本开放资源 / 聖經當代譯本開放資源 Open Chinese Contemporary Bible (Simplified, Traditional) | **CC BY-SA 4.0 — credit required, text unmodified, keep the Biblica® trademark intact** | eBible.org `cmncbs`, `cmncbt` |
+| 世界中文圣经 World Chinese Bible (Simplified; publisher calls it a translation draft) | Public domain | eBible.org `cmnswcb` |
+| 免费的易读圣经 Free Easy-to-read Bible (Simplified, New Testament only) | **CC BY-SA 4.0 — credit required** | eBible.org `cmnfeb` |
 | Louis Segond 1910 | Public domain | eBible.org `fraLSG` |
 | Reina-Valera 1909 | Public domain | eBible.org `spaRV1909` |
 | Hebrew OT (Leningrad Codex), Greek NT (Nestle-Aland + variants), word meanings, lexicons | **CC BY 4.0 — credit required** | STEPBible.org (Tyndale House, Cambridge) |
@@ -171,6 +176,10 @@ node scripts/import-step.mjs path/to/folder
 
 STEPBible data is CC BY: the app must show "STEPBible.org" credit (it does, in the word panel) and
 keep it in any about/credits screen.
+
+The app shows each CC BY-SA edition's credit under the text wherever it is used (Read tab, Original tab).
+Chinese editions marked *not redistributable* in eBible's catalog (新译本 CNV, 圣经普通话本 ERV) and
+publisher-only editions (思高, RCUV, CSB, 呂振中, …) need written permission before they can be added.
 
 Only add texts that are public domain or openly licensed. NIV, ESV, NKJV, NASB, Reina-Valera 1960
 and the revised Chinese Union Version are copyrighted.

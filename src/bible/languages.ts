@@ -11,7 +11,7 @@ export type AppLanguage = 'en' | 'zh' | 'es' | 'fr';
 
 export const APP_LANGUAGES: { id: AppLanguage; label: string; detail: string }[] = [
   { id: 'en', label: 'English', detail: 'KJV, World English Bible' },
-  { id: 'zh', label: '中文', detail: '和合本 (简体 / 繁體)' },
+  { id: 'zh', label: '中文', detail: '和合本 · 当代译本 · 世界中文圣经 · 易读圣经 (简体 / 繁體)' },
   { id: 'es', label: 'Español', detail: 'Reina-Valera 1909' },
   { id: 'fr', label: 'Français', detail: 'Louis Segond 1910 · sens des mots : Darby' },
 ];

@@ -17,5 +17,9 @@ export type Translation = {
   language: string;
   license: string;
   source: string;
+  /** Copyright/license credit the license requires us to show with the text (e.g. CC BY-SA). */
+  notice?: string;
+  /** Set when the translation covers only part of the Bible. */
+  coverage?: 'nt';
   load: BookLoaders;
 };
