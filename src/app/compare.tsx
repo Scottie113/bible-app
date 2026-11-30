@@ -4,7 +4,6 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { getBook } from '@/bible/books';
 import {
   LANGUAGE_LABEL,
-  MEANING_LANGUAGES,
   languageOf,
   useMeanings,
   useOriginalChapter,
@@ -13,10 +12,12 @@ import {
 } from '@/bible/original';
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapters } from '@/bible/source';
-import { getTranslation, TRANSLATIONS } from '@/bible/translations';
+import { meaningsFor, translationsFor } from '@/bible/languages';
+import { getTranslation } from '@/bible/translations';
 import { formatRef } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
 import { InterlinearVerse, type InterlinearOptions } from '@/components/interlinear-verse';
+import { LanguagePicker } from '@/components/language-picker';
 import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
 import { Screen } from '@/components/screen';
@@ -33,21 +34,32 @@ import { Fonts, Spacing } from '@/constants/theme';
  * translated that way.
  */
 export default function OriginalScreen() {
-  const { book, chapter, compare, setCompareList, show } = useReadingLocation();
+  const {
+    book,
+    chapter,
+    compare,
+    setCompareList,
+    show,
+    language: readerLanguage,
+    meaning,
+    setMeaning,
+  } = useReadingLocation();
   const language = languageOf(book);
   const original = useOriginalChapter(book, chapter);
   const translations = useChapters(compare, book, chapter);
-  const [options, setOptions] = useState<InterlinearOptions>({ showTranslit: true, meaning: 'en' });
-  const meanings = useMeanings(options.meaning, book, chapter);
+  const [showTranslit, setShowTranslit] = useState(true);
+  const options: InterlinearOptions = { showTranslit, meaning };
+  const meanings = useMeanings(meaning, book, chapter);
+  const meaningChoices = meaningsFor(readerLanguage);
   const [picker, setPicker] = useState<'versions' | 'meaning' | null>(null);
-  const meaningLabel = MEANING_LANGUAGES.find((m) => m.id === options.meaning)?.label ?? 'English';
+  const meaningLabel = meaningChoices.find((m) => m.id === meaning)?.label ?? meaning;
   const [picked, setPicked] = useState<{ verse: number; word: Word } | null>(null);
   const { scrollRef, focused: highlight, onListLayout, onVerseLayout } = useVerseScroll();
 
   const onPressWord = useCallback((verse: number, word: Word) => setPicked({ verse, word }), []);
 
   const loaded =
-    original.verses && compare.every((id) => translations[id]) && (options.meaning === 'en' || options.meaning === 'none' || meanings);
+    original.verses && compare.every((id) => translations[id]) && (meaning === 'en' || meaning === 'none' || meanings);
   const verseCount = Math.max(
     original.verses?.length ?? 0,
     ...compare.map((id) => translations[id]?.verses?.length ?? 0),
@@ -58,6 +70,9 @@ export default function OriginalScreen() {
       <ChapterHeader />
 
       <View style={styles.controls}>
+        <View style={styles.row}>
+          <LanguagePicker />
+        </View>
         <ThemedText type="small" themeColor="textSecondary">
           Compare the {LANGUAGE_LABEL[language]} with:
         </ThemedText>
@@ -76,8 +91,8 @@ export default function OriginalScreen() {
           <SelectedChip label={meaningLabel} />
           <Toggle
             label="Pronunciation"
-            on={options.showTranslit}
-            onPress={() => setOptions({ ...options, showTranslit: !options.showTranslit })}
+            on={showTranslit}
+            onPress={() => setShowTranslit(!showTranslit)}
           />
         </View>
       </View>
@@ -87,7 +102,7 @@ export default function OriginalScreen() {
         title="Versions to compare"
         hint={`Shown under each verse, below the ${LANGUAGE_LABEL[language]}. Pick as many as you like.`}
         mode="many"
-        options={TRANSLATIONS.map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
+        options={translationsFor(readerLanguage).map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
         selected={compare}
         onChange={setCompareList}
         onClose={() => setPicker(null)}
@@ -95,11 +110,11 @@ export default function OriginalScreen() {
       <PickerSheet
         visible={picker === 'meaning'}
         title="Meaning under each word"
-        hint="One language at a time. Except English, it shows the word(s) that Bible used for each Hebrew/Greek word; · means it has no word for it."
+        hint="Except English, it shows the word(s) a Bible in your language used for each Hebrew/Greek word; · means it has no word for it. Change the language with Language ▾."
         mode="one"
-        options={MEANING_LANGUAGES}
-        selected={[options.meaning]}
-        onChange={([id]) => setOptions({ ...options, meaning: id as MeaningLanguage })}
+        options={meaningChoices}
+        selected={[meaning]}
+        onChange={([id]) => setMeaning(id as MeaningLanguage)}
         onClose={() => setPicker(null)}
       />
 
@@ -160,7 +175,7 @@ export default function OriginalScreen() {
         word={picked?.word ?? null}
         language={language}
         meaning={
-          picked && options.meaning !== 'en' && options.meaning !== 'none'
+          picked && meaning !== 'en' && meaning !== 'none'
             ? { label: meaningLabel, text: meanings?.[picked.verse - 1]?.[picked.word.index] ?? '' }
             : null
         }

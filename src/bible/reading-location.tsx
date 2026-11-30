@@ -1,10 +1,15 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useAccount, useStoreState } from '@/sync/account';
 
 import { BOOKS, getBook } from './books';
+import { DEFAULT_LANGUAGE, fitToLanguage, isAppLanguage, languageOfTranslation, type AppLanguage } from './languages';
+import type { MeaningLanguage } from './original';
 import { DEFAULT_TRANSLATION, TRANSLATIONS } from './translations';
 import type { VerseRef } from './verse-id';
+
+const LANGUAGE_KEY = 'bible-app/v1/language';
 
 /**
  * Where the reader is (book + chapter) and which translations are chosen.
@@ -14,8 +19,12 @@ import type { VerseRef } from './verse-id';
 type ReadingLocation = {
   book: number;
   chapter: number;
+  /** The reader's language: limits the versions offered and the word-meaning language. */
+  language: AppLanguage;
   translation: string;
   compare: string[];
+  /** Language of the meaning shown under each Hebrew/Greek word (Original tab). */
+  meaning: MeaningLanguage;
   /** A verse a screen should scroll to and highlight; `key` changes on every request. */
   focus: { verse: number; key: number } | null;
   goTo: (book: number, chapter: number) => void;
@@ -27,6 +36,9 @@ type ReadingLocation = {
   toggleCompare: (id: string) => void;
   /** Replace the list of translations shown under the Hebrew/Greek. */
   setCompareList: (ids: string[]) => void;
+  /** Switch language; versions and meaning switch to ones in that language. */
+  setLanguage: (language: AppLanguage) => void;
+  setMeaning: (meaning: MeaningLanguage) => void;
 };
 
 const Context = createContext<ReadingLocation | null>(null);
@@ -36,6 +48,8 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
   const [translation, setTranslationState] = useState(DEFAULT_TRANSLATION);
   // Translations shown under the Hebrew/Greek on the Original tab.
   const [compare, setCompare] = useState<string[]>([DEFAULT_TRANSLATION]);
+  const [language, setLanguageState] = useState<AppLanguage>(DEFAULT_LANGUAGE);
+  const [meaning, setMeaning] = useState<MeaningLanguage>('en');
   const [focus, setFocus] = useState<ReadingLocation['focus']>(null);
   /** True once the person has moved somewhere themselves (so the default "John 1" never overwrites a synced place). */
   const touched = useRef(false);
@@ -52,12 +66,39 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
       if (place.book !== reading.book || place.chapter !== reading.chapter) {
         setPlace({ book: reading.book, chapter: reading.chapter });
       }
-      if (TRANSLATIONS.some((x) => x.id === reading.translation)) setTranslationState(reading.translation);
-      if (compare.join() !== reading.compare.join()) {
-        setCompare(reading.compare.filter((id) => TRANSLATIONS.some((t) => t.id === id)));
+      if (TRANSLATIONS.some((x) => x.id === reading.translation)) {
+        // The other device reads in another language: switch to it, keeping everything consistent.
+        const lang = languageOfTranslation(reading.translation);
+        const fitted = fitToLanguage(lang, {
+          translation: reading.translation,
+          compare: reading.compare.filter((id) => TRANSLATIONS.some((t) => t.id === id)),
+          meaning,
+        });
+        setLanguageState(lang);
+        setTranslationState(fitted.translation);
+        if (compare.join() !== fitted.compare.join()) setCompare(fitted.compare);
+        if (meaning !== fitted.meaning) setMeaning(fitted.meaning);
       }
     }
   }
+
+  // The language chosen on this device last time.
+  useEffect(() => {
+    let cancelled = false;
+    AsyncStorage.getItem(LANGUAGE_KEY)
+      .then((saved) => {
+        if (cancelled || !isAppLanguage(saved) || touched.current) return;
+        const fitted = fitToLanguage(saved, { translation: DEFAULT_TRANSLATION, compare: [], meaning: 'en' });
+        setLanguageState(saved);
+        setTranslationState(fitted.translation);
+        setCompare(fitted.compare);
+        setMeaning(fitted.meaning);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // This device moved: save it (after the first sync, so we don't overwrite a newer place from elsewhere).
   useEffect(() => {
@@ -73,8 +114,10 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
     };
     return {
       ...place,
+      language,
       translation,
       compare,
+      meaning,
       focus,
       goTo,
       show: (ref) => {
@@ -98,6 +141,16 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
         touched.current = true;
         setCompare(TRANSLATIONS.map((t) => t.id).filter((x) => ids.includes(x)));
       },
+      setLanguage: (lang) => {
+        touched.current = true;
+        const fitted = fitToLanguage(lang, { translation, compare, meaning });
+        setLanguageState(lang);
+        setTranslationState(fitted.translation);
+        setCompare(fitted.compare);
+        setMeaning(fitted.meaning);
+        AsyncStorage.setItem(LANGUAGE_KEY, lang).catch(() => {});
+      },
+      setMeaning,
       toggleCompare: (id) => {
         touched.current = true;
         setCompare((current) => {
@@ -108,7 +161,7 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [place, translation, compare, focus]);
+  }, [place, language, translation, compare, meaning, focus]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

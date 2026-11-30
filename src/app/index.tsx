@@ -5,12 +5,14 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { getBook } from '@/bible/books';
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
-import { getTranslation, TRANSLATIONS } from '@/bible/translations';
+import { translationsFor } from '@/bible/languages';
+import { getTranslation } from '@/bible/translations';
 import { toVerseId } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { LanguagePicker } from '@/components/language-picker';
 import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
 import { useVerseScroll } from '@/components/use-verse-scroll';
@@ -23,7 +25,7 @@ import { useStoreState } from '@/sync/account';
 type Mention = { kind: 'note' | 'doc'; id: string; title: string; snippet: string };
 
 export default function ReadScreen() {
-  const { book, chapter, translation, setTranslation } = useReadingLocation();
+  const { book, chapter, language, translation, setTranslation } = useReadingLocation();
   const { verses, error } = useChapter(translation, book, chapter);
   const { scrollRef, focused, setFocused, onListLayout, onVerseLayout } = useVerseScroll();
   const { highlights, notes, documents } = useStoreState();
@@ -60,6 +62,7 @@ export default function ReadScreen() {
     <Screen ref={scrollRef}>
       <ChapterHeader />
       <View style={styles.versionRow}>
+        <LanguagePicker />
         <PickerButton label="Version" onPress={() => setPickingVersion(true)} />
         <SelectedChip label={getTranslation(translation).abbreviation} />
       </View>
@@ -67,7 +70,7 @@ export default function ReadScreen() {
         visible={pickingVersion}
         title="Version to read"
         mode="one"
-        options={TRANSLATIONS.map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
+        options={translationsFor(language).map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
         selected={[translation]}
         onChange={([id]) => setTranslation(id)}
         onClose={() => setPickingVersion(false)}
@@ -183,7 +186,7 @@ function NotesList({
 }
 
 const styles = StyleSheet.create({
-  versionRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  versionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   heading: { fontFamily: Fonts.serif },
   loading: { marginTop: Spacing.five },
