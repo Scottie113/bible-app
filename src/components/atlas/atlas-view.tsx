@@ -5,7 +5,7 @@ import './atlas.css';
 
 import L from 'leaflet';
 import type { DOMProps } from 'expo/dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
   CHRONOLOGIES,
@@ -28,7 +28,10 @@ import {
   type Place,
   type Suggestion,
 } from '@/atlas/search';
+import { loadDetails, storedPhotoUrl, type PlaceDetails } from '@/atlas/details';
+import { findRefs } from '@/bible/find-refs';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
+import type { Locale } from '@/i18n';
 
 /**
  * Bible atlas: a map of the places in the Bible with a timeline. Slide to a year and
@@ -38,6 +41,8 @@ import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
  */
 type Props = {
   dark: boolean;
+  /** Interface language: picks the Wikipedia language. */
+  locale: Locale;
   onOpenVerse: (ref: VerseRef) => Promise<void>;
   dom?: DOMProps;
 };
@@ -130,7 +135,7 @@ const eraOf = (year: Year, segs: Segments) =>
 const inWindow = (y: Year, at: Year, w: number) => (at == null ? y == null : y != null && Math.abs(y - at) <= w);
 const yearLabel = (y: Year) => (y == null ? 'Beginnings' : formatYear(y));
 
-export default function AtlasView({ dark, onOpenVerse }: Props) {
+export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
   const [chronology, setChronology] = useState<ChronologyId>(
     () => (CHRONOLOGIES.find((c) => c.id === store.get('chronology'))?.id ?? 'ussher') as ChronologyId,
   );
@@ -355,6 +360,7 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
               place={selectedPlace}
               verses={pins.get(selectedPlace.id) ?? []}
               chronology={chronology}
+              locale={locale}
               onBack={() => setSelected(null)}
               onOpenVerse={onOpenVerse}
             />
@@ -608,25 +614,52 @@ function PlacePanel({
   place,
   verses,
   chronology,
+  locale,
   onBack,
   onOpenVerse,
 }: {
   place: Place;
   verses: number[];
   chronology: ChronologyId;
+  locale: Locale;
   onBack: () => void;
   onOpenVerse: Props['onOpenVerse'];
 }) {
   const years = place.refs.map(([, y]) => fromUssher(y, chronology)).filter((y): y is number => y != null);
   const first = years.length ? Math.min(...years) : null;
   const last = years.length ? Math.max(...years) : null;
+  // Details load per place; until they arrive for this place, show "Loading".
+  const [loaded, setLoaded] = useState<{ id: string; details: PlaceDetails | null } | null>(null);
+  const details = loaded?.id === place.id ? loaded.details : undefined;
+
+  useEffect(() => {
+    let live = true;
+    loadDetails(place.id)
+      .then((d) => live && setLoaded({ id: place.id, details: d ?? null }))
+      .catch(() => live && setLoaded({ id: place.id, details: null }));
+    return () => {
+      live = false;
+    };
+  }, [place.id]);
+
+  const idents = details?.identifications ?? [];
   return (
     <>
       <button className="atlas-back" onClick={onBack}>‹ Back</button>
+      {details?.photos && <Photos key={place.id} placeId={place.id} photos={details.photos} />}
       <h2>{place.name}</h2>
       <div className="atlas-muted">
         <span className="atlas-dot" style={{ background: colorFor(place.type) }} /> {place.type}
+        {details?.note ? ` · ${details.note}` : ''}
       </div>
+      {idents.length > 0 && (
+        <div className="atlas-today">
+          <span className="atlas-muted">Today: </span>
+          {idents[0]}
+          {idents.length > 1 && <span className="atlas-muted"> (other proposals: {idents.slice(1).join(', ')})</span>}
+        </div>
+      )}
+
       <h3>Mentioned at this time</h3>
       {verses.length ? <VerseList ids={verses} onOpenVerse={onOpenVerse} /> : <div className="atlas-muted">Part of an event at this time.</div>}
       <h3>All mentions</h3>
@@ -634,8 +667,152 @@ function PlacePanel({
         {place.refs.length} verses{first != null && last != null ? `, ${formatYear(first)} – ${formatYear(last)}` : ''}
       </div>
       <VerseList ids={place.refs.map(([v]) => v)} onOpenVerse={onOpenVerse} />
+
+      {details === undefined && <div className="atlas-muted atlas-loading">Loading…</div>}
+      {details?.wikipedia && <WikipediaSummary titles={details.wikipedia} locale={locale} />}
+      {details?.easton && (
+        <>
+          <h3>Easton’s Bible Dictionary</h3>
+          <Collapsible>
+            <LinkedText text={details.easton} onOpenVerse={onOpenVerse} />
+          </Collapsible>
+          <div className="atlas-source">M. G. Easton, Illustrated Bible Dictionary (1897), public domain</div>
+        </>
+      )}
+      {details && (details.openbible || details.wikidata) && (
+        <>
+          <h3>Learn more</h3>
+          <div className="atlas-links">
+            {details.openbible && (
+              <a href={details.openbible} target="_blank" rel="noreferrer">
+                OpenBible.info: identifications, maps and evidence
+              </a>
+            )}
+            {details.wikidata && (
+              <a href={`https://www.wikidata.org/wiki/${details.wikidata}`} target="_blank" rel="noreferrer">
+                Wikidata
+              </a>
+            )}
+          </div>
+        </>
+      )}
     </>
   );
+}
+
+/** Photos of the place: the first stored with the website, the rest from Wikimedia Commons. */
+function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['photos'] & object }) {
+  const [index, setIndex] = useState(0);
+  const photo = photos[Math.min(index, photos.length - 1)];
+  const src = photo.stored ? storedPhotoUrl(placeId) : index === 0 ? photo.url : photo.thumb;
+  return (
+    <figure className="atlas-photo">
+      <a href={photo.page} target="_blank" rel="noreferrer">
+        <img src={src} alt={photo.caption} loading="lazy" />
+      </a>
+      {photos.length > 1 && (
+        <div className="atlas-photo-nav">
+          {photos.map((p, i) => (
+            <button key={p.page} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={`Photo ${i + 1}`} />
+          ))}
+        </div>
+      )}
+      <figcaption>
+        {photo.caption && <span>{photo.caption}. </span>}
+        <span className="atlas-muted">
+          Photo: {photo.credit},{' '}
+          <a href={photo.page} target="_blank" rel="noreferrer">
+            {photo.license}
+          </a>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+const WIKI_LANG: Record<Locale, { site: 'en' | 'zh' | 'es' | 'fr'; variant?: string }> = {
+  en: { site: 'en' },
+  'zh-Hans': { site: 'zh', variant: 'zh-hans' },
+  'zh-Hant': { site: 'zh', variant: 'zh-hant' },
+  es: { site: 'es' },
+  fr: { site: 'fr' },
+};
+
+type Summary = { extract: string; url: string; site: string };
+
+/** The article's opening paragraph, fetched live in the reader's language (English if missing). */
+function WikipediaSummary({ titles, locale }: { titles: NonNullable<PlaceDetails['wikipedia']>; locale: Locale }) {
+  const [fetched, setFetched] = useState<{ key: string; summary: Summary } | null>(null);
+  const key = `${locale}|${titles.en ?? ''}|${titles.zh ?? ''}`;
+  const summary = fetched?.key === key ? fetched.summary : null;
+  useEffect(() => {
+    let live = true;
+    const want = WIKI_LANG[locale];
+    const site = titles[want.site] ? want.site : titles.en ? 'en' : undefined;
+    if (!site) return;
+    const title = titles[site]!;
+    const headers: Record<string, string> = {};
+    if (site === 'zh' && want.variant) headers['Accept-Language'] = want.variant;
+    fetch(`https://${site}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (live && j?.extract)
+          setFetched({
+            key,
+            summary: {
+              extract: j.extract,
+              url: j.content_urls?.desktop?.page ?? `https://${site}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+              site,
+            },
+          });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [titles, locale, key]);
+  if (!summary) return null;
+  return (
+    <>
+      <h3>Wikipedia</h3>
+      <p className="atlas-text">{summary.extract}</p>
+      <div className="atlas-source">
+        From{' '}
+        <a href={summary.url} target="_blank" rel="noreferrer">
+          Wikipedia
+        </a>{' '}
+        ({summary.site}), CC BY-SA 4.0
+      </div>
+    </>
+  );
+}
+
+/** Long text shows its start, with "Read more". */
+function Collapsible({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`atlas-collapsible${open ? ' open' : ''}`}>
+      <div className="atlas-text">{children}</div>
+      <button onClick={() => setOpen((o) => !o)}>{open ? 'Show less' : 'Read more'}</button>
+    </div>
+  );
+}
+
+/** Text with its Bible references as links. */
+function LinkedText({ text, onOpenVerse }: { text: string; onOpenVerse: Props['onOpenVerse'] }) {
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const f of findRefs(text)) {
+    if (f.start > at) parts.push(text.slice(at, f.start));
+    parts.push(
+      <button key={f.start} className="atlas-inline-ref" onClick={() => onOpenVerse({ ...f.ref, verse: f.ref.verse || 1 })}>
+        {f.text}
+      </button>,
+    );
+    at = f.end;
+  }
+  parts.push(text.slice(at));
+  return <>{parts}</>;
 }
 
 function EventPanel({
