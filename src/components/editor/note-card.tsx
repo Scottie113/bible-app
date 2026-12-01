@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 
 import { findRefs } from '@/bible/find-refs';
 import type { VerseRef } from '@/bible/verse-id';
+import { t } from '@/i18n';
 
 /** The short form of a note that the editor needs. */
 export type NoteSummary = { id: string; title: string; body: string };
@@ -59,11 +60,11 @@ function NoteCardView({ node, selected, deleteNode }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper className={`note-card${selected ? ' selected' : ''}`} data-drag-handle contentEditable={false}>
       <div className="note-card-head">
-        <span className="note-card-badge">📝 Note</span>
+        <span className="note-card-badge">{t('ed.noteBadge')}</span>
         <button type="button" className="note-card-title" onClick={() => note && openNote(noteId)}>
-          {note ? note.title || 'Untitled note' : 'This note was deleted'}
+          {note ? note.title || t('common.untitledNote') : t('ed.noteDeleted')}
         </button>
-        <button type="button" className="note-card-remove" title="Remove from document" onClick={deleteNode}>
+        <button type="button" className="note-card-remove" title={t('ed.removeNote')} onClick={deleteNode}>
           ✕
         </button>
       </div>

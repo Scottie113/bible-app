@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { getBook } from '@/bible/books';
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
 import { translationsFor } from '@/bible/languages';
@@ -18,6 +17,7 @@ import { PickerSheet } from '@/components/picker-sheet';
 import { useVerseScroll } from '@/components/use-verse-scroll';
 import { VerseActions } from '@/components/verse-actions';
 import { Fonts, HighlightColors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useStoreState } from '@/sync/account';
 
@@ -32,6 +32,7 @@ export default function ReadScreen() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [notesFor, setNotesFor] = useState<Mention[] | null>(null);
   const [pickingVersion, setPickingVersion] = useState(false);
+  const { t, bookName } = useI18n();
   const router = useRouter();
 
   // Which notes mention each verse of this chapter (and the chapter as a whole).
@@ -63,14 +64,14 @@ export default function ReadScreen() {
       <ChapterHeader />
       <View style={styles.versionRow}>
         <LanguagePicker />
-        <PickerButton label="Version" onPress={() => setPickingVersion(true)} />
+        <PickerButton label={t('read.version')} onPress={() => setPickingVersion(true)} />
         <SelectedChip label={getTranslation(translation).abbreviation} />
       </View>
       <PickerSheet
         visible={pickingVersion}
-        title="Version to read"
+        title={t('read.versionTitle')}
         mode="one"
-        options={translationsFor(language).map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
+        options={translationsFor(language).map((v) => ({ id: v.id, label: v.name, detail: t('read.shownAs', { abbr: v.abbreviation }) }))}
         selected={[translation]}
         onChange={([id]) => setTranslation(id)}
         onClose={() => setPickingVersion(false)}
@@ -78,24 +79,24 @@ export default function ReadScreen() {
 
       <View style={styles.headingRow}>
         <ThemedText type="subtitle" style={styles.heading}>
-          {getBook(book).name} {chapter}
+          {bookName(book)} {chapter}
         </ThemedText>
         {chapterNotes && <NoteMarker count={chapterNotes.length} onPress={() => setNotesFor(chapterNotes)} />}
       </View>
 
       {error ? (
-        <ThemedText themeColor="textSecondary">Couldn’t load this chapter: {error.message}</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('read.couldNotLoad', { error: error.message })}</ThemedText>
       ) : !verses ? (
         <ActivityIndicator style={styles.loading} />
       ) : verses.length === 0 ? (
         <ThemedView type="backgroundElement" style={styles.notice}>
           <ThemedText type="smallBold">
             {getTranslation(translation).coverage === 'nt'
-              ? `${getTranslation(translation).name} has only the New Testament.`
-              : `${getBook(book).name} ${chapter} isn’t in this version.`}
+              ? t('read.ntOnly', { name: getTranslation(translation).name })
+              : t('read.notInVersion', { ref: `${bookName(book)} ${chapter}` })}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Choose another version with Version ▾ to read {getBook(book).name}.
+            {t('read.chooseAnother', { book: bookName(book) })}
           </ThemedText>
         </ThemedView>
       ) : (
@@ -114,12 +115,12 @@ export default function ReadScreen() {
                       <ThemedText type="smallBold" themeColor="textSecondary" style={styles.number}>
                         {v.verse}{' '}
                       </ThemedText>
-                      {v.text || <ThemedText themeColor="textSecondary">(not in this translation’s text)</ThemedText>}
+                      {v.text || <ThemedText themeColor="textSecondary">{t('read.verseMissing')}</ThemedText>}
                       {verseNotes && (
                         <ThemedText
                           onPress={() => setNotesFor(verseNotes)}
                           accessibilityRole="button"
-                          accessibilityLabel={`${verseNotes.length} note${verseNotes.length > 1 ? 's' : ''}`}
+                          accessibilityLabel={t('read.notes', { n: verseNotes.length })}
                           style={styles.inlineMarker}>
                           {'  '}📝{verseNotes.length > 1 ? verseNotes.length : ''}
                         </ThemedText>
@@ -160,8 +161,9 @@ export default function ReadScreen() {
 }
 
 function NoteMarker({ count, onPress }: { count: number; onPress: () => void }) {
+  const { t } = useI18n();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${count} notes on this chapter`}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('read.notes', { n: count })}>
       <ThemedView type="backgroundElement" style={styles.marker}>
         <ThemedText type="small">📝 {count}</ThemedText>
       </ThemedView>
@@ -179,17 +181,18 @@ function NotesList({
   onClose: () => void;
   onOpen: (mention: Mention) => void;
 }) {
+  const { t } = useI18n();
   return (
     <Modal visible={!!notes} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.close')} />
       <ThemedView style={styles.popup}>
-        <ThemedText type="smallBold">Your notes and documents on this</ThemedText>
+        <ThemedText type="smallBold">{t('read.mentions')}</ThemedText>
         {notes?.map((n) => (
           <Pressable key={n.id} onPress={() => onOpen(n)} accessibilityRole="link">
             <ThemedView type="backgroundElement" style={styles.popupRow}>
               <ThemedText type="smallBold" numberOfLines={1}>
                 {n.kind === 'note' ? '📝 ' : '📄 '}
-                {n.title || (n.kind === 'note' ? 'Untitled note' : 'Untitled document')}
+                {n.title || (n.kind === 'note' ? t('common.untitledNote') : t('common.untitledDocument'))}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
                 {n.snippet.trim()}

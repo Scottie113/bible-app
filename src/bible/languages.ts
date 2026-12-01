@@ -1,4 +1,4 @@
-import { MEANING_LANGUAGES, type MeaningLanguage } from './original';
+import { meaningLanguages, type MeaningLanguage } from './original';
 import { DEFAULT_TRANSLATION, getTranslation, TRANSLATIONS } from './translations';
 import type { Translation } from './types';
 
@@ -39,7 +39,7 @@ const MEANINGS: Record<AppLanguage, MeaningLanguage[]> = {
 
 /** Meaning choices for a language: its own language(s) plus "no meaning". */
 export function meaningsFor(language: AppLanguage) {
-  return MEANING_LANGUAGES.filter((m) => MEANINGS[language].includes(m.id));
+  return meaningLanguages().filter((m) => MEANINGS[language].includes(m.id));
 }
 
 export function isAppLanguage(value: unknown): value is AppLanguage {

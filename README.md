@@ -7,6 +7,11 @@ A cross-platform Bible study app (web, iPhone/iPad, Android) built with Expo + R
 - **Language ▾** (Read and Original tabs): English, 中文, Español or Français. Only that language's Bible
   versions are offered, and the meanings under the Hebrew/Greek are in that language (中文: 简体 or 繁體).
   The choice is remembered on the device; a reading place synced from another device brings its language.
+  **The whole interface is translated** (navbar, titles, buttons, messages, book names, grammar terms, the
+  document editor and templates). For 中文 the interface follows the version's script: 简体, or 繁體 when reading a
+  Traditional edition. The Go-to box and note links understand book names in all four languages ("Juan 3:16",
+  "Jean 3:16", "约翰福音 3:16", "约 3:16"). Not translated: the STEPBible dictionary entries and English word counts.
+  Translations live in `src/i18n/` (one file per language; TypeScript checks every language has every phrase).
 - **Read tab:** book/chapter picker, "go to" box (`John 3:16`, `Ps 23`, `1 Cor 13:4-7`), **Version ▾** picker with six translations:
   KJV, WEB, 和合本 (Simplified and Traditional), Louis Segond 1910, Reina-Valera 1909.
 - **Original tab:** each verse in the language it was written in — Hebrew for the Old Testament,

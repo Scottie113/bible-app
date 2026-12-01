@@ -4,20 +4,22 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 
 import { Screen } from '@/components/screen';
 import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
-import { TEMPLATES } from '@/components/editor/templates';
+import { getTemplates } from '@/components/editor/templates';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useAccount, useStoreState } from '@/sync/account';
 
 /** Documents: sermons, study guides and other longer writing. */
 export default function DocsScreen() {
   const { configured, session } = useAccount();
+  const { t } = useI18n();
   if (!configured) {
     return (
       <Screen>
-        <ThemedText type="subtitle">Documents</ThemedText>
+        <ThemedText type="subtitle">{t('docs.title')}</ThemedText>
         <AccountsNotSetUp />
       </Screen>
     );
@@ -37,6 +39,7 @@ function DocsList() {
   const [query, setQuery] = useState('');
   const router = useRouter();
   const theme = useTheme();
+  const { t, formatDate } = useI18n();
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,23 +51,22 @@ function DocsList() {
 
   return (
     <>
-      <ThemedText type="subtitle">Documents</ThemedText>
+      <ThemedText type="subtitle">{t('docs.title')}</ThemedText>
       <ThemedText themeColor="textSecondary">
-        Sermons, study guides and longer writing — with fonts, colors and highlights. Add your notes and Bible verses
-        right into the page.
+        {t('docs.intro')}
       </ThemedText>
 
       <View style={styles.templates}>
-        {TEMPLATES.map((t) => (
+        {getTemplates().map((tpl) => (
           <Pressable
-            key={t.id}
-            onPress={() => router.push({ pathname: '/docs/[id]', params: { id: 'new', template: t.id } })}
+            key={tpl.id}
+            onPress={() => router.push({ pathname: '/docs/[id]', params: { id: 'new', template: tpl.id } })}
             accessibilityRole="button"
             style={({ pressed }) => [styles.templateWrap, pressed && styles.pressed]}>
             <ThemedView type="backgroundElement" style={styles.template}>
-              <ThemedText type="smallBold">+ {t.name}</ThemedText>
+              <ThemedText type="smallBold">+ {tpl.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {t.description}
+                {tpl.description}
               </ThemedText>
             </ThemedView>
           </Pressable>
@@ -75,15 +77,15 @@ function DocsList() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search your documents"
+          placeholder={t('docs.search')}
           placeholderTextColor={theme.textSecondary}
           style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          accessibilityLabel="Search documents"
+          accessibilityLabel={t('docs.search')}
         />
       )}
 
       {list.length === 0 && query ? (
-        <ThemedText themeColor="textSecondary">No documents match.</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('docs.noMatch')}</ThemedText>
       ) : (
         list.map((doc) => (
           <Pressable
@@ -92,7 +94,7 @@ function DocsList() {
             accessibilityRole="link">
             <ThemedView type="backgroundElement" style={styles.card}>
               <ThemedText type="smallBold" numberOfLines={1}>
-                {doc.title || 'Untitled document'}
+                {doc.title || t('common.untitledDocument')}
               </ThemedText>
               {!!doc.plain_text.trim() && (
                 <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
@@ -100,9 +102,9 @@ function DocsList() {
                 </ThemedText>
               )}
               <ThemedText type="small" themeColor="textSecondary">
-                {new Date(doc.updated_at).toLocaleDateString()}
-                {doc.verse_ids.length ? ` · ${doc.verse_ids.length} verse link${doc.verse_ids.length > 1 ? 's' : ''}` : ''}
-                {doc.note_ids.length ? ` · ${doc.note_ids.length} note${doc.note_ids.length > 1 ? 's' : ''}` : ''}
+                {formatDate(doc.updated_at)}
+                {doc.verse_ids.length ? ` · ${t('docs.verseLinks', { n: doc.verse_ids.length })}` : ''}
+                {doc.note_ids.length ? ` · ${t('docs.notes', { n: doc.note_ids.length })}` : ''}
               </ThemedText>
             </ThemedView>
           </Pressable>

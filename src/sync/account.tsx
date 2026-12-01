@@ -1,6 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 
+import { t } from '@/i18n';
+
 import { supabase } from './supabase';
 import { UserStore, type StoreState } from './user-store';
 
@@ -45,15 +47,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       session,
       store,
       signIn: async (email, password) => {
-        if (!supabase) return 'Accounts are not set up yet.';
+        if (!supabase) return t('auth.notSetUp');
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         return error ? friendlyError(error.message) : null;
       },
       signUp: async (email, password) => {
-        if (!supabase) return 'Accounts are not set up yet.';
+        if (!supabase) return t('auth.notSetUp');
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
         if (error) return friendlyError(error.message);
-        if (!data.session) return 'Check your email to confirm your account, then sign in.';
+        if (!data.session) return t('auth.checkEmail');
         return null;
       },
       signOut: async () => {
@@ -67,9 +69,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 }
 
 function friendlyError(message: string) {
-  if (/invalid login credentials/i.test(message)) return 'That email and password don’t match an account.';
-  if (/already registered/i.test(message)) return 'There is already an account with that email. Try signing in.';
-  if (/fetch|network/i.test(message)) return 'Can’t reach the server. Check your connection and try again.';
+  if (/invalid login credentials/i.test(message)) return t('auth.badLogin');
+  if (/already registered/i.test(message)) return t('auth.exists');
+  if (/fetch|network/i.test(message)) return t('auth.network');
   return message;
 }
 

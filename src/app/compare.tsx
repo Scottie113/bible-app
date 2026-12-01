@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { getBook } from '@/bible/books';
 import {
-  LANGUAGE_LABEL,
+  languageLabel,
   languageOf,
   useMeanings,
   useOriginalChapter,
@@ -26,6 +25,7 @@ import { ThemedView } from '@/components/themed-view';
 import { useVerseScroll } from '@/components/use-verse-scroll';
 import { WordSheet } from '@/components/word-sheet';
 import { Fonts, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 
 /**
  * Original-language view: each verse in the Hebrew (Old Testament) or Greek
@@ -48,6 +48,8 @@ export default function OriginalScreen() {
   const original = useOriginalChapter(book, chapter);
   const translations = useChapters(compare, book, chapter);
   const [showTranslit, setShowTranslit] = useState(true);
+  const { t, bookName } = useI18n();
+  const langName = languageLabel(language);
   const options: InterlinearOptions = { showTranslit, meaning };
   const meanings = useMeanings(meaning, book, chapter);
   const meaningChoices = meaningsFor(readerLanguage);
@@ -74,23 +76,23 @@ export default function OriginalScreen() {
           <LanguagePicker />
         </View>
         <ThemedText type="small" themeColor="textSecondary">
-          Compare the {LANGUAGE_LABEL[language]} with:
+          {t('orig.compareWith', { lang: langName })}
         </ThemedText>
         <View style={styles.row}>
-          <PickerButton label="Versions" onPress={() => setPicker('versions')} />
+          <PickerButton label={t('orig.versions')} onPress={() => setPicker('versions')} />
           {compare.length ? (
             compare.map((id) => <SelectedChip key={id} label={getTranslation(id).abbreviation} />)
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
-              None — only the {LANGUAGE_LABEL[language]}
+              {t('orig.noneOnly', { lang: langName })}
             </ThemedText>
           )}
         </View>
         <View style={styles.row}>
-          <PickerButton label="Meaning" onPress={() => setPicker('meaning')} />
+          <PickerButton label={t('orig.meaning')} onPress={() => setPicker('meaning')} />
           <SelectedChip label={meaningLabel} />
           <Toggle
-            label="Pronunciation"
+            label={t('orig.pronunciation')}
             on={showTranslit}
             onPress={() => setShowTranslit(!showTranslit)}
           />
@@ -99,18 +101,18 @@ export default function OriginalScreen() {
 
       <PickerSheet
         visible={picker === 'versions'}
-        title="Versions to compare"
-        hint={`Shown under each verse, below the ${LANGUAGE_LABEL[language]}. Pick as many as you like.`}
+        title={t('orig.versionsTitle')}
+        hint={t('orig.versionsHint', { lang: langName })}
         mode="many"
-        options={translationsFor(readerLanguage).map((t) => ({ id: t.id, label: t.name, detail: `Shown as “${t.abbreviation}”` }))}
+        options={translationsFor(readerLanguage).map((v) => ({ id: v.id, label: v.name, detail: t('read.shownAs', { abbr: v.abbreviation }) }))}
         selected={compare}
         onChange={setCompareList}
         onClose={() => setPicker(null)}
       />
       <PickerSheet
         visible={picker === 'meaning'}
-        title="Meaning under each word"
-        hint="Except English, it shows the word(s) a Bible in your language used for each Hebrew/Greek word; · means it has no word for it. Change the language with Language ▾."
+        title={t('orig.meaningTitle')}
+        hint={t('orig.meaningHint')}
         mode="one"
         options={meaningChoices}
         selected={[meaning]}
@@ -119,16 +121,16 @@ export default function OriginalScreen() {
       />
 
       <ThemedText type="subtitle" style={styles.heading}>
-        {getBook(book).name} {chapter}
+        {bookName(book)} {chapter}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {language === 'hebrew'
-          ? 'Hebrew text: Leningrad Codex (reads right to left). Tap any word for its meaning.'
-          : 'Greek text: Nestle-Aland, with Textus Receptus (KJV) words shown dashed. Tap any word for its meaning.'}
+          ? t('orig.hebrewNote')
+          : t('orig.greekNote')}
       </ThemedText>
 
       {original.error ? (
-        <ThemedText themeColor="textSecondary">Couldn’t load the {LANGUAGE_LABEL[language]}: {original.error.message}</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('orig.couldNotLoad', { lang: langName, error: original.error.message })}</ThemedText>
       ) : !loaded ? (
         <ActivityIndicator style={styles.loading} />
       ) : (
@@ -154,17 +156,17 @@ export default function OriginalScreen() {
 
               {compare.map((id) => {
                 const state = translations[id];
-                const text = state?.error ? `Couldn’t load: ${state.error.message}` : state?.verses?.[verse - 1]?.text;
-                const t = getTranslation(id);
+                const text = state?.error ? t('orig.couldNotLoadShort', { error: state.error.message }) : state?.verses?.[verse - 1]?.text;
+                const tr = getTranslation(id);
                 return (
-                  <ThemedText key={id} style={styles.translation} accessibilityLanguage={t.language}>
+                  <ThemedText key={id} style={styles.translation} accessibilityLanguage={tr.language}>
                     <ThemedText type="smallBold" themeColor="textSecondary">
-                      {t.abbreviation}
+                      {tr.abbreviation}
                       {'  '}
                     </ThemedText>
                     {text || (
                       <ThemedText themeColor="textSecondary">
-                        {t.coverage === 'nt' && book < 40 ? '(New Testament only)' : '—'}
+                        {tr.coverage === 'nt' && book < 40 ? t('orig.ntOnly') : '—'}
                       </ThemedText>
                     )}
                   </ThemedText>
@@ -179,10 +181,10 @@ export default function OriginalScreen() {
         <View style={styles.credits}>
           {compare
             .map(getTranslation)
-            .filter((t) => t.notice)
-            .map((t) => (
-              <ThemedText key={t.id} type="small" themeColor="textSecondary" style={styles.credit}>
-                {t.notice}
+            .filter((v) => v.notice)
+            .map((v) => (
+              <ThemedText key={v.id} type="small" themeColor="textSecondary" style={styles.credit}>
+                {v.notice}
               </ThemedText>
             ))}
         </View>

@@ -7,7 +7,7 @@ import { useReadingLocation } from '@/bible/reading-location';
 import { lookupVerses } from '@/bible/verse-lookup';
 import type { VerseRef } from '@/bible/verse-id';
 import RichEditor, { type SavePayload } from '@/components/editor/rich-editor';
-import { TEMPLATES } from '@/components/editor/templates';
+import { getTemplates } from '@/components/editor/templates';
 import { Screen } from '@/components/screen';
 import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { ThemedText } from '@/components/themed-text';
@@ -15,6 +15,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useAccount, useStoreState } from '@/sync/account';
 
 const TITLE_SAVE_DELAY_MS = 600;
@@ -42,8 +43,10 @@ function DocEditor() {
   const { documents, notes, status } = useStoreState();
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
+  const { t, locale } = useI18n();
 
-  const template = TEMPLATES.find((t) => t.id === params.template) ?? TEMPLATES[0];
+  const templates = getTemplates();
+  const template = templates.find((x) => x.id === params.template) ?? templates[0];
   const [docId, setDocId] = useState<string | null>(params.id === 'new' ? null : params.id);
   const doc = docId ? documents[docId] : undefined;
 
@@ -136,7 +139,7 @@ function DocEditor() {
   if (docId && !doc && status !== 'loading' && Object.keys(documents).length > 0) {
     return (
       <Screen>
-        <ThemedText themeColor="textSecondary">This document was not found. It may have been deleted.</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('doc.notFound')}</ThemedText>
       </Screen>
     );
   }
@@ -146,18 +149,18 @@ function DocEditor() {
       <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
           <Pressable onPress={() => router.navigate('/docs')} accessibilityRole="link" hitSlop={8}>
-            <ThemedText type="linkPrimary">‹ Documents</ThemedText>
+            <ThemedText type="linkPrimary">{t('doc.back')}</ThemedText>
           </Pressable>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Untitled document"
+            placeholder={t('common.untitledDocument')}
             placeholderTextColor={theme.textSecondary}
             style={[styles.title, { color: theme.text }]}
-            accessibilityLabel="Document title"
+            accessibilityLabel={t('doc.titleLabel')}
           />
           <ThemedText type="small" themeColor="textSecondary">
-            {status === 'offline' ? 'Offline · saved on device' : doc ? 'Saved' : ''}
+            {status === 'offline' ? t('doc.offline') : doc ? t('common.saved') : ''}
           </ThemedText>
           {doc && (
             <Pressable
@@ -169,7 +172,7 @@ function DocEditor() {
               onBlur={() => setConfirmDelete(false)}
               accessibilityRole="button">
               <ThemedText type="small" style={styles.delete}>
-                {confirmDelete ? 'Tap again to delete' : 'Delete'}
+                {confirmDelete ? t('doc.confirmDelete') : t('common.delete')}
               </ThemedText>
             </Pressable>
           )}
@@ -186,6 +189,7 @@ function DocEditor() {
               onOpenVerse={onOpenVerse}
               onOpenNote={onOpenNote}
               getVerse={getVerse}
+              locale={locale}
               dom={{ style: { flex: 1 }, containerStyle: { flex: 1 } }}
             />
           ) : (

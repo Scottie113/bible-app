@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { verseIdsIn } from '@/bible/find-refs';
 import type { VerseRef } from '@/bible/verse-id';
+import { setCurrentLocale, t, type Locale } from '@/i18n';
 import type { RichContent } from '@/sync/types';
 
 import { NoteCard, NoteCardContext, noteLookup, type NoteSummary } from './note-card';
@@ -39,13 +40,15 @@ type Props = {
   onOpenNote: (id: string) => Promise<void>;
   /** Look up verse text, e.g. "John 3:16-18". */
   getVerse: (reference: string) => Promise<VerseLookup>;
+  /** Interface language for the toolbar and panels. */
+  locale: Locale;
   dom?: DOMProps;
 };
 
 const SAVE_DELAY_MS = 700;
 
 const FONTS = [
-  { label: 'Default', value: '' },
+  { label: 'ed.defaultFont', value: '' },
   { label: 'Georgia', value: 'Georgia, serif' },
   { label: 'Times New Roman', value: '"Times New Roman", Times, serif' },
   { label: 'Palatino', value: '"Palatino Linotype", Palatino, "Book Antiqua", serif' },
@@ -53,8 +56,8 @@ const FONTS = [
   { label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
   { label: 'Trebuchet MS', value: '"Trebuchet MS", sans-serif' },
   { label: 'Courier New', value: '"Courier New", Courier, monospace' },
-  { label: '宋体 / 明體 (Chinese serif)', value: '"Songti SC", "SimSun", "PMingLiU", "Noto Serif CJK SC", serif' },
-  { label: '黑体 (Chinese sans)', value: '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif' },
+  { label: 'ed.chineseSerif', value: '"Songti SC", "SimSun", "PMingLiU", "Noto Serif CJK SC", serif' },
+  { label: 'ed.chineseSans', value: '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif' },
 ];
 const SIZES = ['10', '12', '14', '16', '18', '20', '24', '28', '32', '40', '48'];
 const TEXT_COLORS = ['#000000', '#5f6368', '#c0392b', '#d35400', '#b7950b', '#1e8449', '#1f618d', '#7d3c98'];
@@ -71,7 +74,10 @@ export default function RichEditor({
   onOpenVerse,
   onOpenNote,
   getVerse,
+  locale,
 }: Props) {
+  // This editor runs as its own web page in the phone apps: tell it the interface language.
+  setCurrentLocale(locale);
   const dirty = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The editor's callbacks are created once; keep them pointed at the latest onSave.
@@ -116,7 +122,7 @@ export default function RichEditor({
       Highlight.configure({ multicolor: true }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Placeholder.configure({
-        placeholder: 'Start writing… Type a reference like John 3:16 and it becomes a link.',
+        placeholder: () => t('ed.placeholder'),
       }),
       CharacterCount,
       VerseLinks,
@@ -186,7 +192,7 @@ export default function RichEditor({
                 void onOpenVerse(linkPopup.ref);
                 setLinkPopup(null);
               }}>
-              Open {linkPopup.label} ↗
+              {t('ed.open', { label: linkPopup.label })}
             </button>
           </div>
         )}
@@ -227,40 +233,40 @@ function Toolbar({ editor, panel, setPanel }: { editor: Editor; panel: Panel; se
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
 
   return (
-    <div className="rte-toolbar" role="toolbar" aria-label="Formatting">
+    <div className="rte-toolbar" role="toolbar" aria-label={t('ed.formatting')}>
       <Group>
-        <Btn label="Undo" icon="↶" disabled={!s.canUndo} onClick={() => chain().undo().run()} />
-        <Btn label="Redo" icon="↷" disabled={!s.canRedo} onClick={() => chain().redo().run()} />
+        <Btn label={t('ed.undo')} icon="↶" disabled={!s.canUndo} onClick={() => chain().undo().run()} />
+        <Btn label={t('ed.redo')} icon="↷" disabled={!s.canRedo} onClick={() => chain().redo().run()} />
       </Group>
       <Group>
         <select
-          aria-label="Paragraph style"
+          aria-label={t('ed.paragraphStyle')}
           value={s.block}
           onChange={(e) => {
             const v = e.target.value;
             if (v === 'p') chain().setParagraph().run();
             else chain().setHeading({ level: Number(v[1]) as 1 | 2 | 3 }).run();
           }}>
-          <option value="p">Normal text</option>
-          <option value="h1">Title</option>
-          <option value="h2">Heading</option>
-          <option value="h3">Subheading</option>
+          <option value="p">{t('ed.normal')}</option>
+          <option value="h1">{t('ed.title')}</option>
+          <option value="h2">{t('ed.heading')}</option>
+          <option value="h3">{t('ed.subheading')}</option>
         </select>
         <select
-          aria-label="Font"
+          aria-label={t('ed.font')}
           value={FONTS.some((f) => f.value === s.font) ? s.font : ''}
           onChange={(e) => (e.target.value ? chain().setFontFamily(e.target.value).run() : chain().unsetFontFamily().run())}>
           {FONTS.map((f) => (
             <option key={f.label} value={f.value}>
-              {f.label}
+              {f.label.startsWith('ed.') ? t(f.label as 'ed.defaultFont') : f.label}
             </option>
           ))}
         </select>
         <select
-          aria-label="Font size"
+          aria-label={t('ed.fontSize')}
           value={s.size}
           onChange={(e) => (e.target.value ? chain().setFontSize(`${e.target.value}px`).run() : chain().unsetFontSize().run())}>
-          <option value="">Size</option>
+          <option value="">{t('ed.size')}</option>
           {SIZES.map((v) => (
             <option key={v} value={v}>
               {v}
@@ -269,33 +275,33 @@ function Toolbar({ editor, panel, setPanel }: { editor: Editor; panel: Panel; se
         </select>
       </Group>
       <Group>
-        <Btn label="Bold" icon={<b>B</b>} active={s.bold} onClick={() => chain().toggleBold().run()} />
-        <Btn label="Italic" icon={<i>I</i>} active={s.italic} onClick={() => chain().toggleItalic().run()} />
-        <Btn label="Underline" icon={<u>U</u>} active={s.underline} onClick={() => chain().toggleUnderline().run()} />
-        <Btn label="Strikethrough" icon={<s>S</s>} active={s.strike} onClick={() => chain().toggleStrike().run()} />
-        <Btn label="Text color" icon={<span className="color-a">A</span>} active={panel === 'color'} onClick={() => toggle('color')} />
-        <Btn label="Highlight" icon={<span className="hl-icon">✎</span>} active={panel === 'highlight'} onClick={() => toggle('highlight')} />
+        <Btn label={t('ed.bold')} icon={<b>B</b>} active={s.bold} onClick={() => chain().toggleBold().run()} />
+        <Btn label={t('ed.italic')} icon={<i>I</i>} active={s.italic} onClick={() => chain().toggleItalic().run()} />
+        <Btn label={t('ed.underline')} icon={<u>U</u>} active={s.underline} onClick={() => chain().toggleUnderline().run()} />
+        <Btn label={t('ed.strike')} icon={<s>S</s>} active={s.strike} onClick={() => chain().toggleStrike().run()} />
+        <Btn label={t('ed.textColor')} icon={<span className="color-a">A</span>} active={panel === 'color'} onClick={() => toggle('color')} />
+        <Btn label={t('ed.highlight')} icon={<span className="hl-icon">✎</span>} active={panel === 'highlight'} onClick={() => toggle('highlight')} />
       </Group>
       <Group>
-        <Btn label="Align left" icon="⯇" active={s.align === 'left'} onClick={() => chain().setTextAlign('left').run()} />
-        <Btn label="Center" icon="≡" active={s.align === 'center'} onClick={() => chain().setTextAlign('center').run()} />
-        <Btn label="Align right" icon="⯈" active={s.align === 'right'} onClick={() => chain().setTextAlign('right').run()} />
-        <Btn label="Justify" icon="☰" active={s.align === 'justify'} onClick={() => chain().setTextAlign('justify').run()} />
+        <Btn label={t('ed.alignLeft')} icon="⯇" active={s.align === 'left'} onClick={() => chain().setTextAlign('left').run()} />
+        <Btn label={t('ed.center')} icon="≡" active={s.align === 'center'} onClick={() => chain().setTextAlign('center').run()} />
+        <Btn label={t('ed.alignRight')} icon="⯈" active={s.align === 'right'} onClick={() => chain().setTextAlign('right').run()} />
+        <Btn label={t('ed.justify')} icon="☰" active={s.align === 'justify'} onClick={() => chain().setTextAlign('justify').run()} />
       </Group>
       <Group>
-        <Btn label="Bulleted list" icon="•≡" active={s.bullet} onClick={() => chain().toggleBulletList().run()} />
-        <Btn label="Numbered list" icon="1≡" active={s.ordered} onClick={() => chain().toggleOrderedList().run()} />
-        <Btn label="Quote" icon="❝" active={s.quote} onClick={() => chain().toggleBlockquote().run()} />
-        <Btn label="Divider line" icon="―" onClick={() => chain().setHorizontalRule().run()} />
-        <Btn label="Link" icon="🔗" active={s.link || panel === 'link'} onClick={() => toggle('link')} />
-        <Btn label="Clear formatting" icon="⌫" onClick={() => chain().unsetAllMarks().clearNodes().run()} />
+        <Btn label={t('ed.bullets')} icon="•≡" active={s.bullet} onClick={() => chain().toggleBulletList().run()} />
+        <Btn label={t('ed.numbers')} icon="1≡" active={s.ordered} onClick={() => chain().toggleOrderedList().run()} />
+        <Btn label={t('ed.quote')} icon="❝" active={s.quote} onClick={() => chain().toggleBlockquote().run()} />
+        <Btn label={t('ed.divider')} icon="―" onClick={() => chain().setHorizontalRule().run()} />
+        <Btn label={t('ed.link')} icon="🔗" active={s.link || panel === 'link'} onClick={() => toggle('link')} />
+        <Btn label={t('ed.clear')} icon="⌫" onClick={() => chain().unsetAllMarks().clearNodes().run()} />
       </Group>
       <Group>
         <button type="button" className={`rte-wide${panel === 'verse' ? ' on' : ''}`} onClick={() => toggle('verse')}>
-          + Verse
+          {t('ed.addVerse')}
         </button>
         <button type="button" className={`rte-wide${panel === 'note' ? ' on' : ''}`} onClick={() => toggle('note')}>
-          + Note
+          {t('ed.addNote')}
         </button>
       </Group>
     </div>
@@ -356,7 +362,7 @@ function ToolPanel({
     const colors = panel === 'color' ? TEXT_COLORS : HIGHLIGHTS;
     return (
       <div className="rte-panel">
-        <span className="rte-panel-label">{panel === 'color' ? 'Text color' : 'Highlight'}</span>
+        <span className="rte-panel-label">{panel === 'color' ? t('ed.textColor') : t('ed.highlight')}</span>
         {colors.map((c) => (
           <button
             key={c}
@@ -380,7 +386,7 @@ function ToolPanel({
             else chain().unsetHighlight().run();
             close();
           }}>
-          None
+          {t('ed.none')}
         </button>
       </div>
     );
@@ -400,11 +406,11 @@ function LinkPanel({ editor, close }: { editor: Editor; close: () => void }) {
   };
   return (
     <form className="rte-panel" onSubmit={(e) => (e.preventDefault(), apply())}>
-      <span className="rte-panel-label">Web link</span>
+      <span className="rte-panel-label">{t('ed.webLink')}</span>
       <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
-      <button type="submit">Apply</button>
+      <button type="submit">{t('ed.apply')}</button>
       <button type="button" onClick={close}>
-        Cancel
+        {t('common.cancel')}
       </button>
     </form>
   );
@@ -444,13 +450,13 @@ function VersePanel({ editor, close, getVerse }: { editor: Editor; close: () => 
   };
   return (
     <form className="rte-panel" onSubmit={(e) => (e.preventDefault(), void insert())}>
-      <span className="rte-panel-label">Insert verse</span>
-      <input autoFocus value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. John 3:16-18" />
+      <span className="rte-panel-label">{t('ed.insertVerse')}</span>
+      <input autoFocus value={ref} onChange={(e) => setRef(e.target.value)} placeholder={t('ed.versePlaceholder', { example: t('ex.range') })} />
       <button type="submit" disabled={busy || !ref.trim()}>
-        {busy ? '…' : 'Insert'}
+        {busy ? '…' : t('ed.insert')}
       </button>
       <button type="button" onClick={close}>
-        Cancel
+        {t('common.cancel')}
       </button>
       {error && <span className="rte-error">{error}</span>}
     </form>
@@ -465,14 +471,14 @@ function NotePanel({ editor, notes, close }: { editor: Editor; notes: NoteSummar
   return (
     <div className="rte-panel rte-panel-col">
       <div className="rte-panel-row">
-        <span className="rte-panel-label">Insert a note</span>
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your notes" />
+        <span className="rte-panel-label">{t('ed.insertNote')}</span>
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ed.searchNotes')} />
         <button type="button" onClick={close}>
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
       {list.length === 0 ? (
-        <span className="rte-muted">{notes.length ? 'No notes match.' : 'You have no notes yet (Notes tab).'}</span>
+        <span className="rte-muted">{notes.length ? t('ed.noNotesMatch') : t('ed.noNotes')}</span>
       ) : (
         <div className="rte-note-list">
           {list.map((n) => (
@@ -488,7 +494,7 @@ function NotePanel({ editor, notes, close }: { editor: Editor; notes: NoteSummar
                   .run();
                 close();
               }}>
-              <strong>{n.title || 'Untitled note'}</strong>
+              <strong>{n.title || t('common.untitledNote')}</strong>
               <span>{n.body.slice(0, 120)}</span>
             </button>
           ))}
@@ -500,5 +506,5 @@ function NotePanel({ editor, notes, close }: { editor: Editor; notes: NoteSummar
 
 function StatusBar({ editor }: { editor: Editor }) {
   const words = useEditorState({ editor, selector: ({ editor: e }) => e.storage.characterCount.words() as number });
-  return <div className="rte-status">{words} words</div>;
+  return <div className="rte-status">{t('ed.words', { n: words })}</div>;
 }

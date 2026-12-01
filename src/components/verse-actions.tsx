@@ -7,6 +7,7 @@ import { formatRef, fromVerseId } from '@/bible/verse-id';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { HighlightColors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAccount, useStoreState } from '@/sync/account';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@/sync/types';
@@ -25,6 +26,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
   const router = useRouter();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [choosingNote, setChoosingNote] = useState(false);
+  const { t } = useI18n();
   const label = formatRef(fromVerseId(verseId));
   const current = highlights[verseId];
   const currentColor = current && !current.deleted_at ? current.color : null;
@@ -34,7 +36,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
       <ThemedView type="backgroundElement" style={styles.bar}>
         <ThemedText type="small">{label}</ThemedText>
         <Pressable onPress={() => router.push('/notes')} accessibilityRole="link">
-          <ThemedText type="linkPrimary">Sign in to highlight and take notes</ThemedText>
+          <ThemedText type="linkPrimary">{t('verse.signInToHighlight')}</ThemedText>
         </Pressable>
         <CloseButton onPress={onClose} />
       </ThemedView>
@@ -52,7 +54,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
             key={color}
             onPress={() => toggle(color)}
             accessibilityRole="button"
-            accessibilityLabel={`${currentColor === color ? 'Remove' : 'Highlight'} ${color}`}
+            accessibilityLabel={t(currentColor === color ? 'verse.removeHighlight' : 'verse.highlight', { color: t(`color.${color}`) })}
             accessibilityState={{ selected: currentColor === color }}
             hitSlop={4}>
             <View
@@ -66,7 +68,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
         ))}
       </View>
       <Pressable onPress={() => setChoosingNote(true)} accessibilityRole="button">
-        <ThemedText type="linkPrimary">+ Add to note</ThemedText>
+        <ThemedText type="linkPrimary">{t('verse.addToNote')}</ThemedText>
       </Pressable>
       <CloseButton onPress={onClose} />
 
@@ -91,8 +93,9 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
 }
 
 function CloseButton({ onPress }: { onPress: () => void }) {
+  const { t } = useI18n();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={styles.close}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={8} style={styles.close}>
       <ThemedText themeColor="textSecondary">✕</ThemedText>
     </Pressable>
   );
@@ -109,6 +112,7 @@ function ChooseNote({
   onPick: (noteId: string | null) => void;
 }) {
   const { notes } = useStoreState();
+  const { t } = useI18n();
   const recent = useMemo(
     () =>
       Object.values(notes)
@@ -119,21 +123,21 @@ function ChooseNote({
   );
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cancel" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.cancel')} />
       <ThemedView style={styles.sheet}>
         <SafeAreaView edges={['bottom']}>
           <ScrollView contentContainerStyle={styles.sheetContent}>
-            <ThemedText type="smallBold">Add to which note?</ThemedText>
+            <ThemedText type="smallBold">{t('verse.whichNote')}</ThemedText>
             <Pressable onPress={() => onPick(null)} accessibilityRole="button">
               <ThemedView type="backgroundSelected" style={styles.noteRow}>
-                <ThemedText type="smallBold">+ New note</ThemedText>
+                <ThemedText type="smallBold">{t('verse.newNote')}</ThemedText>
               </ThemedView>
             </Pressable>
             {recent.map((n) => (
               <Pressable key={n.id} onPress={() => onPick(n.id)} accessibilityRole="button">
                 <ThemedView type="backgroundElement" style={styles.noteRow}>
                   <ThemedText type="small" numberOfLines={1}>
-                    {n.title || 'Untitled note'}
+                    {n.title || t('common.untitledNote')}
                   </ThemedText>
                 </ThemedView>
               </Pressable>

@@ -5,6 +5,7 @@ import {
   displayGloss,
   displayOriginal,
   displayTranslit,
+  languageLabel,
   type MeaningLanguage,
   type OriginalLanguage,
   type Word,
@@ -12,6 +13,7 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 export const ORIGINAL_FONT = Platform.select({
   web: "'SBL BibLit', 'SBL Hebrew', 'Ezra SIL', 'Gentium Plus', 'Times New Roman', serif",
@@ -49,7 +51,7 @@ export const InterlinearVerse = memo(function InterlinearVerse({
   if (!words.length) {
     return (
       <ThemedText type="small" themeColor="textSecondary">
-        (This verse is not in the {language === 'hebrew' ? 'Hebrew' : 'Greek'} text used here.)
+        {t('orig.verseMissing', { lang: languageLabel(language) })}
       </ThemedText>
     );
   }

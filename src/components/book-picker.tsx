@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BOOKS, getBook, type Book } from '@/bible/books';
+import { useI18n } from '@/i18n/use-i18n';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -17,6 +18,7 @@ type Props = {
 /** Full-screen picker: choose a book, then a chapter. */
 export function BookPicker({ visible, currentBook, onClose, onPick }: Props) {
   const [book, setBook] = useState<Book | null>(null);
+  const { t, bookName } = useI18n();
 
   const close = () => {
     setBook(null);
@@ -30,14 +32,14 @@ export function BookPicker({ visible, currentBook, onClose, onPick }: Props) {
           <View style={styles.header}>
             {book ? (
               <Pressable onPress={() => setBook(null)} hitSlop={12} accessibilityRole="button">
-                <ThemedText type="linkPrimary">‹ Books</ThemedText>
+                <ThemedText type="linkPrimary">{t('books.back')}</ThemedText>
               </Pressable>
             ) : (
               <View />
             )}
-            <ThemedText type="smallBold">{book ? book.name : 'Choose a book'}</ThemedText>
+            <ThemedText type="smallBold">{book ? bookName(book.id) : t('books.choose')}</ThemedText>
             <Pressable onPress={close} hitSlop={12} accessibilityRole="button">
-              <ThemedText type="linkPrimary">Close</ThemedText>
+              <ThemedText type="linkPrimary">{t('common.close')}</ThemedText>
             </Pressable>
           </View>
 
@@ -60,13 +62,13 @@ export function BookPicker({ visible, currentBook, onClose, onPick }: Props) {
               (['OT', 'NT'] as const).map((testament) => (
                 <View key={testament} style={styles.section}>
                   <ThemedText type="smallBold" themeColor="textSecondary">
-                    {testament === 'OT' ? 'Old Testament' : 'New Testament'}
+                    {testament === 'OT' ? t('books.ot') : t('books.nt')}
                   </ThemedText>
                   <View style={styles.grid}>
                     {BOOKS.filter((b) => b.testament === testament).map((b) => (
                       <Cell
                         key={b.id}
-                        label={b.name}
+                        label={bookName(b.id)}
                         selected={b.id === currentBook}
                         onPress={() =>
                           getBook(b.id).chapters === 1 ? (onPick(b.id, 1), close()) : setBook(b)

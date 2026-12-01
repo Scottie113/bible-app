@@ -16,6 +16,7 @@ import { ORIGINAL_FONT } from '@/components/interlinear-verse';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 
 type Props = {
   word: Word | null;
@@ -36,6 +37,7 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
   const { entry, loaded } = useLexiconEntry(word?.strong);
   const [fullDefinition, setFullDefinition] = useState(false);
   const [allRefs, setAllRefs] = useState(false);
+  const { t } = useI18n();
 
   const close = () => {
     setFullDefinition(false);
@@ -48,7 +50,7 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
 
   return (
     <Modal visible={!!word} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close word details" />
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={t('word.closeDetails')} />
       <ThemedView style={styles.sheet}>
         <SafeAreaView edges={['bottom']} style={styles.fill}>
           {word && (
@@ -63,24 +65,23 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                   </ThemedText>
                 </View>
                 <Pressable onPress={close} hitSlop={12} accessibilityRole="button">
-                  <ThemedText type="linkPrimary">Close</ThemedText>
+                  <ThemedText type="linkPrimary">{t('common.close')}</ThemedText>
                 </Pressable>
               </View>
 
-              <Section title={verseRef ? `In ${formatRef(verseRef)}` : 'In this verse'}>
+              <Section title={verseRef ? t('word.in', { ref: formatRef(verseRef) }) : t('word.inThisVerse')}>
                 {/* Hebrew and English on separate lines so right-to-left text doesn't reorder the English. */}
                 <ThemedText style={[styles.form, { fontFamily: ORIGINAL_FONT }]}>{displayOriginal(word.text)}</ThemedText>
                 <ThemedText style={styles.ltr}>
                   {displayTranslit(word.translit)} — “{displayGloss(word.gloss)}”
-                  {meaning ? ` · ${meaning.label}: ${meaning.text ? `“${meaning.text}”` : '(no word for it)'}` : ''}
+                  {meaning ? ` · ${meaning.label}: ${meaning.text ? `“${meaning.text}”` : t('word.noWord')}` : ''}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {describeMorphology(word.morph, language)}
                 </ThemedText>
                 {word.variant && (
                   <ThemedText type="small" themeColor="textSecondary">
-                    This word is in some Greek manuscripts (such as the Textus Receptus the KJV was translated
-                    from) but not in the Nestle-Aland text most modern translations use.
+                    {t('word.variant')}
                   </ThemedText>
                 )}
               </Section>
@@ -88,10 +89,10 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
               {!loaded ? (
                 <ActivityIndicator style={styles.loading} />
               ) : !entry ? (
-                <ThemedText themeColor="textSecondary">No dictionary entry for {word.strong}.</ThemedText>
+                <ThemedText themeColor="textSecondary">{t('word.noEntry', { id: word.strong })}</ThemedText>
               ) : (
                 <>
-                  <Section title="Basic meaning">
+                  <Section title={t('word.basicMeaning')}>
                     <ThemedText type="smallBold">
                       {entry.gloss}
                       {entry.pos ? `  ·  ${entry.pos}` : ''}
@@ -100,9 +101,10 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
 
                   {!!entry.renderings?.length && (
                     <Section
-                      title={`How it is translated (${entry.count} time${entry.count === 1 ? '' : 's'} in the ${
-                        language === 'hebrew' ? 'Old' : 'New'
-                      } Testament)`}>
+                      title={t('word.howTranslated', {
+                        n: entry.count ?? 0,
+                        testament: t(language === 'hebrew' ? 'books.ot' : 'books.nt'),
+                      })}>
                       <View style={styles.chips}>
                         {entry.renderings.map(([text, n]) => (
                           <ThemedView key={text} type="backgroundElement" style={styles.chip}>
@@ -113,13 +115,16 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                         ))}
                       </View>
                       <ThemedText type="small" themeColor="textSecondary">
-                        English meanings word by word from STEPBible; most common first.
+                        {t('word.renderingsNote')}
                       </ThemedText>
                     </Section>
                   )}
 
                   {!!entry.def && (
-                    <Section title="Dictionary">
+                    <Section title={t('word.dictionary')}>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t('word.englishOnly')}
+                      </ThemedText>
                       {(fullDefinition ? defLines : defLines.slice(0, 6)).map((line, i) => (
                         <ThemedText key={i} type="small" style={styles.defLine}>
                           {line}
@@ -127,7 +132,7 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                       ))}
                       {defLines.length > 6 && (
                         <Pressable onPress={() => setFullDefinition(!fullDefinition)} accessibilityRole="button">
-                          <ThemedText type="linkPrimary">{fullDefinition ? 'Show less' : 'Show full entry'}</ThemedText>
+                          <ThemedText type="linkPrimary">{fullDefinition ? t('word.showLess') : t('word.showFull')}</ThemedText>
                         </Pressable>
                       )}
                     </Section>
@@ -137,8 +142,8 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                     <Section
                       title={
                         (entry.verses ?? 0) > refs.length
-                          ? `Where else it appears (${refs.length} examples from ${entry.verses} verses)`
-                          : `Where else it appears (${refs.length} verse${refs.length === 1 ? '' : 's'})`
+                          ? t('word.whereExamples', { shown: refs.length, total: entry.verses ?? 0 })
+                          : t('word.where', { n: refs.length })
                       }>
                       <View style={styles.chips}>
                         {(allRefs ? refs : refs.slice(0, 24)).map((id) => {
@@ -161,7 +166,7 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                       {refs.length > 24 && (
                         <Pressable onPress={() => setAllRefs(!allRefs)} accessibilityRole="button">
                           <ThemedText type="linkPrimary">
-                            {allRefs ? 'Show fewer' : `Show ${refs.length - 24} more`}
+                            {allRefs ? t('word.showFewer') : t('word.showMore', { n: refs.length - 24 })}
                           </ThemedText>
                         </Pressable>
                       )}
@@ -171,7 +176,7 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
               )}
 
               <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
-                Hebrew/Greek text, meanings and dictionary: STEPBible.org (CC BY 4.0)
+                {t('word.credit')}
               </ThemedText>
             </ScrollView>
           )}

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import lexiconLoaders from '@/data/lexicon';
 import meaningLoaders, { type MeaningBook } from '@/data/meanings';
 import originalLoaders from '@/data/original';
+import { t, type TKey } from '@/i18n';
 
 /**
  * Language for the meaning shown under each Hebrew/Greek word (one at a time).
@@ -12,14 +13,19 @@ import originalLoaders from '@/data/original';
  */
 export type MeaningLanguage = 'en' | 'es' | 'zh-Hans' | 'zh-Hant' | 'fr' | 'none';
 
-export const MEANING_LANGUAGES: { id: MeaningLanguage; label: string; detail: string }[] = [
-  { id: 'en', label: 'English', detail: 'Word-by-word meaning (STEPBible)' },
-  { id: 'es', label: 'Español', detail: 'New Testament: STEPBible · Old Testament: Reina-Valera 1909' },
-  { id: 'zh-Hans', label: '中文 (简体)', detail: '和合本 — how the Chinese Union Version translated each word' },
-  { id: 'zh-Hant', label: '中文 (繁體)', detail: '和合本 — 和合本如何翻譯每個字' },
-  { id: 'fr', label: 'Français', detail: 'Bible J.N. Darby — comment chaque mot a été traduit' },
-  { id: 'none', label: 'No meaning', detail: 'Only the Hebrew/Greek (and pronunciation)' },
+const MEANINGS: { id: MeaningLanguage; label: string; detail: TKey }[] = [
+  { id: 'en', label: 'English', detail: 'meaning.en' },
+  { id: 'es', label: 'Español', detail: 'meaning.es' },
+  { id: 'zh-Hans', label: '中文 (简体)', detail: 'meaning.zhHans' },
+  { id: 'zh-Hant', label: '中文 (繁體)', detail: 'meaning.zhHant' },
+  { id: 'fr', label: 'Français', detail: 'meaning.fr' },
+  { id: 'none', label: '', detail: 'meaning.noneDetail' },
 ];
+
+/** Meaning languages with their descriptions in the interface language (language names stay in their own language). */
+export function meaningLanguages(): { id: MeaningLanguage; label: string; detail: string }[] {
+  return MEANINGS.map((m) => ({ id: m.id, label: m.label || t('meaning.none'), detail: t(m.detail) }));
+}
 
 const meaningCache = new Map<string, Promise<MeaningBook>>();
 
@@ -99,10 +105,10 @@ export function languageOf(book: number): OriginalLanguage {
   return book <= 39 ? 'hebrew' : 'greek';
 }
 
-export const LANGUAGE_LABEL: Record<OriginalLanguage, string> = {
-  hebrew: 'Hebrew',
-  greek: 'Greek',
-};
+/** "Hebrew" / "Greek" in the interface language. */
+export function languageLabel(language: OriginalLanguage): string {
+  return t(language === 'hebrew' ? 'orig.hebrew' : 'orig.greek');
+}
 
 const bookCache = new Map<number, Promise<OriginalBook>>();
 function loadBook(book: number) {

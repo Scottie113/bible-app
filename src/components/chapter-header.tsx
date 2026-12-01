@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { getBook } from '@/bible/books';
+import { useI18n } from '@/i18n/use-i18n';
 import { useReadingLocation } from '@/bible/reading-location';
 import { parseRef } from '@/bible/verse-id';
 import { BookPicker } from '@/components/book-picker';
@@ -20,6 +20,7 @@ export function ChapterHeader() {
   const [query, setQuery] = useState('');
   const [invalid, setInvalid] = useState(false);
   const theme = useTheme();
+  const { t, bookName } = useI18n();
 
   const submit = () => {
     const ref = parseRef(query);
@@ -35,39 +36,39 @@ export function ChapterHeader() {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <NavButton label="‹" onPress={previous} accessibilityLabel="Previous chapter" />
+        <NavButton label="‹" onPress={previous} accessibilityLabel={t('nav.previousChapter')} />
         <Pressable
           onPress={() => setPicking(true)}
           accessibilityRole="button"
-          accessibilityLabel="Choose book and chapter"
+          accessibilityLabel={t('nav.chooseBookChapter')}
           style={({ pressed }) => [styles.title, pressed && styles.pressed]}>
           <ThemedText type="smallBold" style={styles.titleText}>
-            {getBook(book).name} {chapter} ▾
+            {bookName(book)} {chapter} ▾
           </ThemedText>
         </Pressable>
-        <NavButton label="›" onPress={next} accessibilityLabel="Next chapter" />
+        <NavButton label="›" onPress={next} accessibilityLabel={t('nav.nextChapter')} />
       </View>
 
       <ThemedView type="backgroundElement" style={[styles.search, invalid && styles.invalid]}>
         <TextInput
           value={query}
-          onChangeText={(t) => {
-            setQuery(t);
+          onChangeText={(text) => {
+            setQuery(text);
             setInvalid(false);
           }}
           onSubmitEditing={submit}
-          placeholder="Go to… (e.g. John 3:16)"
+          placeholder={t('nav.goTo')}
           placeholderTextColor={theme.textSecondary}
           returnKeyType="go"
           autoCorrect={false}
           autoCapitalize="words"
           style={[styles.input, { color: theme.text }]}
-          accessibilityLabel="Go to reference"
+          accessibilityLabel={t('nav.goToLabel')}
         />
       </ThemedView>
       {invalid && (
         <ThemedText type="small" themeColor="textSecondary">
-          Couldn’t find that reference. Try “John 3:16” or “Ps 23”.
+          {t('nav.notFound')}
         </ThemedText>
       )}
 

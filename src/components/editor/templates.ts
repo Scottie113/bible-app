@@ -1,63 +1,68 @@
+import { t } from '@/i18n';
 import type { RichContent } from '@/sync/types';
 
-/** Starting points for a new document. */
+/** Starting points for a new document, written in the interface language. */
 const h = (level: number, text: string): RichContent => ({ type: 'heading', attrs: { level }, content: [{ type: 'text', text }] });
 const p = (text = ''): RichContent => (text ? { type: 'paragraph', content: [{ type: 'text', text }] } : { type: 'paragraph' });
 const bullets = (...items: string[]): RichContent => ({
   type: 'bulletList',
-  content: items.map((t) => ({ type: 'listItem', content: [p(t)] })),
+  content: items.map((x) => ({ type: 'listItem', content: [p(x)] })),
 });
 
-export const TEMPLATES: { id: string; name: string; description: string; title: string; content: RichContent | null }[] = [
-  { id: 'blank', name: 'Blank document', description: 'Start from an empty page', title: '', content: null },
-  {
-    id: 'sermon',
-    name: 'Sermon outline',
-    description: 'Text, big idea, points, application',
-    title: 'Sermon: ',
-    content: {
-      type: 'doc',
-      content: [
-        h(1, 'Sermon title'),
-        p('Main text: (type a reference, e.g. Romans 8:28-30, or use + Verse)'),
-        h(2, 'Big idea'),
-        p('One sentence that sums up the message.'),
-        h(2, 'Introduction'),
-        p(),
-        h(2, '1. First point'),
-        p('Supporting verses:'),
-        h(2, '2. Second point'),
-        p(),
-        h(2, '3. Third point'),
-        p(),
-        h(2, 'Application'),
-        bullets('What should we believe?', 'What should we do?'),
-        h(2, 'Closing / prayer'),
-        p(),
-      ],
+export type Template = { id: string; name: string; description: string; title: string; content: RichContent | null };
+
+export function getTemplates(): Template[] {
+  return [
+    { id: 'blank', name: t('tpl.blank'), description: t('tpl.blankDesc'), title: '', content: null },
+    {
+      id: 'sermon',
+      name: t('tpl.sermon'),
+      description: t('tpl.sermonDesc'),
+      title: t('tpl.sermon.titlePrefix'),
+      content: {
+        type: 'doc',
+        content: [
+          h(1, t('tpl.sermon.h1')),
+          p(t('tpl.sermon.mainText', { example: t('ex.passage') })),
+          h(2, t('tpl.sermon.bigIdea')),
+          p(t('tpl.sermon.bigIdeaText')),
+          h(2, t('tpl.sermon.intro')),
+          p(),
+          h(2, t('tpl.sermon.point1')),
+          p(t('tpl.sermon.supporting')),
+          h(2, t('tpl.sermon.point2')),
+          p(),
+          h(2, t('tpl.sermon.point3')),
+          p(),
+          h(2, t('tpl.sermon.application')),
+          bullets(t('tpl.sermon.believe'), t('tpl.sermon.do')),
+          h(2, t('tpl.sermon.closing')),
+          p(),
+        ],
+      },
     },
-  },
-  {
-    id: 'study',
-    name: 'Topic study guide',
-    description: 'Key passages, word study, questions',
-    title: 'Study: ',
-    content: {
-      type: 'doc',
-      content: [
-        h(1, 'Topic'),
-        p('What I want to understand:'),
-        h(2, 'Key passages'),
-        bullets('', ''),
-        h(2, 'Word study'),
-        p('Important Hebrew/Greek words (see the Original tab):'),
-        h(2, 'What other passages say'),
-        p(),
-        h(2, 'Questions for discussion'),
-        { type: 'orderedList', content: [1, 2, 3].map(() => ({ type: 'listItem', content: [p()] })) },
-        h(2, 'Summary'),
-        p(),
-      ],
+    {
+      id: 'study',
+      name: t('tpl.study'),
+      description: t('tpl.studyDesc'),
+      title: t('tpl.study.titlePrefix'),
+      content: {
+        type: 'doc',
+        content: [
+          h(1, t('tpl.study.h1')),
+          p(t('tpl.study.want')),
+          h(2, t('tpl.study.passages')),
+          bullets('', ''),
+          h(2, t('tpl.study.wordStudy')),
+          p(t('tpl.study.wordStudyText')),
+          h(2, t('tpl.study.other')),
+          p(),
+          h(2, t('tpl.study.questions')),
+          { type: 'orderedList', content: [1, 2, 3].map(() => ({ type: 'listItem', content: [p()] })) },
+          h(2, t('tpl.study.summary')),
+          p(),
+        ],
+      },
     },
-  },
-];
+  ];
+}

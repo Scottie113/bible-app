@@ -6,30 +6,38 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
+import { useEffect } from 'react';
 import { Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 export default function AppTabs() {
+  const { t, locale } = useI18n();
+  // Browser tab title and page language follow the chosen language.
+  useEffect(() => {
+    document.title = t('app.name');
+    document.documentElement.lang = locale;
+  }, [t, locale]);
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Read</TabButton>
+            <TabButton>{t('tabs.read')}</TabButton>
           </TabTrigger>
           <TabTrigger name="compare" href="/compare" asChild>
-            <TabButton>Original</TabButton>
+            <TabButton>{t('tabs.original')}</TabButton>
           </TabTrigger>
           <TabTrigger name="notes" href="/notes" asChild>
-            <TabButton>Notes</TabButton>
+            <TabButton>{t('tabs.notes')}</TabButton>
           </TabTrigger>
           <TabTrigger name="docs" href="/docs" asChild>
-            <TabButton>Documents</TabButton>
+            <TabButton>{t('tabs.documents')}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -55,12 +63,13 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
 export function CustomTabList(props: TabListProps) {
   // Phones: no room for the app name next to four tabs.
   const narrow = useWindowDimensions().width < 560;
+  const { t } = useI18n();
   return (
     <View {...props} style={[styles.tabListContainer, narrow && styles.tabListNarrow]}>
       <ThemedView type="backgroundElement" style={[styles.innerContainer, narrow && styles.innerNarrow]}>
         {!narrow && (
           <ThemedText type="smallBold" style={styles.brandText}>
-            Bible Study
+            {t('app.name')}
           </ThemedText>
         )}
 

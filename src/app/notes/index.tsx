@@ -9,15 +9,17 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useAccount, useStoreState } from '@/sync/account';
 
 export default function NotesScreen() {
   const { configured, session } = useAccount();
+  const { t } = useI18n();
 
   if (!configured) {
     return (
       <Screen>
-        <ThemedText type="subtitle">Notes</ThemedText>
+        <ThemedText type="subtitle">{t('notes.title')}</ThemedText>
         <AccountsNotSetUp />
       </Screen>
     );
@@ -32,11 +34,11 @@ export default function NotesScreen() {
   return <Screen>{session ? <NotesList /> : <SignIn />}</Screen>;
 }
 
-const STATUS_TEXT = {
-  loading: 'Loading…',
-  syncing: 'Syncing…',
-  synced: 'All changes saved',
-  offline: 'Offline — changes are saved on this device and will sync when you’re back online',
+const STATUS_KEY = {
+  loading: 'status.loading',
+  syncing: 'status.syncing',
+  synced: 'status.synced',
+  offline: 'status.offline',
 } as const;
 
 function NotesList() {
@@ -45,6 +47,7 @@ function NotesList() {
   const [query, setQuery] = useState('');
   const router = useRouter();
   const theme = useTheme();
+  const { t, formatDate } = useI18n();
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -57,37 +60,37 @@ function NotesList() {
   return (
     <>
       <View style={styles.header}>
-        <ThemedText type="subtitle">Notes</ThemedText>
+        <ThemedText type="subtitle">{t('notes.title')}</ThemedText>
         <Pressable onPress={() => router.push('/notes/new')} accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
           <View style={styles.newButton}>
-            <ThemedText style={styles.newButtonText}>+ New note</ThemedText>
+            <ThemedText style={styles.newButtonText}>{t('notes.new')}</ThemedText>
           </View>
         </Pressable>
       </View>
 
       <View style={styles.account}>
         <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-          {session?.user.email} · {status === 'syncing' && outbox.length ? `Saving ${outbox.length}…` : STATUS_TEXT[status]}
+          {session?.user.email} · {status === 'syncing' && outbox.length ? t('status.savingN', { n: outbox.length }) : t(STATUS_KEY[status])}
         </ThemedText>
         <Pressable onPress={signOut} accessibilityRole="button">
-          <ThemedText type="linkPrimary">Sign out</ThemedText>
+          <ThemedText type="linkPrimary">{t('common.signOut')}</ThemedText>
         </Pressable>
       </View>
 
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Search your notes"
+        placeholder={t('notes.search')}
         placeholderTextColor={theme.textSecondary}
         style={[styles.search, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-        accessibilityLabel="Search notes"
+        accessibilityLabel={t('notes.search')}
       />
 
       {list.length === 0 ? (
         <ThemedText themeColor="textSecondary">
           {query
-            ? 'No notes match.'
-            : 'No notes yet. Tap “+ New note”, or tap a verse in the Read tab and choose “Add to note”. Any reference you type, like John 3:16, becomes a link.'}
+            ? t('notes.noMatch')
+            : t('notes.empty')}
         </ThemedText>
       ) : (
         list.map((note) => {
@@ -96,7 +99,7 @@ function NotesList() {
             <Pressable key={note.id} onPress={() => router.push(`/notes/${note.id}`)} accessibilityRole="link">
               <ThemedView type="backgroundElement" style={styles.card}>
                 <ThemedText type="smallBold" numberOfLines={1}>
-                  {note.title || 'Untitled note'}
+                  {note.title || t('common.untitledNote')}
                 </ThemedText>
                 {!!note.body.trim() && (
                   <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
@@ -110,7 +113,7 @@ function NotesList() {
                     </ThemedView>
                   ))}
                   <ThemedText type="small" themeColor="textSecondary" style={styles.date}>
-                    {new Date(note.updated_at).toLocaleDateString()}
+                    {formatDate(note.updated_at)}
                   </ThemedText>
                 </View>
               </ThemedView>

@@ -4,6 +4,7 @@ import { APP_LANGUAGES } from '@/bible/languages';
 import { useReadingLocation } from '@/bible/reading-location';
 import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
+import { useI18n } from '@/i18n/use-i18n';
 
 /**
  * "Language ▾ English": choose the reading language. Only that language's
@@ -12,15 +13,16 @@ import { PickerSheet } from '@/components/picker-sheet';
 export function LanguagePicker() {
   const { language, setLanguage } = useReadingLocation();
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   const current = APP_LANGUAGES.find((l) => l.id === language) ?? APP_LANGUAGES[0];
   return (
     <>
-      <PickerButton label="Language" onPress={() => setOpen(true)} />
+      <PickerButton label={t('language.button')} onPress={() => setOpen(true)} />
       <SelectedChip label={current.label} />
       <PickerSheet
         visible={open}
-        title="Language"
-        hint="Bible versions and word meanings will be in this language."
+        title={t('language.button')}
+        hint={t('language.hint')}
         mode="one"
         options={APP_LANGUAGES}
         selected={[language]}

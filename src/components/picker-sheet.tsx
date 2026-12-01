@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/i18n/use-i18n';
 
 export type PickerOption = { id: string; label: string; detail?: string };
 
@@ -21,6 +22,7 @@ type Props = {
 
 /** A window listing choices: tick several (versions) or pick one (meaning language). */
 export function PickerSheet({ visible, title, hint, options, selected, mode, onChange, onClose }: Props) {
+  const { t } = useI18n();
   const toggle = (id: string) => {
     if (mode === 'one') {
       onChange([id]);
@@ -34,7 +36,7 @@ export function PickerSheet({ visible, title, hint, options, selected, mode, onC
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('common.close')} />
       <ThemedView style={styles.sheet}>
         {/* The list shrinks to fit and scrolls, so every option is reachable on short screens. */}
         <SafeAreaView edges={['bottom']} style={styles.shrink}>
@@ -43,7 +45,7 @@ export function PickerSheet({ visible, title, hint, options, selected, mode, onC
               {title}
             </ThemedText>
             <Pressable onPress={onClose} accessibilityRole="button" hitSlop={10}>
-              <ThemedText type="linkPrimary">Done</ThemedText>
+              <ThemedText type="linkPrimary">{t('common.done')}</ThemedText>
             </Pressable>
           </View>
           {hint && (

@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/i18n/use-i18n';
 import { useAccount, useStoreState } from '@/sync/account';
 
 const SAVE_DELAY_MS = 600;
@@ -38,6 +39,7 @@ function NoteEditor() {
   const { store } = useAccount();
   const { notes } = useStoreState();
   const theme = useTheme();
+  const { t } = useI18n();
 
   const [noteId, setNoteId] = useState<string | null>(params.id === 'new' ? null : params.id);
   const note = noteId ? notes[noteId] : undefined;
@@ -94,17 +96,17 @@ function NoteEditor() {
   };
 
   if (noteId && !note && Object.keys(notes).length > 0) {
-    return <ThemedText themeColor="textSecondary">This note was not found. It may have been deleted.</ThemedText>;
+    return <ThemedText themeColor="textSecondary">{t('note.notFound')}</ThemedText>;
   }
 
   return (
     <>
       <View style={styles.toolbar}>
         <Pressable onPress={() => router.navigate('/notes')} accessibilityRole="link" hitSlop={8}>
-          <ThemedText type="linkPrimary">‹ Notes</ThemedText>
+          <ThemedText type="linkPrimary">{t('note.back')}</ThemedText>
         </Pressable>
         <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-          {unsaved ? 'Saving…' : note ? 'Saved' : ''}
+          {unsaved ? t('common.saving') : note ? t('common.saved') : ''}
         </ThemedText>
         <Segment value={mode} onChange={setMode} />
       </View>
@@ -112,26 +114,26 @@ function NoteEditor() {
       <TextInput
         value={title}
         onChangeText={setTitle}
-        placeholder="Title"
+        placeholder={t('note.titlePlaceholder')}
         placeholderTextColor={theme.textSecondary}
         style={[styles.title, { color: theme.text }]}
-        accessibilityLabel="Note title"
+        accessibilityLabel={t('note.titleLabel')}
       />
 
       {mode === 'edit' ? (
         <TextInput
           value={body}
           onChangeText={setBody}
-          placeholder={'Write your note…\n\nType a reference like John 3:16 or Rom 8:28-30 and it becomes a link.'}
+          placeholder={t('note.bodyPlaceholder')}
           placeholderTextColor={theme.textSecondary}
           multiline
           textAlignVertical="top"
           style={[styles.body, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          accessibilityLabel="Note text"
+          accessibilityLabel={t('note.bodyLabel')}
           autoFocus={!note}
         />
       ) : (
-        <Pressable onLongPress={() => setMode('edit')} accessibilityHint="Long-press to edit">
+        <Pressable onLongPress={() => setMode('edit')} accessibilityHint={t('note.longPress')}>
           <ThemedView type="backgroundElement" style={styles.readBox}>
             <LinkedText text={body} onPressRef={open} />
           </ThemedView>
@@ -141,7 +143,7 @@ function NoteEditor() {
       {uniqueRefs.length > 0 && (
         <View style={styles.section}>
           <ThemedText type="smallBold" themeColor="textSecondary">
-            Verses in this note
+            {t('note.verses')}
           </ThemedText>
           <View style={styles.chips}>
             {uniqueRefs.map((r) => (
@@ -165,7 +167,7 @@ function NoteEditor() {
           accessibilityRole="button"
           style={styles.delete}>
           <ThemedText type="small" style={styles.deleteText}>
-            {confirmDelete ? 'Tap again to delete this note' : 'Delete note'}
+            {confirmDelete ? t('note.confirmDelete') : t('note.delete')}
           </ThemedText>
         </Pressable>
       )}
@@ -175,6 +177,7 @@ function NoteEditor() {
 
 /** Note text with every Bible reference shown as a link. */
 function LinkedText({ text, onPressRef }: { text: string; onPressRef: (r: FoundRef) => void }) {
+  const { t } = useI18n();
   const parts: React.ReactNode[] = [];
   let at = 0;
   for (const r of findRefs(text)) {
@@ -189,18 +192,19 @@ function LinkedText({ text, onPressRef }: { text: string; onPressRef: (r: FoundR
   parts.push(text.slice(at));
   return (
     <ThemedText style={styles.readText}>
-      {text.trim() ? parts : <ThemedText themeColor="textSecondary">Empty note. Tap Edit to write.</ThemedText>}
+      {text.trim() ? parts : <ThemedText themeColor="textSecondary">{t('note.empty')}</ThemedText>}
     </ThemedText>
   );
 }
 
 function Segment({ value, onChange }: { value: 'edit' | 'read'; onChange: (v: 'edit' | 'read') => void }) {
+  const { t } = useI18n();
   return (
     <ThemedView type="backgroundElement" style={styles.segment}>
       {(['read', 'edit'] as const).map((v) => (
         <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="button" accessibilityState={{ selected: value === v }}>
           <ThemedView type={value === v ? 'backgroundSelected' : 'backgroundElement'} style={styles.segmentItem}>
-            <ThemedText type={value === v ? 'smallBold' : 'small'}>{v === 'read' ? 'Read' : 'Edit'}</ThemedText>
+            <ThemedText type={value === v ? 'smallBold' : 'small'}>{v === 'read' ? t('note.read') : t('note.edit')}</ThemedText>
           </ThemedView>
         </Pressable>
       ))}

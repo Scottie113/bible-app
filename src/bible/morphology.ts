@@ -1,3 +1,6 @@
+import { getLocale } from '@/i18n';
+import { translateGrammar } from '@/i18n/grammar';
+
 /**
  * Turn grammar codes into plain English.
  *   Greek (Robinson codes):  "V-AAI-3S" -> "Verb · aorist active indicative · 3rd person singular"
@@ -217,7 +220,9 @@ function describeHebrew(code: string): string {
   return (language === 'Aramaic' ? ['(Aramaic)'] : []).concat(parts).join(' + ');
 }
 
+/** Grammar in plain words, in the interface language. */
 export function describeMorphology(code: string, language: 'hebrew' | 'greek'): string {
   if (!code) return '';
-  return language === 'hebrew' ? describeHebrew(code) : describeGreek(code);
+  const english = language === 'hebrew' ? describeHebrew(code) : describeGreek(code);
+  return translateGrammar(english, getLocale());
 }

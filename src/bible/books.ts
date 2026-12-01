@@ -1,3 +1,6 @@
+import { getLocale } from '@/i18n';
+import { localizedAliases, localizedBookName } from '@/i18n/books';
+
 /**
  * The 66 books of the Protestant canon, in order.
  * `id` (1-66) is the "BB" part of every verse id (see verse-id.ts).
@@ -13,6 +16,10 @@ export type Book = {
   name: string;
   /** Extra names people type, lower-case, used by the reference parser. */
   aliases: string[];
+  /** The name in Chinese (简/繁), Spanish and French. */
+  localNames: string[];
+  /** Chinese short forms (约, 林前…): only count as a reference with a verse ("约 3:16"). */
+  shortForms: string[];
   chapters: number;
   testament: Testament;
 };
@@ -88,14 +95,19 @@ const rows: Row[] = [
   ['REV', 'Revelation', 22, ['rev', 're', 'rv', 'revelations', 'apocalypse']],
 ];
 
-export const BOOKS: Book[] = rows.map(([code, name, chapters, aliases], i) => ({
-  id: i + 1,
-  code,
-  name,
-  aliases,
-  chapters,
-  testament: i < 39 ? 'OT' : 'NT',
-}));
+export const BOOKS: Book[] = rows.map(([code, name, chapters, aliases], i) => {
+  const local = localizedAliases(i);
+  return {
+    id: i + 1,
+    code,
+    name,
+    aliases,
+    localNames: local.names,
+    shortForms: local.shortForms,
+    chapters,
+    testament: i < 39 ? 'OT' : 'NT',
+  };
+});
 
 export function getBook(id: number): Book {
   const book = BOOKS[id - 1];
@@ -103,15 +115,38 @@ export function getBook(id: number): Book {
   return book;
 }
 
-const lookup = new Map<string, Book>();
-for (const book of BOOKS) {
-  lookup.set(book.name.toLowerCase(), book);
-  lookup.set(book.code.toLowerCase(), book);
-  for (const alias of book.aliases) lookup.set(alias, book);
+/** The book's name in the interface language. */
+export function bookName(id: number): string {
+  return localizedBookName(id, getLocale(), getBook(id).name);
 }
 
-/** Find a book by name, code or common abbreviation ("Jn", "1 Cor", "Psalm"). */
+/** Lower-case, accents removed, single spaces: "Génesis" -> "genesis". */
+export function normalizeName(text: string): string {
+  return text
+    .trim()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\.$/, '')
+    .replace(/\s+/g, ' ');
+}
+
+const lookup = new Map<string, Book>();
+for (const book of BOOKS) {
+  for (const name of [book.name, book.code, ...book.aliases, ...book.localNames, ...book.shortForms]) {
+    const key = normalizeName(name);
+    if (!lookup.has(key)) lookup.set(key, book);
+  }
+}
+
+/** Find a book by name, code or abbreviation in any app language ("Jn", "1 Cor", "Juan", "Jean", "约翰福音", "约"). */
 export function findBook(text: string): Book | undefined {
-  const key = text.trim().toLowerCase().replace(/\.$/, '').replace(/\s+/g, ' ');
+  const key = normalizeName(text);
   return lookup.get(key) ?? lookup.get(key.replace(/ /g, ''));
+}
+
+/** Is this one of the full names (in any language), as opposed to an abbreviation? */
+export function isFullName(text: string, book: Book): boolean {
+  const key = normalizeName(text);
+  return [book.name, ...book.localNames].some((n) => normalizeName(n) === key);
 }

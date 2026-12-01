@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { setCurrentLocale, type Locale } from '@/i18n';
 import { useAccount, useStoreState } from '@/sync/account';
 
 import { BOOKS, getBook } from './books';
@@ -21,6 +22,8 @@ type ReadingLocation = {
   chapter: number;
   /** The reader's language: limits the versions offered and the word-meaning language. */
   language: AppLanguage;
+  /** Interface language (for Chinese: the script of the version being read). */
+  locale: Locale;
   translation: string;
   compare: string[];
   /** Language of the meaning shown under each Hebrew/Greek word (Original tab). */
@@ -107,6 +110,15 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [store, place, translation, compare, lastPulled]);
 
+  // Interface language. Set for non-component code (e.g. formatting references) before children render.
+  const locale: Locale =
+    language === 'zh'
+      ? TRANSLATIONS.find((x) => x.id === translation)?.language === 'zh-Hant'
+        ? 'zh-Hant'
+        : 'zh-Hans'
+      : language;
+  setCurrentLocale(locale);
+
   const value = useMemo<ReadingLocation>(() => {
     const goTo = (book: number, chapter: number) => {
       touched.current = true;
@@ -115,6 +127,7 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
     return {
       ...place,
       language,
+      locale,
       translation,
       compare,
       meaning,
@@ -161,7 +174,7 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [place, language, translation, compare, meaning, focus]);
+  }, [place, language, locale, translation, compare, meaning, focus]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
