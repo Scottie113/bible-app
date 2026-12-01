@@ -1,0 +1,243 @@
+/* Bible atlas. Light and dark themes. */
+
+.atlas-root {
+  --bg: #f3f3f5;
+  --panel: #ffffff;
+  --text: #1a1a1a;
+  --muted: #60646c;
+  --line: #e0e1e6;
+  --btn: #ffffff;
+  --btn-on: #dbe7fd;
+  --accent: #3c87f7;
+  --era: #ece7da;
+  --era-alt: #e3dccb;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+}
+.atlas-root.dark {
+  --bg: #111214;
+  --panel: #1c1d20;
+  --text: #ececec;
+  --muted: #a0a4aa;
+  --line: #2e3135;
+  --btn: #26282c;
+  --btn-on: #23385c;
+  --era: #2a2722;
+  --era-alt: #332f28;
+}
+.atlas-root button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.atlas-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.atlas-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.atlas-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.atlas-segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.atlas-segmented button {
+  border: 0;
+  background: var(--btn);
+  padding: 6px 12px;
+  border-right: 1px solid var(--line);
+}
+.atlas-segmented button:last-child {
+  border-right: 0;
+}
+.atlas-segmented button.on {
+  background: var(--btn-on);
+  font-weight: 600;
+}
+.atlas-info-btn {
+  border: 0;
+  background: none;
+  color: var(--accent) !important;
+  padding: 6px 4px;
+}
+.atlas-info {
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.atlas-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.atlas-map {
+  flex: 1;
+  min-width: 0;
+  background: #d9d3c3;
+}
+.atlas-panel {
+  width: 320px;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+.atlas-panel h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+}
+.atlas-panel h3 {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.atlas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.atlas-list button {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 8px 2px;
+}
+.atlas-list button:hover {
+  background: var(--bg);
+}
+.atlas-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.atlas-refs button {
+  border: 1px solid var(--line);
+  background: var(--btn);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.atlas-refs button:hover {
+  border-color: var(--accent);
+}
+.atlas-back {
+  border: 0;
+  background: none;
+  color: var(--accent) !important;
+  padding: 0 0 8px;
+}
+.atlas-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.atlas-timeline {
+  padding: 8px 12px 6px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.atlas-year {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.atlas-year strong {
+  font-size: 18px;
+}
+.atlas-year button {
+  border: 1px solid var(--line);
+  background: var(--btn);
+  border-radius: 6px;
+  width: 30px;
+  height: 28px;
+}
+.atlas-year select {
+  margin-left: 2px;
+  background: var(--btn);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px;
+}
+.atlas-spacer {
+  flex: 1;
+}
+.atlas-eras {
+  display: flex;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.atlas-eras button {
+  border: 0;
+  background: var(--era);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 3px;
+  color: var(--muted) !important;
+}
+.atlas-eras button.alt {
+  background: var(--era-alt);
+}
+.atlas-eras button.on {
+  background: var(--btn-on);
+  color: var(--text) !important;
+  font-weight: 600;
+}
+.atlas-slider {
+  width: 100%;
+  margin: 6px 0 0;
+  accent-color: var(--accent);
+}
+.atlas-credit {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 12px 6px;
+  background: var(--panel);
+}
+
+/* Phones: map on top, the panel below it. */
+@media (max-width: 700px) {
+  .atlas-main {
+    flex-direction: column;
+  }
+  .atlas-panel {
+    width: auto;
+    height: 38%;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

@@ -39,6 +39,8 @@ export default function AppTabs() {
           <TabTrigger name="docs" href="/docs" asChild>
             <TabButton>{t('tabs.documents')}</TabButton>
           </TabTrigger>
+          {/* Atlas is in development: reachable at /atlas, no button yet. */}
+          <TabTrigger name="atlas" href="/atlas" style={{ display: 'none' }} />
         </CustomTabList>
       </TabList>
     </Tabs>
