@@ -15,6 +15,7 @@ export const en = {
   'tabs.original': 'Original',
   'tabs.notes': 'Notes',
   'tabs.documents': 'Documents',
+  'tabs.atlas': 'Atlas',
 
   'common.close': 'Close',
   'common.done': 'Done',

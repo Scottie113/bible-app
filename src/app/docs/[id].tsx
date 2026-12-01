@@ -133,7 +133,7 @@ function DocEditor() {
     },
     [show, router],
   );
-  const onOpenNote = useCallback(async (id: string) => router.push({ pathname: '/notes/[id]', params: { id } }), [router]);
+  const onOpenNote = useCallback(async (id: string) => router.push({ pathname: '/docs/notes/[id]', params: { id } }), [router]);
   const getVerse = useCallback((reference: string) => lookupVerses(reference, translation), [translation]);
 
   if (docId && !doc && status !== 'loading' && Object.keys(documents).length > 0) {

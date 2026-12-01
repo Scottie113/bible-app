@@ -33,14 +33,12 @@ export default function AppTabs() {
           <TabTrigger name="compare" href="/compare" asChild>
             <TabButton>{t('tabs.original')}</TabButton>
           </TabTrigger>
-          <TabTrigger name="notes" href="/notes" asChild>
-            <TabButton>{t('tabs.notes')}</TabButton>
-          </TabTrigger>
           <TabTrigger name="docs" href="/docs" asChild>
             <TabButton>{t('tabs.documents')}</TabButton>
           </TabTrigger>
-          {/* Atlas is in development: reachable at /atlas, no button yet. */}
-          <TabTrigger name="atlas" href="/atlas" style={{ display: 'none' }} />
+          <TabTrigger name="atlas" href="/atlas" asChild>
+            <TabButton>{t('tabs.atlas')}</TabButton>
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>

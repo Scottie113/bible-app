@@ -13,6 +13,7 @@ export const zhHans: Strings = {
   'tabs.original': '原文',
   'tabs.notes': '笔记',
   'tabs.documents': '文档',
+  'tabs.atlas': '地图',
 
   'common.close': '关闭',
   'common.done': '完成',

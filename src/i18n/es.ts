@@ -13,6 +13,7 @@ export const es: Strings = {
   'tabs.original': 'Original',
   'tabs.notes': 'Notas',
   'tabs.documents': 'Documentos',
+  'tabs.atlas': 'Atlas',
 
   'common.close': 'Cerrar',
   'common.done': 'Listo',

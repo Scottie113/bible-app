@@ -152,7 +152,7 @@ export default function ReadScreen() {
         onClose={() => setNotesFor(null)}
         onOpen={(m) => {
           setNotesFor(null);
-          if (m.kind === 'note') router.push({ pathname: '/notes/[id]', params: { id: m.id } });
+          if (m.kind === 'note') router.push({ pathname: '/docs/notes/[id]', params: { id: m.id } });
           else router.push({ pathname: '/docs/[id]', params: { id: m.id } });
         }}
       />

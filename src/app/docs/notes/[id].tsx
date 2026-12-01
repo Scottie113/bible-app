@@ -102,7 +102,7 @@ function NoteEditor() {
   return (
     <>
       <View style={styles.toolbar}>
-        <Pressable onPress={() => router.navigate('/notes')} accessibilityRole="link" hitSlop={8}>
+        <Pressable onPress={() => router.navigate('/docs/notes')} accessibilityRole="link" hitSlop={8}>
           <ThemedText type="linkPrimary">{t('note.back')}</ThemedText>
         </Pressable>
         <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
@@ -162,7 +162,7 @@ function NoteEditor() {
           onPress={() => {
             if (!confirmDelete) return setConfirmDelete(true);
             store?.deleteNote(note.id);
-            router.navigate('/notes');
+            router.navigate('/docs/notes');
           }}
           accessibilityRole="button"
           style={styles.delete}>

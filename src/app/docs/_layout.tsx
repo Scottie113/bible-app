@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-/** Documents tab: the list, and each document's editor on top of it. */
+/** Documents tab: the document and note lists (switched by a sub navbar), and each editor on top. */
 export default function DocsLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenOptions={{ headerShown: false, animation: 'none' }} />;
 }

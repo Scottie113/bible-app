@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { DocsSubNav } from '@/components/docs-subnav';
 import { Screen } from '@/components/screen';
 import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { getTemplates } from '@/components/editor/templates';
@@ -19,6 +20,7 @@ export default function DocsScreen() {
   if (!configured) {
     return (
       <Screen>
+        <DocsSubNav />
         <ThemedText type="subtitle">{t('docs.title')}</ThemedText>
         <AccountsNotSetUp />
       </Screen>
@@ -27,11 +29,17 @@ export default function DocsScreen() {
   if (session === undefined) {
     return (
       <Screen>
+        <DocsSubNav />
         <ActivityIndicator style={styles.loading} />
       </Screen>
     );
   }
-  return <Screen>{session ? <DocsList /> : <SignIn />}</Screen>;
+  return (
+    <Screen>
+      <DocsSubNav />
+      {session ? <DocsList /> : <SignIn />}
+    </Screen>
+  );
 }
 
 function DocsList() {

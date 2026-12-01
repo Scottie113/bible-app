@@ -13,6 +13,7 @@ export const zhHant: Strings = {
   'tabs.original': '原文',
   'tabs.notes': '筆記',
   'tabs.documents': '文件',
+  'tabs.atlas': '地圖',
 
   'common.close': '關閉',
   'common.done': '完成',

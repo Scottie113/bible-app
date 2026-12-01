@@ -35,7 +35,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
     return (
       <ThemedView type="backgroundElement" style={styles.bar}>
         <ThemedText type="small">{label}</ThemedText>
-        <Pressable onPress={() => router.push('/notes')} accessibilityRole="link">
+        <Pressable onPress={() => router.push('/docs/notes')} accessibilityRole="link">
           <ThemedText type="linkPrimary">{t('verse.signInToHighlight')}</ThemedText>
         </Pressable>
         <CloseButton onPress={onClose} />
@@ -85,7 +85,7 @@ export function VerseActions({ verseId, quote, onClose }: Props) {
           });
           setChoosingNote(false);
           onClose();
-          router.push(`/notes/${note.id}`);
+          router.push(`/docs/notes/${note.id}`);
         }}
       />
     </ThemedView>

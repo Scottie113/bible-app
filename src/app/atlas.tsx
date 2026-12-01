@@ -10,7 +10,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
-/** Bible atlas (in development: reachable at /atlas, not yet in the tab bar). */
+/** Bible atlas: map, timeline and evidence. */
 export default function AtlasScreen() {
   const router = useRouter();
   const { show } = useReadingLocation();

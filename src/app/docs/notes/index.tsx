@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { refLabel, findRefs } from '@/bible/find-refs';
+import { DocsSubNav } from '@/components/docs-subnav';
 import { Screen } from '@/components/screen';
 import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { ThemedText } from '@/components/themed-text';
@@ -19,6 +20,7 @@ export default function NotesScreen() {
   if (!configured) {
     return (
       <Screen>
+        <DocsSubNav />
         <ThemedText type="subtitle">{t('notes.title')}</ThemedText>
         <AccountsNotSetUp />
       </Screen>
@@ -27,11 +29,17 @@ export default function NotesScreen() {
   if (session === undefined) {
     return (
       <Screen>
+        <DocsSubNav />
         <ActivityIndicator style={styles.loading} />
       </Screen>
     );
   }
-  return <Screen>{session ? <NotesList /> : <SignIn />}</Screen>;
+  return (
+    <Screen>
+      <DocsSubNav />
+      {session ? <NotesList /> : <SignIn />}
+    </Screen>
+  );
 }
 
 const STATUS_KEY = {
@@ -61,7 +69,7 @@ function NotesList() {
     <>
       <View style={styles.header}>
         <ThemedText type="subtitle">{t('notes.title')}</ThemedText>
-        <Pressable onPress={() => router.push('/notes/new')} accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
+        <Pressable onPress={() => router.push('/docs/notes/new')} accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
           <View style={styles.newButton}>
             <ThemedText style={styles.newButtonText}>{t('notes.new')}</ThemedText>
           </View>
@@ -96,7 +104,7 @@ function NotesList() {
         list.map((note) => {
           const refs = findRefs(note.body);
           return (
-            <Pressable key={note.id} onPress={() => router.push(`/notes/${note.id}`)} accessibilityRole="link">
+            <Pressable key={note.id} onPress={() => router.push(`/docs/notes/${note.id}`)} accessibilityRole="link">
               <ThemedView type="backgroundElement" style={styles.card}>
                 <ThemedText type="smallBold" numberOfLines={1}>
                   {note.title || t('common.untitledNote')}
