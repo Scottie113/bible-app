@@ -29,6 +29,7 @@ import {
   type Suggestion,
 } from '@/atlas/search';
 import { loadDetails, storedPhotoUrl, type PlaceDetails } from '@/atlas/details';
+import { HISTORY, historyById, type HistoryEntry } from '@/atlas/history';
 import { findRefs } from '@/bible/find-refs';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
 import type { Locale } from '@/i18n';
@@ -67,6 +68,7 @@ const colorFor = (type: string) => TYPE_COLOR[type] ?? '#566573';
 
 const KIND_LABEL: Record<Suggestion['kind'], string> = {
   year: 'Date', person: 'Person', place: 'Place', book: 'Book', chapter: 'Passage', event: 'Event', messiah: 'Prophecy',
+  history: 'History', evidence: 'Evidence',
 };
 
 const store = {
@@ -148,8 +150,10 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
     return WINDOWS.includes(saved) && store.get('window') ? saved : 10;
   });
   const [focus, setFocus] = useState<Focus | null>(null);
-  const [selected, setSelected] = useState<{ kind: 'place' | 'event'; id: string } | null>(null);
+  const [selected, setSelected] = useState<{ kind: 'place' | 'event' | 'history'; id: string } | null>(null);
   const [showInfo, setShowInfo] = useState(false);
+  const [showHistory, setShowHistory] = useState(() => store.get('history') !== 'off');
+  useEffect(() => store.set('history', showHistory ? 'on' : 'off'), [showHistory]);
 
   useEffect(() => store.set('chronology', chronology), [chronology]);
   useEffect(() => store.set('year', year == null ? '' : String(year)), [year]);
@@ -211,7 +215,20 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
     return { pins: hits, current: cur.map((c) => c.event), focusVerses: fv };
   }, [focused, focus, datedPlaces, datedEvents, year, windowYears]);
 
+  // History and evidence: shown when its own date, or the Bible verses it relates to
+  // (in the chosen chronology), fall in the window. With a search, only those sharing its verses.
+  const history = useMemo(() => {
+    if (!showHistory || year == null) return [];
+    const inFocus = focus ? new Set(focus.verses) : null;
+    return HISTORY.filter((h) => {
+      if (inFocus && !h.verses.some((v) => inFocus.has(v))) return false;
+      if (h.start - windowYears <= year && h.end + windowYears >= year) return true;
+      return h.verses.some((v) => inWindow(fromUssher(verseYear(v), chronology), year, windowYears));
+    });
+  }, [showHistory, year, windowYears, focus, chronology]);
+
   const selectedEvent = selected?.kind === 'event' ? events.find((e) => e.id === selected.id) : undefined;
+  const selectedHistory = selected?.kind === 'history' ? historyById.get(selected.id) : undefined;
   const highlight = useMemo(
     () =>
       new Set([
@@ -266,7 +283,23 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
       marker.on('click', () => setSelected({ kind: 'place', id }));
       marker.addTo(group);
     }
-  }, [pins, highlight]);
+    // History and evidence: diamonds, drawn above the places.
+    for (const h of history) {
+      const on = selectedHistory?.id === h.id;
+      const marker = L.marker([h.lat, h.lon], {
+        icon: L.divIcon({
+          className: `atlas-hist ${h.kind}${on ? ' on' : ''}`,
+          html: '<span></span>',
+          iconSize: on ? [22, 22] : [16, 16],
+        }),
+        zIndexOffset: on ? 1000 : 500,
+        keyboard: false,
+      });
+      marker.bindTooltip(`${h.kind === 'evidence' ? 'Evidence' : 'History'}: ${h.title}`, { direction: 'top', offset: [0, -8] });
+      marker.on('click', () => setSelected({ kind: 'history', id: h.id }));
+      marker.addTo(group);
+    }
+  }, [pins, highlight, history, selectedHistory]);
 
   const fitTo = (ids: Iterable<string>) => {
     const pts = [...ids].map((id) => placeById.get(id)).filter(Boolean) as Place[];
@@ -307,7 +340,15 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
       setFocus(null);
       setSelected(null);
       setYear(s.year);
-    } else openFocus(s.make());
+    } else if (s.kind === 'history' || s.kind === 'evidence') {
+      const h = historyById.get(s.id);
+      if (!h) return;
+      setFocus(null);
+      setShowHistory(true);
+      setYear(h.start);
+      setSelected({ kind: 'history', id: h.id });
+      map.current?.setView([h.lat, h.lon], Math.max(map.current.getZoom(), 6), { animate: false });
+    } else if ('make' in s) openFocus(s.make());
   };
 
   const era = eraOf(year, segs);
@@ -339,6 +380,11 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
         <button className="atlas-info-btn" onClick={() => setShowInfo((s) => !s)} aria-expanded={showInfo}>
           {showInfo ? 'Hide' : 'About these dates'}
         </button>
+        <label className="atlas-toggle">
+          <input type="checkbox" checked={showHistory} onChange={(e) => setShowHistory(e.target.checked)} />
+          <span className="atlas-hist-key history" /> History
+          <span className="atlas-hist-key evidence" /> Evidence
+        </label>
       </div>
       {showInfo && (
         <div className="atlas-info">
@@ -359,6 +405,14 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
             <PlacePanel
               place={selectedPlace}
               verses={pins.get(selectedPlace.id) ?? []}
+              chronology={chronology}
+              locale={locale}
+              onBack={() => setSelected(null)}
+              onOpenVerse={onOpenVerse}
+            />
+          ) : selectedHistory ? (
+            <HistoryPanel
+              entry={selectedHistory}
               chronology={chronology}
               locale={locale}
               onBack={() => setSelected(null)}
@@ -416,6 +470,25 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
                       </div>
                     </>
                   )}
+                </>
+              )}
+              {history.length > 0 && (
+                <>
+                  <h3>History and evidence</h3>
+                  <ul className="atlas-list">
+                    {history.map((h) => (
+                      <li key={h.id}>
+                        <button onClick={() => setSelected({ kind: 'history', id: h.id })}>
+                          <span>
+                            <span className={`atlas-hist-key ${h.kind}`} /> {h.title}
+                          </span>
+                          <span className="atlas-muted">
+                            {h.kind === 'evidence' ? 'Evidence' : 'History'} · {historyDate(h)} · {h.place}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
               <h3>{focus ? 'Events' : `Happening ${year == null ? 'then' : windowYears ? `within ${windowYears} ${windowYears === 1 ? 'year' : 'years'}` : 'this year'}`}</h3>
@@ -585,6 +658,153 @@ function SearchBox({ onPick }: { onPick: (s: Suggestion) => void }) {
         </ul>
       )}
     </div>
+  );
+}
+
+/** "c. 539 BC", "486–465 BC", "27 BC – AD 14". */
+function historyDate(h: HistoryEntry) {
+  const c = h.approx ? 'c. ' : '';
+  if (h.start === h.end) return c + formatYear(h.start);
+  if (h.start <= 0 && h.end <= 0) return `${c}${1 - h.start}–${1 - h.end} BC`;
+  if (h.start > 0) return `${c}AD ${h.start}–${h.end}`;
+  return `${c}${formatYear(h.start)} – ${formatYear(h.end)}`;
+}
+
+function HistoryPanel({
+  entry,
+  chronology,
+  locale,
+  onBack,
+  onOpenVerse,
+}: {
+  entry: HistoryEntry;
+  chronology: ChronologyId;
+  locale: Locale;
+  onBack: () => void;
+  onOpenVerse: Props['onOpenVerse'];
+}) {
+  // When the Bible passage happens in the chosen chronology, to compare with the outside date.
+  const bibleYear = entry.verses.length ? fromUssher(verseYear(entry.verses[0]), chronology) : null;
+  const chronologyName = CHRONOLOGIES.find((c) => c.id === chronology)!.label;
+  return (
+    <>
+      <button className="atlas-back" onClick={onBack}>‹ Back</button>
+      <WikipediaImage key={entry.wikipedia} title={entry.wikipedia} />
+      <div className={`atlas-badge ${entry.kind}`}>{entry.kind === 'evidence' ? 'Evidence' : 'History'}</div>
+      <h2>{entry.title}</h2>
+      <div className="atlas-muted">
+        {historyDate(entry)} · {entry.place}
+      </div>
+      <p className="atlas-text atlas-summary">{entry.summary}</p>
+      <dl className="atlas-facts">
+        <dt>Source</dt>
+        <dd>{entry.source}</dd>
+        {entry.found && (
+          <>
+            <dt>Found</dt>
+            <dd>{entry.found}</dd>
+          </>
+        )}
+        {entry.keptAt && (
+          <>
+            <dt>Kept at</dt>
+            <dd>{entry.keptAt}</dd>
+          </>
+        )}
+      </dl>
+      {entry.refs.length > 0 && (
+        <>
+          <h3>In the Bible</h3>
+          <RefChips refs={entry.refs} onOpenVerse={onOpenVerse} />
+          {bibleYear != null && (
+            <div className="atlas-source">
+              Bible date by {chronologyName}: {formatYear(bibleYear)}
+            </div>
+          )}
+        </>
+      )}
+      <WikipediaSummary titles={{ en: entry.wikipedia }} locale={locale} />
+      <h3>Learn more</h3>
+      <div className="atlas-links">
+        <a
+          href={`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(entry.wikipedia)}`}
+          target="_blank"
+          rel="noreferrer">
+          Wikipedia: {entry.wikipedia}
+        </a>
+      </div>
+    </>
+  );
+}
+
+/** Passage references ("Ezra 1:1-4") as buttons, shown in the interface language. */
+function RefChips({ refs, onOpenVerse }: { refs: string[]; onOpenVerse: Props['onOpenVerse'] }) {
+  return (
+    <div className="atlas-refs">
+      {refs.map((r) => {
+        const found = findRefs(r)[0];
+        if (!found) return null;
+        const ref = { ...found.ref, verse: found.ref.verse || 1 };
+        return (
+          <button key={r} onClick={() => onOpenVerse(ref)}>
+            {formatRef(found.ref, found.endVerse)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+type WikiImageInfo = { src: string; page: string; artist: string; license: string };
+
+/**
+ * The article's lead image from Wikimedia Commons, shown only when Commons gives its
+ * license and author, so it can be credited.
+ */
+function WikipediaImage({ title }: { title: string }) {
+  const [image, setImage] = useState<WikiImageInfo | null>(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const summary = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`).then((r) =>
+        r.ok ? r.json() : null,
+      );
+      const original: string | undefined = summary?.originalimage?.source;
+      const thumb: string | undefined = summary?.thumbnail?.source;
+      if (!original || !thumb) return;
+      // The URL may end in tracking parameters (?utm_source=...): keep only the file name.
+      const file = decodeURIComponent(new URL(original).pathname.split('/').pop() ?? '');
+      const meta = await fetch(
+        `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata|url&titles=${encodeURIComponent(`File:${file}`)}`,
+      ).then((r) => (r.ok ? r.json() : null));
+      const page = Object.values(meta?.query?.pages ?? {})[0] as
+        | { imageinfo?: { descriptionurl?: string; extmetadata?: Record<string, { value?: string }> }[] }
+        | undefined;
+      const ii = page?.imageinfo?.[0];
+      const license = ii?.extmetadata?.LicenseShortName?.value;
+      if (!live || !ii || !license) return;
+      const artist = (ii.extmetadata?.Artist?.value ?? '').replace(/<[^>]+>/g, '').trim() || 'Unknown';
+      setImage({ src: thumb, page: ii.descriptionurl ?? original, artist, license });
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [title]);
+  if (!image) return null;
+  return (
+    <figure className="atlas-photo">
+      <a href={image.page} target="_blank" rel="noreferrer">
+        <img src={image.src} alt={title} />
+      </a>
+      <figcaption>
+        <span className="atlas-muted">
+          Image: {image.artist},{' '}
+          <a href={image.page} target="_blank" rel="noreferrer">
+            {image.license}
+          </a>
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 

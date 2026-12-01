@@ -9,6 +9,7 @@ import EVENTS from '@/data/atlas/events.json';
 import PLACES from '@/data/atlas/places.json';
 import VERSE_YEARS from '@/data/atlas/verse-years.json';
 
+import { HISTORY } from './history';
 import { MESSIANIC_PROPHECIES } from './prophecies';
 
 export type Place = { id: string; name: string; type: string; lat: number; lon: number; refs: [number, number][] };
@@ -63,6 +64,7 @@ export type Focus = {
 
 export type Suggestion =
   | { kind: 'year'; label: string; year: number }
+  | { kind: 'history' | 'evidence'; label: string; sub?: string; id: string }
   | { kind: FocusKind; label: string; sub?: string; make: () => Focus };
 
 const words = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'verse' : 'verses'}`;
@@ -172,6 +174,11 @@ export async function suggest(query: string): Promise<Suggestion[]> {
       sub: `${p.type} · ${words(p.refs.length)}`,
       make: () => ({ kind: 'place', label: p.name, sub: p.type, verses: p.refs.map(([v]) => v), places: [p.id] }),
     });
+  }
+
+  // History and evidence: title, place or source contains the words.
+  for (const h of HISTORY.filter((x) => normalizeName(`${x.title} ${x.place} ${x.source}`).includes(q)).slice(0, 5)) {
+    out.push({ kind: h.kind, label: h.title, sub: h.place, id: h.id });
   }
 
   // Events whose title contains the words.
