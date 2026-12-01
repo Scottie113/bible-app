@@ -4,6 +4,11 @@ import type { Strings } from './en';
 export const fr: Strings = {
   'app.name': 'Étude biblique',
 
+  'gate.hint': 'Ce site est encore en développement. Saisissez le mot de passe pour continuer.',
+  'gate.password': 'Mot de passe',
+  'gate.unlock': 'Entrer',
+  'gate.wrong': 'Ce mot de passe n’est pas correct.',
+
   'tabs.read': 'Lire',
   'tabs.original': 'Original',
   'tabs.notes': 'Notes',

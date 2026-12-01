@@ -4,6 +4,11 @@ import type { Strings } from './en';
 export const es: Strings = {
   'app.name': 'Estudio Bíblico',
 
+  'gate.hint': 'Este sitio todavía está en desarrollo. Escriba la contraseña para continuar.',
+  'gate.password': 'Contraseña',
+  'gate.unlock': 'Entrar',
+  'gate.wrong': 'La contraseña no es correcta.',
+
   'tabs.read': 'Leer',
   'tabs.original': 'Original',
   'tabs.notes': 'Notas',

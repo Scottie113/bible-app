@@ -6,6 +6,11 @@
 export const en = {
   'app.name': 'Bible Study',
 
+  'gate.hint': 'This site is still being developed. Enter the password to continue.',
+  'gate.password': 'Password',
+  'gate.unlock': 'Open',
+  'gate.wrong': 'That password isn’t right.',
+
   'tabs.read': 'Read',
   'tabs.original': 'Original',
   'tabs.notes': 'Notes',

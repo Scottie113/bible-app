@@ -4,6 +4,11 @@ import type { Strings } from './en';
 export const zhHans: Strings = {
   'app.name': '圣经研读',
 
+  'gate.hint': '本网站仍在开发中。请输入密码继续。',
+  'gate.password': '密码',
+  'gate.unlock': '进入',
+  'gate.wrong': '密码不正确。',
+
   'tabs.read': '阅读',
   'tabs.original': '原文',
   'tabs.notes': '笔记',

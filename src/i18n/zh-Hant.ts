@@ -4,6 +4,11 @@ import type { Strings } from './en';
 export const zhHant: Strings = {
   'app.name': '聖經研讀',
 
+  'gate.hint': '本網站仍在開發中。請輸入密碼繼續。',
+  'gate.password': '密碼',
+  'gate.unlock': '進入',
+  'gate.wrong': '密碼不正確。',
+
   'tabs.read': '閱讀',
   'tabs.original': '原文',
   'tabs.notes': '筆記',
