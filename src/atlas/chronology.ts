@@ -7,6 +7,8 @@
  *
  * Years are astronomical: 0 = 1 BC, -1 = 2 BC, 1 = AD 1.
  */
+import { t, type TKey } from '@/i18n';
+
 export type ChronologyId = 'ussher' | 'thiele' | 'kitchen';
 
 export type Chronology = {
@@ -109,9 +111,18 @@ export function toUssher(year: number, chronology: ChronologyId): number {
   return convert(year, COLUMN[chronology], 0);
 }
 
-/** "c. 538 BC", "AD 33". */
+/** "538 BC", "AD 33" in the interface language (公元前538年, 538 a. C., 538 av. J.-C.). */
 export function formatYear(year: number): string {
-  return year <= 0 ? `${1 - year} BC` : `AD ${year}`;
+  return year <= 0 ? t('atlas.bc', { y: 1 - year }) : t('atlas.ad', { y: year });
+}
+
+/** A chronology's button label, scholars and key dates in the interface language. */
+export function chronologyText(id: ChronologyId) {
+  return {
+    label: t(`atlas.chron.${id}.label` as TKey),
+    scholars: t(`atlas.chron.${id}.scholars` as TKey),
+    summary: t(`atlas.chron.${id}.summary` as TKey),
+  };
 }
 
 /** Bible eras for the timeline, by their Ussher start year. */

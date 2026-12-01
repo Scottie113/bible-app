@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
   CHRONOLOGIES,
+  chronologyText,
   ERAS,
   TIMELINE_END,
   formatYear,
@@ -19,6 +20,7 @@ import {
 import {
   events,
   placeById,
+  placeName,
   places,
   placesInVerse,
   suggest,
@@ -29,10 +31,10 @@ import {
   type Suggestion,
 } from '@/atlas/search';
 import { loadDetails, storedPhotoUrl, type PlaceDetails } from '@/atlas/details';
-import { HISTORY, historyById, type HistoryEntry } from '@/atlas/history';
+import { HISTORY, historyById, historyText, type HistoryEntry } from '@/atlas/history';
 import { findRefs } from '@/bible/find-refs';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
-import type { Locale } from '@/i18n';
+import { setCurrentLocale, t, type Locale, type TKey } from '@/i18n';
 
 /**
  * Bible atlas: a map of the places in the Bible with a timeline. Slide to a year and
@@ -52,7 +54,7 @@ type Props = {
 type Year = number | null;
 
 const WINDOWS = [0, 1, 10, 50];
-const windowLabel = (w: number) => (w === 0 ? 'same year' : `±${w} ${w === 1 ? 'year' : 'years'}`);
+const windowLabel = (w: number) => (w === 0 ? t('atlas.sameYear') : t('atlas.window', { n: w }));
 
 // Timeline room per era (busy, well-documented eras get more).
 const ERA_WEIGHT: Record<string, number> = {
@@ -66,10 +68,14 @@ const TYPE_COLOR: Record<string, string> = {
 };
 const colorFor = (type: string) => TYPE_COLOR[type] ?? '#566573';
 
-const KIND_LABEL: Record<Suggestion['kind'], string> = {
-  year: 'Date', person: 'Person', place: 'Place', book: 'Book', chapter: 'Passage', event: 'Event', messiah: 'Prophecy',
-  history: 'History', evidence: 'Evidence',
+const KIND_LABEL: Record<Suggestion['kind'], TKey> = {
+  year: 'atlas.kind.year', person: 'atlas.kind.person', place: 'atlas.kind.place', book: 'atlas.kind.book',
+  chapter: 'atlas.kind.chapter', event: 'atlas.kind.event', messiah: 'atlas.kind.messiah',
+  history: 'atlas.history', evidence: 'atlas.evidence',
 };
+
+/** Place type in the interface language ("City", "城市"...). */
+const typeName = (type: string) => t(`atlas.type.${type}` as TKey) ?? type;
 
 const store = {
   get(key: string) {
@@ -95,9 +101,9 @@ function segmentsFor(chronology: ChronologyId) {
     const to = fromUssher(nextStart, chronology);
     if (from == null || to == null) {
       // An era this chronology doesn't date (Beginnings) is a single stop.
-      out.push({ key: era.key, name: era.name, from: null, to: null, weight: 3 });
+      out.push({ key: era.key, name: t(`atlas.era.${era.key}` as TKey), from: null, to: null, weight: 3 });
     } else {
-      out.push({ key: era.key, name: era.name, from, to, weight: ERA_WEIGHT[era.key] });
+      out.push({ key: era.key, name: t(`atlas.era.${era.key}` as TKey), from, to, weight: ERA_WEIGHT[era.key] });
     }
   });
   const total = out.reduce((n, s) => n + s.weight, 0);
@@ -135,9 +141,11 @@ const eraOf = (year: Year, segs: Segments) =>
   segs.find((s) => (year == null ? s.from == null : s.from != null && s.to != null && year < s.to)) ?? segs[segs.length - 1];
 
 const inWindow = (y: Year, at: Year, w: number) => (at == null ? y == null : y != null && Math.abs(y - at) <= w);
-const yearLabel = (y: Year) => (y == null ? 'Beginnings' : formatYear(y));
+const yearLabel = (y: Year) => (y == null ? t('atlas.beginnings') : formatYear(y));
 
 export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
+  // Text inside this component (and verse references) follow the interface language.
+  setCurrentLocale(locale);
   const [chronology, setChronology] = useState<ChronologyId>(
     () => (CHRONOLOGIES.find((c) => c.id === store.get('chronology'))?.id ?? 'ussher') as ChronologyId,
   );
@@ -159,7 +167,8 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
   useEffect(() => store.set('year', year == null ? '' : String(year)), [year]);
   useEffect(() => store.set('window', String(windowYears)), [windowYears]);
 
-  const segs = useMemo(() => segmentsFor(chronology), [chronology]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- era names follow the language
+  const segs = useMemo(() => segmentsFor(chronology), [chronology, locale]);
 
   // Every mention's year in the chosen chronology.
   const datedPlaces = useMemo(
@@ -279,7 +288,7 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
         fillColor: colorFor(p.type),
         fillOpacity: 0.9,
       });
-      marker.bindTooltip(`${p.name}${verses.length ? ` · ${verses.length}` : ''}`, { direction: 'top', offset: [0, -6] });
+      marker.bindTooltip(`${placeName(p)}${verses.length ? ` · ${verses.length}` : ''}`, { direction: 'top', offset: [0, -6] });
       marker.on('click', () => setSelected({ kind: 'place', id }));
       marker.addTo(group);
     }
@@ -295,11 +304,15 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
         zIndexOffset: on ? 1000 : 500,
         keyboard: false,
       });
-      marker.bindTooltip(`${h.kind === 'evidence' ? 'Evidence' : 'History'}: ${h.title}`, { direction: 'top', offset: [0, -8] });
+      marker.bindTooltip(`${t(h.kind === 'evidence' ? 'atlas.evidence' : 'atlas.history')}: ${historyText(h).title}`, {
+        direction: 'top',
+        offset: [0, -8],
+      });
       marker.on('click', () => setSelected({ kind: 'history', id: h.id }));
       marker.addTo(group);
     }
-  }, [pins, highlight, history, selectedHistory]);
+    // locale: names and tooltips follow the language.
+  }, [pins, highlight, history, selectedHistory, locale]);
 
   const fitTo = (ids: Iterable<string>) => {
     const pts = [...ids].map((id) => placeById.get(id)).filter(Boolean) as Place[];
@@ -364,8 +377,8 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
     <div className={`atlas-root${dark ? ' dark' : ''}`}>
       <div className="atlas-top">
         <SearchBox onPick={pick} />
-        <span className="atlas-label">Dates by</span>
-        <div className="atlas-segmented" role="radiogroup" aria-label="Chronology">
+        <span className="atlas-label">{t('atlas.datesBy')}</span>
+        <div className="atlas-segmented" role="radiogroup" aria-label={t('atlas.chronology')}>
           {CHRONOLOGIES.map((c) => (
             <button
               key={c.id}
@@ -373,27 +386,24 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
               aria-checked={c.id === chronology}
               className={c.id === chronology ? 'on' : ''}
               onClick={() => changeChronology(c.id)}>
-              {c.label}
+              {chronologyText(c.id).label}
             </button>
           ))}
         </div>
         <button className="atlas-info-btn" onClick={() => setShowInfo((s) => !s)} aria-expanded={showInfo}>
-          {showInfo ? 'Hide' : 'About these dates'}
+          {showInfo ? t('atlas.hide') : t('atlas.aboutDates')}
         </button>
         <label className="atlas-toggle">
           <input type="checkbox" checked={showHistory} onChange={(e) => setShowHistory(e.target.checked)} />
-          <span className="atlas-hist-key history" /> History
-          <span className="atlas-hist-key evidence" /> Evidence
+          <span className="atlas-hist-key history" /> {t('atlas.history')}
+          <span className="atlas-hist-key evidence" /> {t('atlas.evidence')}
         </label>
       </div>
       {showInfo && (
         <div className="atlas-info">
-          <strong>{info.scholars}</strong>
-          <div>{info.summary}</div>
-          <div className="atlas-muted">
-            Dates in the ancient world are estimates. Where these scholars differ most is before King David; from the
-            Persian period on, Persian, Greek and Roman records fix the dates.
-          </div>
+          <strong>{chronologyText(info.id).scholars}</strong>
+          <div>{chronologyText(info.id).summary}</div>
+          <div className="atlas-muted">{t('atlas.datesNote')}</div>
         </div>
       )}
 
@@ -436,35 +446,34 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
                     <div className="atlas-muted">
                       {focus.kind === 'book' || focus.kind === 'chapter'
                         ? ''
-                        : `${focus.verses.length.toLocaleString()} ${focus.verses.length === 1 ? 'verse' : 'verses'} · `}
-                      {stops.length}{' '}
-                      {stops.length === 1 ? 'point in time' : 'points in time'}
+                        : `${t('atlas.verses', { n: focus.verses.length })} · `}
+                      {t('atlas.points', { n: stops.length })}
                     </div>
                   </div>
-                  <button onClick={() => setFocus(null)} aria-label="Clear search">
+                  <button onClick={() => setFocus(null)} aria-label={t('atlas.clearSearch')}>
                     ✕
                   </button>
                 </div>
               )}
               <h2>{yearLabel(year)}</h2>
               <div className="atlas-muted">
-                {era.name} · {pins.size} {pins.size === 1 ? 'place' : 'places'}
+                {era.name} · {t('atlas.places', { n: pins.size })}
               </div>
               {focus && (
                 <>
-                  <h3>Verses at this time</h3>
+                  <h3>{t('atlas.versesNow')}</h3>
                   {focusVerses.length ? (
                     <VerseList ids={focusVerses} onOpenVerse={onOpenVerse} />
                   ) : (
-                    <div className="atlas-muted">None at this time. Slide the timeline.</div>
+                    <div className="atlas-muted">{t('atlas.noneNow')}</div>
                   )}
                   {pins.size > 0 && (
                     <>
-                      <h3>Places</h3>
+                      <h3>{t('atlas.placesHeading')}</h3>
                       <div className="atlas-refs">
                         {[...pins.keys()].map((id) => (
                           <button key={id} onClick={() => setSelected({ kind: 'place', id })}>
-                            {placeById.get(id)?.name ?? id}
+                            {placeName(placeById.get(id)) ?? id}
                           </button>
                         ))}
                       </div>
@@ -474,16 +483,17 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
               )}
               {history.length > 0 && (
                 <>
-                  <h3>History and evidence</h3>
+                  <h3>{t('atlas.historyAndEvidence')}</h3>
                   <ul className="atlas-list">
                     {history.map((h) => (
                       <li key={h.id}>
                         <button onClick={() => setSelected({ kind: 'history', id: h.id })}>
                           <span>
-                            <span className={`atlas-hist-key ${h.kind}`} /> {h.title}
+                            <span className={`atlas-hist-key ${h.kind}`} /> {historyText(h).title}
                           </span>
                           <span className="atlas-muted">
-                            {h.kind === 'evidence' ? 'Evidence' : 'History'} · {historyDate(h)} · {h.place}
+                            {t(h.kind === 'evidence' ? 'atlas.evidence' : 'atlas.history')} · {historyDate(h)} ·{' '}
+                            {historyText(h).place}
                           </span>
                         </button>
                       </li>
@@ -491,8 +501,16 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
                   </ul>
                 </>
               )}
-              <h3>{focus ? 'Events' : `Happening ${year == null ? 'then' : windowYears ? `within ${windowYears} ${windowYears === 1 ? 'year' : 'years'}` : 'this year'}`}</h3>
-              {current.length === 0 && <div className="atlas-muted">No recorded events. Slide the timeline.</div>}
+              <h3>
+                {focus
+                  ? t('atlas.events')
+                  : year == null
+                    ? t('atlas.happeningThen')
+                    : windowYears
+                      ? t('atlas.happeningWithin', { n: windowYears })
+                      : t('atlas.happeningThisYear')}
+              </h3>
+              {current.length === 0 && <div className="atlas-muted">{t('atlas.noEvents')}</div>}
               <ul className="atlas-list">
                 {current.slice(0, 40).map((e) => (
                   <li key={e.id}>
@@ -515,16 +533,16 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
           <span className="atlas-spacer" />
           {focus ? (
             <>
-              <button onClick={() => setYear(stops[Math.max(0, stopIndex - 1)])} aria-label="Previous point in time">‹</button>
-              <button onClick={() => setYear(stops[Math.min(stops.length - 1, stopIndex + 1)])} aria-label="Next point in time">›</button>
+              <button onClick={() => setYear(stops[Math.max(0, stopIndex - 1)])} aria-label={t('atlas.prevPoint')}>‹</button>
+              <button onClick={() => setYear(stops[Math.min(stops.length - 1, stopIndex + 1)])} aria-label={t('atlas.nextPoint')}>›</button>
             </>
           ) : (
             <>
-              <button onClick={() => setYear((y) => (y == null ? y : y - 1))} aria-label="One year earlier">‹</button>
-              <button onClick={() => setYear((y) => (y == null ? y : y + 1))} aria-label="One year later">›</button>
+              <button onClick={() => setYear((y) => (y == null ? y : y - 1))} aria-label={t('atlas.yearEarlier')}>‹</button>
+              <button onClick={() => setYear((y) => (y == null ? y : y + 1))} aria-label={t('atlas.yearLater')}>›</button>
             </>
           )}
-          <select value={windowYears} onChange={(e) => setWindowYears(Number(e.target.value))} aria-label="How wide a time">
+          <select value={windowYears} onChange={(e) => setWindowYears(Number(e.target.value))} aria-label={t('atlas.windowLabel')}>
             {WINDOWS.map((w) => (
               <option key={w} value={w}>
                 {windowLabel(w)}
@@ -552,12 +570,12 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
               max={Math.max(0, stops.length - 1)}
               value={stopIndex}
               onChange={(e) => setYear(stops[Number(e.target.value)])}
-              aria-label="Point in time"
+              aria-label={t('atlas.pointLabel')}
               aria-valuetext={yearLabel(year)}
             />
             <div className="atlas-ends atlas-muted">
               <span>{stops.length ? yearLabel(stops[0]) : ''}</span>
-              <button onClick={() => setFocus(null)}>Show all of history</button>
+              <button onClick={() => setFocus(null)}>{t('atlas.showAll')}</button>
               <span>{stops.length ? yearLabel(stops[stops.length - 1]) : ''}</span>
             </div>
           </>
@@ -582,14 +600,14 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
               max={SLIDER_MAX}
               value={positionOf(year, segs)}
               onChange={(e) => setYear(yearAt(Number(e.target.value), segs))}
-              aria-label="Year"
+              aria-label={t('atlas.yearLabel')}
               aria-valuetext={yearLabel(year)}
             />
           </>
         )}
       </div>
       <div className="atlas-credit">
-        Places and events: Theographic Bible Metadata (CC BY-SA 4.0), OpenBible.info (CC BY 4.0)
+        {t('atlas.credit')}
       </div>
     </div>
   );
@@ -622,8 +640,8 @@ function SearchBox({ onPick }: { onPick: (s: Suggestion) => void }) {
       <input
         type="search"
         value={text}
-        placeholder="Search people, places, books, dates…"
-        aria-label="Search"
+        placeholder={t('atlas.search')}
+        aria-label={t('atlas.searchLabel')}
         onChange={(e) => {
           setText(e.target.value);
           setOpen(true);
@@ -647,7 +665,7 @@ function SearchBox({ onPick }: { onPick: (s: Suggestion) => void }) {
           {results.map((s, i) => (
             <li key={`${s.kind}-${s.label}-${i}`} role="option" aria-selected={i === active}>
               <button className={i === active ? 'on' : ''} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(s)}>
-                <span className="atlas-kind">{KIND_LABEL[s.kind]}</span>
+                <span className="atlas-kind">{t(KIND_LABEL[s.kind])}</span>
                 <span>
                   {s.label}
                   {'sub' in s && s.sub && <span className="atlas-muted"> · {s.sub}</span>}
@@ -663,11 +681,8 @@ function SearchBox({ onPick }: { onPick: (s: Suggestion) => void }) {
 
 /** "c. 539 BC", "486–465 BC", "27 BC – AD 14". */
 function historyDate(h: HistoryEntry) {
-  const c = h.approx ? 'c. ' : '';
-  if (h.start === h.end) return c + formatYear(h.start);
-  if (h.start <= 0 && h.end <= 0) return `${c}${1 - h.start}–${1 - h.end} BC`;
-  if (h.start > 0) return `${c}AD ${h.start}–${h.end}`;
-  return `${c}${formatYear(h.start)} – ${formatYear(h.end)}`;
+  const date = h.start === h.end ? formatYear(h.start) : t('atlas.range', { from: formatYear(h.start), to: formatYear(h.end) });
+  return h.approx ? t('atlas.circa', { date }) : date;
 }
 
 function HistoryPanel({
@@ -685,52 +700,53 @@ function HistoryPanel({
 }) {
   // When the Bible passage happens in the chosen chronology, to compare with the outside date.
   const bibleYear = entry.verses.length ? fromUssher(verseYear(entry.verses[0]), chronology) : null;
-  const chronologyName = CHRONOLOGIES.find((c) => c.id === chronology)!.label;
+  const chronologyName = chronologyText(chronology).label;
+  const text = historyText(entry);
   return (
     <>
-      <button className="atlas-back" onClick={onBack}>‹ Back</button>
+      <button className="atlas-back" onClick={onBack}>{t('atlas.back')}</button>
       <WikipediaImage key={entry.wikipedia} title={entry.wikipedia} />
-      <div className={`atlas-badge ${entry.kind}`}>{entry.kind === 'evidence' ? 'Evidence' : 'History'}</div>
-      <h2>{entry.title}</h2>
+      <div className={`atlas-badge ${entry.kind}`}>{t(entry.kind === 'evidence' ? 'atlas.evidence' : 'atlas.history')}</div>
+      <h2>{text.title}</h2>
       <div className="atlas-muted">
-        {historyDate(entry)} · {entry.place}
+        {historyDate(entry)} · {text.place}
       </div>
-      <p className="atlas-text atlas-summary">{entry.summary}</p>
+      <p className="atlas-text atlas-summary">{text.summary}</p>
       <dl className="atlas-facts">
-        <dt>Source</dt>
+        <dt>{t('atlas.source')}</dt>
         <dd>{entry.source}</dd>
         {entry.found && (
           <>
-            <dt>Found</dt>
+            <dt>{t('atlas.found')}</dt>
             <dd>{entry.found}</dd>
           </>
         )}
         {entry.keptAt && (
           <>
-            <dt>Kept at</dt>
+            <dt>{t('atlas.keptAt')}</dt>
             <dd>{entry.keptAt}</dd>
           </>
         )}
       </dl>
       {entry.refs.length > 0 && (
         <>
-          <h3>In the Bible</h3>
+          <h3>{t('atlas.inTheBible')}</h3>
           <RefChips refs={entry.refs} onOpenVerse={onOpenVerse} />
           {bibleYear != null && (
             <div className="atlas-source">
-              Bible date by {chronologyName}: {formatYear(bibleYear)}
+              {t('atlas.bibleDateBy', { name: chronologyName, date: formatYear(bibleYear) })}
             </div>
           )}
         </>
       )}
       <WikipediaSummary titles={{ en: entry.wikipedia }} locale={locale} />
-      <h3>Learn more</h3>
+      <h3>{t('atlas.learnMore')}</h3>
       <div className="atlas-links">
         <a
           href={`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(entry.wikipedia)}`}
           target="_blank"
           rel="noreferrer">
-          Wikipedia: {entry.wikipedia}
+          {t('atlas.wikipedia')}: {entry.wikipedia} {locale === 'en' ? '' : t('atlas.inEnglish')}
         </a>
       </div>
     </>
@@ -798,7 +814,7 @@ function WikipediaImage({ title }: { title: string }) {
       </a>
       <figcaption>
         <span className="atlas-muted">
-          Image: {image.artist},{' '}
+          {t('atlas.image', { credit: image.artist })}{' '}
           <a href={image.page} target="_blank" rel="noreferrer">
             {image.license}
           </a>
@@ -811,8 +827,8 @@ function WikipediaImage({ title }: { title: string }) {
 function rangeLabel(e: AtlasEvent, chronology: ChronologyId) {
   const s = fromUssher(e.start, chronology);
   const en = fromUssher(e.end, chronology);
-  if (s == null) return 'Beginnings';
-  return en != null && en !== s ? `${formatYear(s)} – ${formatYear(en)}` : formatYear(s);
+  if (s == null) return t('atlas.beginnings');
+  return en != null && en !== s ? t('atlas.range', { from: formatYear(s), to: formatYear(en) }) : formatYear(s);
 }
 
 function VerseList({ ids, onOpenVerse }: { ids: number[]; onOpenVerse: Props['onOpenVerse'] }) {
@@ -825,7 +841,7 @@ function VerseList({ ids, onOpenVerse }: { ids: number[]; onOpenVerse: Props['on
           {formatRef(fromVerseId(id))}
         </button>
       ))}
-      {!all && ids.length > shown.length && <button onClick={() => setAll(true)}>+{ids.length - shown.length} more</button>}
+      {!all && ids.length > shown.length && <button onClick={() => setAll(true)}>{t('atlas.more', { n: ids.length - shown.length })}</button>}
     </div>
   );
 }
@@ -865,47 +881,53 @@ function PlacePanel({
   const idents = details?.identifications ?? [];
   return (
     <>
-      <button className="atlas-back" onClick={onBack}>‹ Back</button>
+      <button className="atlas-back" onClick={onBack}>{t('atlas.back')}</button>
       {details?.photos && <Photos key={place.id} placeId={place.id} photos={details.photos} />}
-      <h2>{place.name}</h2>
+      <h2>{placeName(place)}</h2>
       <div className="atlas-muted">
-        <span className="atlas-dot" style={{ background: colorFor(place.type) }} /> {place.type}
+        {placeName(place) !== place.name && <>{place.name} · </>}
+        <span className="atlas-dot" style={{ background: colorFor(place.type) }} /> {typeName(place.type)}
         {details?.note ? ` · ${details.note}` : ''}
       </div>
       {idents.length > 0 && (
         <div className="atlas-today">
-          <span className="atlas-muted">Today: </span>
+          <span className="atlas-muted">{t('atlas.today')} </span>
           {idents[0]}
-          {idents.length > 1 && <span className="atlas-muted"> (other proposals: {idents.slice(1).join(', ')})</span>}
+          {idents.length > 1 && <span className="atlas-muted"> ({t('atlas.otherProposals', { list: idents.slice(1).join(', ') })})</span>}
         </div>
       )}
 
-      <h3>Mentioned at this time</h3>
-      {verses.length ? <VerseList ids={verses} onOpenVerse={onOpenVerse} /> : <div className="atlas-muted">Part of an event at this time.</div>}
-      <h3>All mentions</h3>
+      <h3>{t('atlas.mentionedNow')}</h3>
+      {verses.length ? (
+        <VerseList ids={verses} onOpenVerse={onOpenVerse} />
+      ) : (
+        <div className="atlas-muted">{t('atlas.partOfEvent')}</div>
+      )}
+      <h3>{t('atlas.allMentions')}</h3>
       <div className="atlas-muted">
-        {place.refs.length} verses{first != null && last != null ? `, ${formatYear(first)} – ${formatYear(last)}` : ''}
+        {t('atlas.verses', { n: place.refs.length })}
+        {first != null && last != null ? ` · ${t('atlas.range', { from: formatYear(first), to: formatYear(last) })}` : ''}
       </div>
       <VerseList ids={place.refs.map(([v]) => v)} onOpenVerse={onOpenVerse} />
 
-      {details === undefined && <div className="atlas-muted atlas-loading">Loading…</div>}
+      {details === undefined && <div className="atlas-muted atlas-loading">{t('atlas.loading')}</div>}
       {details?.wikipedia && <WikipediaSummary titles={details.wikipedia} locale={locale} />}
       {details?.easton && (
         <>
-          <h3>Easton’s Bible Dictionary</h3>
+          <h3>{t('atlas.easton')}</h3>
           <Collapsible>
             <LinkedText text={details.easton} onOpenVerse={onOpenVerse} />
           </Collapsible>
-          <div className="atlas-source">M. G. Easton, Illustrated Bible Dictionary (1897), public domain</div>
+          <div className="atlas-source">{t('atlas.eastonCredit')}</div>
         </>
       )}
       {details && (details.openbible || details.wikidata) && (
         <>
-          <h3>Learn more</h3>
+          <h3>{t('atlas.learnMore')}</h3>
           <div className="atlas-links">
             {details.openbible && (
               <a href={details.openbible} target="_blank" rel="noreferrer">
-                OpenBible.info: identifications, maps and evidence
+                {t('atlas.openbible')}
               </a>
             )}
             {details.wikidata && (
@@ -933,14 +955,14 @@ function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['ph
       {photos.length > 1 && (
         <div className="atlas-photo-nav">
           {photos.map((p, i) => (
-            <button key={p.page} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={`Photo ${i + 1}`} />
+            <button key={p.page} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={t('atlas.photoN', { n: i + 1 })} />
           ))}
         </div>
       )}
       <figcaption>
         {photo.caption && <span>{photo.caption}. </span>}
         <span className="atlas-muted">
-          Photo: {photo.credit},{' '}
+          {t('atlas.photo', { credit: photo.credit })}{' '}
           <a href={photo.page} target="_blank" rel="noreferrer">
             {photo.license}
           </a>
@@ -968,40 +990,58 @@ function WikipediaSummary({ titles, locale }: { titles: NonNullable<PlaceDetails
   useEffect(() => {
     let live = true;
     const want = WIKI_LANG[locale];
-    const site = titles[want.site] ? want.site : titles.en ? 'en' : undefined;
-    if (!site) return;
-    const title = titles[site]!;
-    const headers: Record<string, string> = {};
-    if (site === 'zh' && want.variant) headers['Accept-Language'] = want.variant;
-    fetch(`https://${site}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { headers })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (live && j?.extract)
-          setFetched({
-            key,
-            summary: {
-              extract: j.extract,
-              url: j.content_urls?.desktop?.page ?? `https://${site}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
-              site,
-            },
-          });
-      })
-      .catch(() => {});
+    (async () => {
+      let site: string | undefined = titles[want.site] ? want.site : undefined;
+      let title = site ? titles[want.site] : undefined;
+      // Only the English article is known: ask Wikipedia for the same article in the reader's language.
+      if (!title && titles.en && want.site !== 'en') {
+        const j = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=langlinks&lllang=${want.site}&titles=${encodeURIComponent(titles.en)}`,
+        ).then((r) => (r.ok ? r.json() : null));
+        const page = Object.values(j?.query?.pages ?? {})[0] as { langlinks?: { '*': string }[] } | undefined;
+        const linked = page?.langlinks?.[0]?.['*'];
+        if (linked) {
+          site = want.site;
+          title = linked;
+        }
+      }
+      if (!title && titles.en) {
+        site = 'en';
+        title = titles.en;
+      }
+      if (!site || !title) return;
+      const headers: Record<string, string> = {};
+      if (site === 'zh' && want.variant) headers['Accept-Language'] = want.variant;
+      const j = await fetch(`https://${site}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, {
+        headers,
+      }).then((r) => (r.ok ? r.json() : null));
+      if (live && j?.extract)
+        setFetched({
+          key,
+          summary: {
+            extract: j.extract,
+            url: j.content_urls?.desktop?.page ?? `https://${site}.wikipedia.org/wiki/${encodeURIComponent(title)}`,
+            site,
+          },
+        });
+    })().catch(() => {});
     return () => {
       live = false;
     };
   }, [titles, locale, key]);
   if (!summary) return null;
+  // "From {link}, CC BY-SA 4.0" with the link in its place for each language.
+  const [before, after] = t('atlas.fromWikipedia', { link: '\u0000' }).split('\u0000');
   return (
     <>
-      <h3>Wikipedia</h3>
+      <h3>{t('atlas.wikipedia')}</h3>
       <p className="atlas-text">{summary.extract}</p>
       <div className="atlas-source">
-        From{' '}
+        {before}
         <a href={summary.url} target="_blank" rel="noreferrer">
-          Wikipedia
-        </a>{' '}
-        ({summary.site}), CC BY-SA 4.0
+          {t('atlas.wikipedia')} ({summary.site})
+        </a>
+        {after}
       </div>
     </>
   );
@@ -1013,7 +1053,7 @@ function Collapsible({ children }: { children: ReactNode }) {
   return (
     <div className={`atlas-collapsible${open ? ' open' : ''}`}>
       <div className="atlas-text">{children}</div>
-      <button onClick={() => setOpen((o) => !o)}>{open ? 'Show less' : 'Read more'}</button>
+      <button onClick={() => setOpen((o) => !o)}>{open ? t('atlas.showLess') : t('atlas.readMore')}</button>
     </div>
   );
 }
@@ -1050,22 +1090,22 @@ function EventPanel({
 }) {
   return (
     <>
-      <button className="atlas-back" onClick={onBack}>‹ Back</button>
+      <button className="atlas-back" onClick={onBack}>{t('atlas.back')}</button>
       <h2>{event.title}</h2>
       <div className="atlas-muted">{rangeLabel(event, chronology)}</div>
       {event.places.length > 0 && (
         <>
-          <h3>Where</h3>
+          <h3>{t('atlas.where')}</h3>
           <div className="atlas-refs">
             {event.places.map((id) => (
               <button key={id} onClick={() => onPlace(id)}>
-                {placeById.get(id)?.name ?? id}
+                {placeName(placeById.get(id)) ?? id}
               </button>
             ))}
           </div>
         </>
       )}
-      <h3>Verses</h3>
+      <h3>{t('atlas.versesHeading')}</h3>
       <VerseList ids={event.refs} onOpenVerse={onOpenVerse} />
     </>
   );

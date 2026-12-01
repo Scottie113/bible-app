@@ -5,20 +5,42 @@
  */
 import { BOOKS, bookName, normalizeName } from '@/bible/books';
 import { formatRef, fromVerseId, parseRef } from '@/bible/verse-id';
+import PLACE_NAMES from '@/data/atlas/place-names.json';
+import { getLocale, t, type Locale, type TKey } from '@/i18n';
 import EVENTS from '@/data/atlas/events.json';
 import PLACES from '@/data/atlas/places.json';
 import VERSE_YEARS from '@/data/atlas/verse-years.json';
 
-import { HISTORY } from './history';
+import { HISTORY, historyText } from './history';
 import { MESSIANIC_PROPHECIES } from './prophecies';
 
 export type Place = { id: string; name: string; type: string; lat: number; lon: number; refs: [number, number][] };
 export type AtlasEvent = { id: string; title: string; start: number; end: number; places: string[]; refs: number[] };
-type Person = { id: string; name: string; of?: string; n: number; v: (number | [number, number])[] };
+type Person = {
+  id: string;
+  name: string;
+  /** Father (or mother) and whether the person is a woman, to tell people with one name apart. */
+  parent?: string;
+  female?: true;
+  n: number;
+  v: (number | [number, number])[];
+};
 
 export const places = PLACES as Place[];
 export const events = EVENTS as AtlasEvent[];
 export const placeById = new Map(places.map((p) => [p.id, p]));
+
+/** Place names in other languages (from Wikidata), by place id. */
+const placeNames = PLACE_NAMES as Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
+
+/** A place's name in the interface language, or its English (KJV) name. */
+export function placeName(p: Place): string;
+export function placeName(p: Place | undefined): string | undefined;
+export function placeName(p: Place | undefined) {
+  if (!p) return undefined;
+  const locale = getLocale();
+  return (locale === 'en' ? undefined : placeNames[p.id]?.[locale]) ?? p.name;
+}
 
 /** Places named in each verse. */
 export const placesInVerse = new Map<number, string[]>();
@@ -67,8 +89,9 @@ export type Suggestion =
   | { kind: 'history' | 'evidence'; label: string; sub?: string; id: string }
   | { kind: FocusKind; label: string; sub?: string; make: () => Focus };
 
-const words = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'verse' : 'verses'}`;
-const firstRef = (ids: number[]) => (ids.length ? `first in ${formatRef(fromVerseId(ids[0]))}` : '');
+const words = (n: number) => t('atlas.verses', { n });
+const firstRef = (ids: number[]) => (ids.length ? t('atlas.firstIn', { ref: formatRef(fromVerseId(ids[0])) }) : '');
+const relation = (p: Person) => (p.parent ? t(p.female ? 'atlas.daughterOf' : 'atlas.sonOf', { name: p.parent }) : undefined);
 
 /** Verses of a book or chapter: those that name a place, plus where the year changes. */
 function versesIn(from: number, to: number) {
@@ -80,18 +103,27 @@ function versesIn(from: number, to: number) {
 
 const messiahFocus = (): Focus => ({
   kind: 'messiah',
-  label: 'Prophecies of the Messiah',
-  sub: `${MESSIANIC_PROPHECIES.length} Old Testament verses`,
+  label: t('atlas.messiahProphecies'),
+  sub: t('atlas.otVerses', { n: MESSIANIC_PROPHECIES.length }),
   verses: MESSIANIC_PROPHECIES,
 });
 
-/** Parse "538 BC", "AD 30", "30 AD", "1446 bc", "1446 BCE". */
+/**
+ * Parse a year in any app language: "538 BC", "AD 30", "1446 BCE", "公元前538年", "公元30年",
+ * "538 a. C.", "30 d. C.", "538 av. J.-C.", "30 apr. J.-C.".
+ */
 function parseYear(q: string): number | undefined {
-  const m = q.trim().match(/^(?:(ad|ce)\s*)?(\d{1,4})\s*(bc|bce|b\.c\.?|ad|a\.d\.?|ce)?$/i);
+  const text = q.trim().toLowerCase().replace(/\s+/g, ' ');
+  const zh = text.match(/^(公元前|前|公元)\s*(\d{1,4})\s*年?$/);
+  if (zh) return zh[1] === '公元' ? Number(zh[2]) : 1 - Number(zh[2]);
+  const m = text.match(
+    /^(?:(ad|ce)\s*)?(\d{1,4})\s*(bce?|b\.c\.?|ad|a\.d\.?|ce|a\. ?c\.?|d\. ?c\.?|av\. ?j\.?-?c\.?|apr\. ?j\.?-?c\.?)?$/,
+  );
   if (!m || (!m[1] && !m[3])) return undefined;
   const n = Number(m[2]);
-  const era = (m[1] ?? m[3]).toLowerCase().replace(/\./g, '');
-  return era.startsWith('b') ? 1 - n : n;
+  const era = (m[1] ?? m[3]).replace(/[\s.]/g, '');
+  const before = era.startsWith('b') || era === 'ac' || era.startsWith('av');
+  return before ? 1 - n : n;
 }
 
 /** Suggestions for what someone typed, best first. */
@@ -101,7 +133,12 @@ export async function suggest(query: string): Promise<Suggestion[]> {
   const out: Suggestion[] = [];
 
   const year = parseYear(query);
-  if (year != null) out.push({ kind: 'year', label: `Go to ${year <= 0 ? `${1 - year} BC` : `AD ${year}`}`, year });
+  if (year != null)
+    out.push({
+      kind: 'year',
+      label: t('atlas.goTo', { date: year <= 0 ? t('atlas.bc', { y: 1 - year }) : t('atlas.ad', { y: year }) }),
+      year,
+    });
 
   // A chapter or verse: "Daniel 5", "Juan 3:16".
   const ref = parseRef(query);
@@ -120,7 +157,7 @@ export async function suggest(query: string): Promise<Suggestion[]> {
     out.push({
       kind: 'book',
       label,
-      sub: `${b.chapters} chapters`,
+      sub: t('atlas.chapters', { n: b.chapters }),
       make: () => ({ kind: 'book', label, verses: versesIn(b.id * 1_000_000, b.id * 1_000_000 + 999_999) }),
     });
     if (out.filter((s) => s.kind === 'book').length >= 3) break;
@@ -137,11 +174,11 @@ export async function suggest(query: string): Promise<Suggestion[]> {
     out.push({
       kind: 'person',
       label: p.name,
-      sub: [p.of, words(p.n), p.of ? '' : firstRef(ids)].filter(Boolean).join(' · '),
+      sub: [relation(p), words(p.n), p.parent ? '' : firstRef(ids)].filter(Boolean).join(' · '),
       make: () => ({
         kind: 'person',
         label: p.name,
-        sub: isJesus ? 'with the Old Testament prophecies about him' : p.of,
+        sub: isJesus ? t('atlas.withProphecies') : relation(p),
         verses: isJesus ? [...new Set([...ids, ...MESSIANIC_PROPHECIES])].sort((a, b) => a - b) : ids,
       }),
     });
@@ -152,12 +189,12 @@ export async function suggest(query: string): Promise<Suggestion[]> {
       const ids = expand(jesus.v);
       out.push({
         kind: 'person',
-        label: 'Jesus Christ',
-        sub: `${words(ids.length)} · with the prophecies about him`,
+        label: t('atlas.jesusChrist'),
+        sub: `${words(ids.length)} · ${t('atlas.withProphecies')}`,
         make: () => ({
           kind: 'person',
-          label: 'Jesus',
-          sub: 'with the Old Testament prophecies about him',
+          label: t('atlas.jesusChrist'),
+          sub: t('atlas.withProphecies'),
           verses: [...new Set([...ids, ...MESSIANIC_PROPHECIES])].sort((a, b) => a - b),
         }),
       });
@@ -166,20 +203,28 @@ export async function suggest(query: string): Promise<Suggestion[]> {
     out.push({ kind: 'messiah', label: f.label, sub: f.sub, make: messiahFocus });
   }
 
-  // Places.
-  for (const p of places.filter((x) => normalizeName(x.name).startsWith(q)).sort((a, b) => b.refs.length - a.refs.length).slice(0, 5)) {
+  // Places, by their English name or their name in any app language.
+  const placeMatches = places
+    .filter((x) => [x.name, ...Object.values(placeNames[x.id] ?? {})].some((n) => normalizeName(n).startsWith(q)))
+    .sort((a, b) => b.refs.length - a.refs.length)
+    .slice(0, 5);
+  for (const p of placeMatches) {
+    const name = placeName(p);
+    const type = t(`atlas.type.${p.type}` as TKey);
     out.push({
       kind: 'place',
-      label: p.name,
-      sub: `${p.type} · ${words(p.refs.length)}`,
-      make: () => ({ kind: 'place', label: p.name, sub: p.type, verses: p.refs.map(([v]) => v), places: [p.id] }),
+      label: name,
+      sub: `${type} · ${words(p.refs.length)}`,
+      make: () => ({ kind: 'place', label: name, sub: type, verses: p.refs.map(([v]) => v), places: [p.id] }),
     });
   }
 
   // History and evidence: title, place or source contains the words.
-  for (const h of HISTORY.filter((x) => normalizeName(`${x.title} ${x.place} ${x.source}`).includes(q)).slice(0, 5)) {
-    out.push({ kind: h.kind, label: h.title, sub: h.place, id: h.id });
-  }
+  const historyMatches = HISTORY.filter((x) => {
+    const local = historyText(x);
+    return normalizeName(`${x.title} ${x.place} ${x.source} ${local.title} ${local.place}`).includes(q);
+  }).slice(0, 5);
+  for (const h of historyMatches) out.push({ kind: h.kind, label: historyText(h).title, sub: historyText(h).place, id: h.id });
 
   // Events whose title contains the words.
   for (const e of events.filter((x) => normalizeName(x.title).includes(q)).slice(0, 4)) {

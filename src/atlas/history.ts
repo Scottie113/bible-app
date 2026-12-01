@@ -10,6 +10,9 @@
  * objects, where it is kept today.
  */
 import { parseRef, toVerseId } from '@/bible/verse-id';
+import { getLocale, type Locale } from '@/i18n';
+
+import TRANSLATIONS from './history-i18n.json';
 
 export type HistoryKind = 'history' | 'evidence';
 
@@ -429,3 +432,12 @@ function versesOf(ref: string): number[] {
 
 export const HISTORY: HistoryEntry[] = RAW.map((e) => ({ ...e, end: e.end ?? e.start, verses: e.refs.flatMap(versesOf) }));
 export const historyById = new Map(HISTORY.map((e) => [e.id, e]));
+
+const translations = TRANSLATIONS as unknown as Record<string, Partial<Record<Exclude<Locale, 'en'>, [string, string, string]>>>;
+
+/** An entry's title, place and summary in the interface language (English if not translated). */
+export function historyText(h: HistoryEntry): { title: string; place: string; summary: string } {
+  const locale = getLocale();
+  const tr = locale === 'en' ? undefined : translations[h.id]?.[locale];
+  return tr ? { title: tr[0], place: tr[1], summary: tr[2] } : { title: h.title, place: h.place, summary: h.summary };
+}

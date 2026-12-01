@@ -1,0 +1,257 @@
+{
+  "amarna-letters": {
+    "zh-Hans": ["阿马尔奈书信", "埃及阿马尔奈", "迦南各城邦君王写给法老的泥板书信。其中六封出自耶路撒冷（乌鲁萨林）王阿布迪-赫巴，说明早在大卫以前耶路撒冷已是王城；还有几封抱怨\"哈比鲁\"人的侵扰。"],
+    "es": ["Cartas de Amarna", "Amarna, Egipto", "Cartas en tablillas de arcilla de los reyes de Canaán al faraón. Seis son de Abdi-Heba, rey de Jerusalén (Urusalim): la ciudad ya era sede real mucho antes de David. Varias se quejan de los saqueos de los \"habiru\"."],
+    "fr": ["Lettres d’Amarna", "Amarna, Égypte", "Lettres sur tablettes d’argile envoyées au pharaon par les rois de Canaan. Six viennent d’Abdi-Heba, roi de Jérusalem (Urusalim) : la ville était déjà une cité royale bien avant David. Plusieurs se plaignent des pillages des « Habiru »."]
+  },
+  "merneptah-stele": {
+    "zh-Hans": ["麦伦普塔石碑", "埃及底比斯", "法老麦伦普塔的战功碑文。在迦南的民族中列出了\"以色列\"，并用表示\"民族\"而非\"地区\"的符号书写：这是圣经以外最早提到以色列的记载。"],
+    "es": ["Estela de Merneptah", "Tebas, Egipto", "Inscripción de victoria del faraón Merneptah. Entre los pueblos de Canaán nombra a \"Israel\", escrito con el signo de un pueblo y no de un territorio: la mención más antigua de Israel fuera de la Biblia."],
+    "fr": ["Stèle de Mérenptah", "Thèbes, Égypte", "Inscription de victoire du pharaon Mérenptah. Parmi les peuples de Canaan, elle cite « Israël », écrit avec le signe d’un peuple et non d’un pays : la plus ancienne mention d’Israël hors de la Bible."]
+  },
+  "shishak-relief": {
+    "zh-Hans": ["示撒在卡纳克的出征浮雕", "埃及底比斯卡纳克", "法老舍顺克一世（示撒）把他在迦南攻取的城镇刻在卡纳克神庙的布巴斯提斯门上。圣经记载他在罗波安第五年入侵犹大。"],
+    "es": ["Relieve de la campaña de Sisac en Karnak", "Karnak, Tebas, Egipto", "El faraón Sheshonq I (Sisac) grabó la lista de las ciudades que tomó en Canaán en el Portal Bubastita del templo de Karnak. La Biblia registra su invasión en el quinto año de Roboam."],
+    "fr": ["Relief de la campagne de Shishaq à Karnak", "Karnak, Thèbes, Égypte", "Le pharaon Sheshonq Iᵉʳ (Shishaq) fit graver la liste des villes prises en Canaan sur le portail bubastite du temple de Karnak. La Bible rapporte son invasion la cinquième année de Roboam."]
+  },
+  "qarqar": {
+    "zh-Hans": ["夸夸之战：\"以色列人亚哈\"", "奥龙特斯河畔的夸夸", "亚述王撒缦以色三世在夸夸与列王联军交战。他的库尔赫石碑列出\"以色列人亚哈\"带来两千辆战车，是联军中最强大的兵力之一。"],
+    "es": ["Batalla de Qarqar: \"Acab el israelita\"", "Qarqar, junto al Orontes", "Salmanasar III de Asiria luchó en Qarqar contra una coalición de reyes. Su monolito de Kurkh menciona a \"Acab el israelita\" con 2.000 carros, una de las mayores fuerzas presentes."],
+    "fr": ["Bataille de Qarqar : « Achab l’Israélite »", "Qarqar, sur l’Oronte", "Salmanazar III d’Assyrie combattit à Qarqar une coalition de rois. Son monolithe de Kurkh cite « Achab l’Israélite » avec 2 000 chars, l’une des plus grandes forces présentes."]
+  },
+  "mesha-stele": {
+    "zh-Hans": ["米沙石碑（摩押石碑）", "摩押的底本", "摩押王米沙记述\"以色列王暗利\"和他的儿子如何欺压摩押，直到米沙背叛。碑文提到以色列的神（耶和华），很可能也提到\"大卫家\"。"],
+    "es": ["Estela de Mesa (Piedra moabita)", "Dibón, Moab", "El rey Mesa de Moab cuenta cómo \"Omri, rey de Israel\" y su hijo oprimieron a Moab hasta que él se rebeló. Nombra al Dios de Israel (YHWH) y probablemente a la \"casa de David\"."],
+    "fr": ["Stèle de Mesha (pierre moabite)", "Dibon, Moab", "Le roi Mesha de Moab raconte comment « Omri, roi d’Israël » et son fils opprimèrent Moab jusqu’à sa révolte. Elle nomme le Dieu d’Israël (YHWH) et probablement la « maison de David »."]
+  },
+  "tel-dan-stele": {
+    "zh-Hans": ["但城石碑：\"大卫家\"", "但", "一位亚兰王（很可能是哈薛）夸耀他杀了一位以色列王和一位\"大卫家\"的王。这是圣经以外第一个毫无争议地提到大卫的记载。"],
+    "es": ["Estela de Tel Dan: \"casa de David\"", "Dan", "Un rey arameo, probablemente Hazael, se jacta de haber matado a un rey de Israel y a un rey de la \"casa de David\": la primera mención indiscutible de David fuera de la Biblia."],
+    "fr": ["Stèle de Tel Dan : « maison de David »", "Dan", "Un roi araméen, probablement Hazaël, se vante d’avoir tué un roi d’Israël et un roi de la « maison de David » : la première mention incontestée de David hors de la Bible."]
+  },
+  "black-obelisk": {
+    "zh-Hans": ["黑色方尖碑：耶户进贡", "亚述的尼姆鲁德（迦拉）", "撒缦以色三世的方尖碑上刻着\"暗利的儿子耶户\"俯伏在他面前进贡：这是唯一已知的以色列或犹大君王的画像。"],
+    "es": ["Obelisco negro: Jehú paga tributo", "Nimrud (Cala), Asiria", "El obelisco de Salmanasar III muestra a \"Jehú, hijo de Omri\" postrado ante él con su tributo: la única imagen conocida de un rey de Israel o de Judá."],
+    "fr": ["Obélisque noir : Jéhu paie le tribut", "Nimroud (Calah), Assyrie", "L’obélisque de Salmanazar III montre « Jéhu, fils d’Omri » prosterné devant lui avec son tribut : la seule image connue d’un roi d’Israël ou de Juda."]
+  },
+  "fall-of-samaria": {
+    "zh-Hans": ["亚述攻取撒马利亚", "撒马利亚", "撒缦以色五世围攻撒马利亚，撒珥根二世宣称攻取了城，并掳走约两万七千二百九十人。北国以色列就此灭亡。"],
+    "es": ["Asiria toma Samaria", "Samaria", "Salmanasar V sitió Samaria, y Sargón II afirmó haberla tomado y deportado a unas 27.290 personas. Así terminó el reino del norte, Israel."],
+    "fr": ["L’Assyrie prend Samarie", "Samarie", "Salmanazar V assiégea Samarie, et Sargon II affirma l’avoir prise et avoir déporté environ 27 290 personnes. Le royaume du Nord, Israël, prit fin."]
+  },
+  "siloam-tunnel": {
+    "zh-Hans": ["希西家水道与西罗亚碑文", "耶路撒冷", "一条在岩石中凿出的533米水道，在亚述围城前把基训泉的水引进耶路撒冷城内。水道中的碑文描述两队凿工相遇的情景。"],
+    "es": ["Túnel de Ezequías e inscripción de Siloé", "Jerusalén", "Un túnel de 533 metros excavado en la roca para llevar el manantial de Gihón dentro de las murallas antes del asedio asirio. Una inscripción en su interior cuenta cómo se encontraron los dos equipos de excavadores."],
+    "fr": ["Tunnel d’Ézéchias et inscription de Siloé", "Jérusalem", "Un tunnel de 533 mètres taillé dans le roc pour amener la source de Guihon à l’intérieur des murs avant le siège assyrien. Une inscription décrit la rencontre des deux équipes de creuseurs."]
+  },
+  "sennacherib-prism": {
+    "zh-Hans": ["西拿基立棱柱：希西家\"如笼中之鸟\"", "亚述的尼尼微", "西拿基立的年鉴列出他攻取的犹大四十六座坚城，并说他把\"犹大人希西家\"困在耶路撒冷\"如笼中之鸟\"，却没有声称攻下这城。"],
+    "es": ["Prisma de Senaquerib: Ezequías \"como un pájaro en su jaula\"", "Nínive, Asiria", "Los anales de Senaquerib enumeran 46 ciudades amuralladas de Judá que tomó y dicen que encerró a \"Ezequías el judío\" en Jerusalén \"como un pájaro en su jaula\", pero no afirman haber tomado la ciudad."],
+    "fr": ["Prisme de Sennachérib : Ézéchias « comme un oiseau en cage »", "Ninive, Assyrie", "Les annales de Sennachérib énumèrent 46 villes fortifiées de Juda prises et disent qu’il enferma « Ézéchias le Judéen » dans Jérusalem « comme un oiseau en cage », sans prétendre avoir pris la ville."]
+  },
+  "lachish-reliefs": {
+    "zh-Hans": ["拉吉浮雕", "拉吉", "西拿基立宫殿中的雕刻壁板描绘围攻和攻取拉吉的情景；他正是从拉吉派臣仆到耶路撒冷去。"],
+    "es": ["Relieves de Laquis", "Laquis", "Paneles tallados del palacio de Senaquerib muestran el asedio y la toma de Laquis, la ciudad desde la que envió a sus oficiales a Jerusalén."],
+    "fr": ["Reliefs de Lakis", "Lakis", "Des panneaux sculptés du palais de Sennachérib montrent le siège et la prise de Lakis, la ville d’où il envoya ses officiers à Jérusalem."]
+  },
+  "hezekiah-bulla": {
+    "zh-Hans": ["希西家王的印鉴", "耶路撒冷（俄斐勒）", "一枚泥印，上写\"属犹大王亚哈斯之子希西家\"，出自圣殿山附近的一座王室建筑。"],
+    "es": ["Sello del rey Ezequías", "Jerusalén (Ofel)", "Una impresión de sello en arcilla que dice \"De Ezequías, hijo de Acaz, rey de Judá\", hallada en un edificio real junto al monte del Templo."],
+    "fr": ["Empreinte de sceau du roi Ézéchias", "Jérusalem (Ophel)", "Une empreinte de sceau en argile portant « À Ézéchias, fils d’Achaz, roi de Juda », trouvée dans un bâtiment royal près du mont du Temple."]
+  },
+  "carchemish": {
+    "zh-Hans": ["迦基米施之战", "迦基米施", "巴比伦王储尼布甲尼撒击败埃及法老尼哥，使巴比伦成为叙利亚和犹大的主宰。耶利米的一篇预言就以这场战役记年。"],
+    "es": ["Batalla de Carquemis", "Carquemis", "El príncipe heredero Nabucodonosor de Babilonia derrotó al faraón Necao de Egipto, y Babilonia pasó a dominar Siria y Judá. Jeremías fecha una profecía por esta batalla."],
+    "fr": ["Bataille de Karkemish", "Karkemish", "Le prince héritier Nabuchodonosor de Babylone vainquit le pharaon Néco d’Égypte : Babylone devint maîtresse de la Syrie et de Juda. Jérémie date une prophétie par cette bataille."]
+  },
+  "ketef-hinnom": {
+    "zh-Hans": ["基提欣嫩银卷", "耶路撒冷（欣嫩谷）", "两个卷起来的小银护身符，刻着祭司的祝福\"愿耶和华赐福给你，保护你\"：这是已知最古老的圣经经文抄本。"],
+    "es": ["Rollos de plata de Ketef Hinom", "Jerusalén (valle de Hinom)", "Dos diminutos amuletos de plata enrollados con la bendición sacerdotal, \"Jehová te bendiga y te guarde\": el texto bíblico más antiguo que se conoce."],
+    "fr": ["Rouleaux d’argent de Ketef Hinnom", "Jérusalem (vallée de Hinnom)", "Deux minuscules amulettes d’argent enroulées portant la bénédiction sacerdotale, « Que l’Éternel te bénisse et te garde » : le plus ancien texte biblique connu."]
+  },
+  "chronicle-597": {
+    "zh-Hans": ["巴比伦编年史：公元前597年攻取耶路撒冷", "巴比伦", "编年史记载尼布甲尼撒在亚达月初二（公元前597年3月16日）攻取\"犹大的城\"，擒拿了它的王，另立他所选的王。"],
+    "es": ["Crónica babilónica: Jerusalén tomada en 597 a. C.", "Babilonia", "La crónica registra que Nabucodonosor tomó \"la ciudad de Judá\" el 2 de adar (16 de marzo de 597 a. C.), apresó a su rey y puso a un rey de su elección."],
+    "fr": ["Chronique babylonienne : Jérusalem prise en 597 av. J.-C.", "Babylone", "La chronique rapporte que Nabuchodonosor prit « la ville de Juda » le 2 adar (16 mars 597 av. J.-C.), saisit son roi et en établit un de son choix."]
+  },
+  "lachish-letters": {
+    "zh-Hans": ["拉吉书信", "拉吉", "巴比伦入侵时，拉吉附近一位军官写在陶片上的书信。其中一封说他们已看不见亚西加的烽火；耶利米也说拉吉和亚西加是仅存的坚城。"],
+    "es": ["Cartas de Laquis", "Laquis", "Cartas escritas sobre cerámica por un oficial cerca de Laquis durante la invasión babilónica. Una dice que ya no ven las señales de Azeca: Jeremías nombra a Laquis y Azeca como las últimas ciudades que quedaban."],
+    "fr": ["Lettres de Lakis", "Lakis", "Lettres écrites sur des tessons par un officier près de Lakis pendant l’invasion babylonienne. L’une dit qu’on ne voit plus les signaux d’Azéka : Jérémie cite Lakis et Azéka comme les dernières villes restées debout."]
+  },
+  "jehoiachin-tablets": {
+    "zh-Hans": ["约雅斤的口粮泥板", "巴比伦", "巴比伦王宫的记录列出发给\"犹大地的王雅乌金\"和他儿子们的油：就是被掳的约雅斤王。"],
+    "es": ["Tablillas de las raciones de Joaquín", "Babilonia", "Registros del palacio de Babilonia anotan raciones de aceite para \"Ya’ukin, rey de la tierra de Judá\" y sus hijos: el rey exiliado Joaquín."],
+    "fr": ["Tablettes des rations de Jojakin", "Babylone", "Des registres du palais de Babylone notent des rations d’huile pour « Ya’ukin, roi du pays de Juda » et ses fils : le roi exilé Jojakin."]
+  },
+  "nabonidus-cylinder": {
+    "zh-Hans": ["拿波尼度圆柱：提到伯沙撒", "吾珥", "拿波尼度王为\"我的长子伯沙撒\"祷告。这解释了为何父亲不在时伯沙撒能统治巴比伦，也解释了为何他只能让但以理在国中位列第三。"],
+    "es": ["Cilindro de Nabonido: aparece Belsasar", "Ur", "El rey Nabonido ora por \"Belsasar, mi hijo primogénito\". Explica que Belsasar gobernara Babilonia en ausencia de su padre, y que solo pudiera ofrecer a Daniel el tercer lugar del reino."],
+    "fr": ["Cylindre de Nabonide : Belschatsar nommé", "Ur", "Le roi Nabonide prie pour « Belschatsar, mon fils premier-né ». Cela explique que Belschatsar ait gouverné Babylone en l’absence de son père, et qu’il n’ait pu offrir à Daniel que la troisième place du royaume."]
+  },
+  "fall-of-babylon": {
+    "zh-Hans": ["古列攻取巴比伦", "巴比伦", "公元前539年10月，古列大帝的军队进入巴比伦。拿波尼度编年史说城未经战斗就被攻取；希罗多德记载波斯人趁城中欢庆节日时沿河道入城。"],
+    "es": ["Ciro toma Babilonia", "Babilonia", "El ejército de Ciro el Grande entró en Babilonia en octubre de 539 a. C. La Crónica de Nabonido dice que fue tomada sin batalla; Heródoto cuenta que los persas entraron por el río mientras la ciudad celebraba una fiesta."],
+    "fr": ["Cyrus prend Babylone", "Babylone", "L’armée de Cyrus le Grand entra dans Babylone en octobre 539 av. J.-C. La Chronique de Nabonide dit qu’elle fut prise sans combat ; Hérodote raconte que les Perses entrèrent par le fleuve pendant que la ville célébrait une fête."]
+  },
+  "cyrus-cylinder": {
+    "zh-Hans": ["古列圆柱", "巴比伦", "古列亲自记述攻取巴比伦的经过。他说他让被迁徙的民族回到故土，并修复他们的圣所：这正是他颁令让犹太人回去重建圣殿背后的政策。"],
+    "es": ["Cilindro de Ciro", "Babilonia", "El propio relato de Ciro sobre la toma de Babilonia. Dice que devolvió a los pueblos desplazados a sus tierras y restauró sus santuarios: la política detrás de su decreto que permitió a los judíos volver a reconstruir el Templo."],
+    "fr": ["Cylindre de Cyrus", "Babylone", "Le récit de Cyrus lui-même sur la prise de Babylone. Il dit avoir ramené les peuples déplacés dans leurs pays et restauré leurs sanctuaires : la politique derrière son décret permettant aux Juifs de rentrer rebâtir le Temple."]
+  },
+  "pelusium": {
+    "zh-Hans": ["冈比西斯征服埃及", "埃及培琉喜阿", "古列的儿子冈比西斯二世在培琉喜阿击败法老普萨美提克三世，把埃及并入波斯帝国。"],
+    "es": ["Cambises conquista Egipto", "Pelusio, Egipto", "Cambises II, hijo de Ciro, derrotó al faraón Psamético III en Pelusio y añadió Egipto al Imperio persa."],
+    "fr": ["Cambyse conquiert l’Égypte", "Péluse, Égypte", "Cambyse II, fils de Cyrus, vainquit le pharaon Psammétique III à Péluse et ajouta l’Égypte à l’Empire perse."]
+  },
+  "behistun": {
+    "zh-Hans": ["大流士的贝希斯敦铭文", "波斯的贝希斯敦", "大流士一世把他在公元前522年登基的经过用三种文字刻在山崖上。哈该和撒迦利亚就是用这位大流士的年号来记他们的信息和重建圣殿的时间。"],
+    "es": ["Inscripción de Behistún de Darío", "Behistún, Persia", "Darío I grabó en un acantilado, en tres idiomas, cómo llegó a ser rey en 522 a. C. Hageo y Zacarías fechan sus mensajes, y la reconstrucción del Templo, por los años de este Darío."],
+    "fr": ["Inscription de Behistoun de Darius", "Behistoun, Perse", "Darius Iᵉʳ fit graver sur une falaise, en trois langues, comment il devint roi en 522 av. J.-C. Aggée et Zacharie datent leurs messages, et la reconstruction du Temple, par les années de ce Darius."]
+  },
+  "tattenai": {
+    "zh-Hans": ["达乃，\"河西\"的省长", "巴比伦", "一块日期为大流士二十年的巴比伦商业泥板提到\"河西省长塔坦努\"：就是盘问犹太人重建圣殿之事的达乃。"],
+    "es": ["Tatnai, gobernador \"del otro lado del río\"", "Babilonia", "Una tablilla comercial babilónica fechada en el año 20 de Darío nombra a Tattannu, gobernador de \"Al otro lado del río\": el Tatnai que interrogó a los judíos sobre la reconstrucción del Templo."],
+    "fr": ["Thathnaï, gouverneur « de l’autre côté du fleuve »", "Babylone", "Une tablette commerciale babylonienne datée de la 20ᵉ année de Darius nomme Tattannu, gouverneur de « l’autre côté du fleuve » : le Thathnaï qui interrogea les Juifs sur la reconstruction du Temple."]
+  },
+  "marathon": {
+    "zh-Hans": ["马拉松战役", "希腊马拉松", "大流士一世派军讨伐雅典；雅典人和普拉提亚人在马拉松击败了这支军队。正是这位大流士下令，使耶路撒冷的圣殿在公元前515年完工。"],
+    "es": ["Batalla de Maratón", "Maratón, Grecia", "Darío I envió un ejército a castigar a Atenas; atenienses y plateos lo derrotaron en Maratón. Es el mismo Darío cuyo decreto hizo terminar el Templo de Jerusalén en 515 a. C."],
+    "fr": ["Bataille de Marathon", "Marathon, Grèce", "Darius Iᵉʳ envoya une armée punir Athènes ; Athéniens et Platéens la vainquirent à Marathon. C’est le même Darius dont le décret fit achever le Temple de Jérusalem en 515 av. J.-C."]
+  },
+  "xerxes-king": {
+    "zh-Hans": ["薛西斯一世（亚哈随鲁）登基", "波斯的书珊", "薛西斯从书珊和波斯波利斯统治\"从印度直到古实\"（以斯帖记1:1）的波斯帝国。亚哈随鲁是他波斯名字\"克沙亚尔沙\"的希伯来写法；希腊史家所描述的也是同样辽阔的帝国。"],
+    "es": ["Jerjes I (Asuero) llega al trono", "Susa, Persia", "Jerjes gobernó el Imperio persa \"desde la India hasta Etiopía\" (Ester 1:1) desde Susa y Persépolis. Asuero es la forma hebrea de su nombre persa, Jshayarsha; los historiadores griegos describen el mismo vasto imperio."],
+    "fr": ["Xerxès Iᵉʳ (Assuérus) devient roi", "Suse, Perse", "Xerxès régna sur l’Empire perse « de l’Inde à l’Éthiopie » (Esther 1:1) depuis Suse et Persépolis. Assuérus est la forme hébraïque de son nom perse, Khshayarsha ; les historiens grecs décrivent le même vaste empire."]
+  },
+  "susa-palace": {
+    "zh-Hans": ["书珊的波斯王宫", "波斯的书珊", "考古发掘出大流士和薛西斯在书珊的王宫：宏大的柱厅、院子和宫门，与以斯帖记以及在那里服侍的尼希米的背景相符。"],
+    "es": ["El palacio persa de Susa", "Susa, Persia", "Las excavaciones sacaron a la luz el palacio de Darío y Jerjes en Susa: su gran sala de columnas, patios y puertas corresponden al escenario de Ester y de Nehemías, que servía allí."],
+    "fr": ["Le palais perse de Suse", "Suse, Perse", "Les fouilles ont mis au jour le palais de Darius et de Xerxès à Suse : sa grande salle à colonnes, ses cours et ses portes correspondent au cadre d’Esther et de Néhémie, qui y servait."]
+  },
+  "thermopylae-salamis": {
+    "zh-Hans": ["薛西斯入侵希腊：温泉关与萨拉米斯", "希腊萨拉米斯", "希罗多德记载薛西斯召集贵胄大会筹划入侵，约在他在位第三年，也就是以斯帖记第1章设筵的那一年。战败后他回到波斯；在他第七年（公元前479年），以斯帖被带到他面前。"],
+    "es": ["Jerjes invade Grecia: las Termópilas y Salamina", "Salamina, Grecia", "Heródoto describe un gran consejo de nobles en el que Jerjes planeó la invasión, hacia su tercer año, el año del banquete de Ester 1. Tras su derrota volvió a Persia, y en su séptimo año (479 a. C.) Ester fue llevada ante él."],
+    "fr": ["Xerxès envahit la Grèce : les Thermopyles et Salamine", "Salamine, Grèce", "Hérodote décrit un grand conseil des nobles où Xerxès prépara l’invasion, vers sa troisième année, l’année du festin d’Esther 1. Après sa défaite il rentra en Perse, et la septième année de son règne (479 av. J.-C.) Esther lui fut amenée."]
+  },
+  "plataea": {
+    "zh-Hans": ["普拉提亚战役", "希腊普拉提亚", "希腊人击败了薛西斯留下的波斯军队，结束了他对希腊的入侵。"],
+    "es": ["Batalla de Platea", "Platea, Grecia", "Los griegos derrotaron al ejército persa que Jerjes había dejado atrás, y terminó su invasión de Grecia."],
+    "fr": ["Bataille de Platées", "Platées, Grèce", "Les Grecs vainquirent l’armée perse laissée par Xerxès, mettant fin à son invasion de la Grèce."]
+  },
+  "artaxerxes": {
+    "zh-Hans": ["亚达薛西一世差派以斯拉和尼希米", "波斯的书珊", "亚达薛西一世在他第七年（公元前458年）差派以斯拉往耶路撒冷，又在第二十年（公元前445年）差派他的酒政尼希米去重建城墙。"],
+    "es": ["Artajerjes I envía a Esdras y a Nehemías", "Susa, Persia", "Artajerjes I envió a Esdras a Jerusalén en su séptimo año (458 a. C.) y a su copero Nehemías en su año veinte (445 a. C.) para reconstruir los muros de la ciudad."],
+    "fr": ["Artaxerxès Iᵉʳ envoie Esdras et Néhémie", "Suse, Perse", "Artaxerxès Iᵉʳ envoya Esdras à Jérusalem la septième année de son règne (458 av. J.-C.) et son échanson Néhémie la vingtième (445 av. J.-C.) pour rebâtir les murailles."]
+  },
+  "geshem-bowl": {
+    "zh-Hans": ["阿拉伯人基善", "埃及马斯胡塔丘", "一只银碗，由\"基达王基善的儿子盖努\"奉献，表明尼希米的对头之一基善是一位强大的阿拉伯君王。"],
+    "es": ["Gesem el árabe", "Tell el-Masjuta, Egipto", "Un cuenco de plata dedicado por \"Qaynu, hijo de Gesem, rey de Cedar\" muestra que Gesem, uno de los adversarios de Nehemías, era un poderoso rey árabe."],
+    "fr": ["Guéschem l’Arabe", "Tell el-Maskhouta, Égypte", "Un bol d’argent dédié par « Qaynu, fils de Guéschem, roi de Qédar » montre que Guéschem, l’un des adversaires de Néhémie, était un puissant roi arabe."]
+  },
+  "elephantine": {
+    "zh-Hans": ["象岛蒲草纸文献：参巴拉的儿子们", "埃及象岛", "住在象岛的犹太人写信给犹大省长巴戈希，信中提到\"大祭司约哈难\"和\"撒马利亚省长参巴拉\"的儿子们：都是尼希米记中提到的人。"],
+    "es": ["Papiros de Elefantina: los hijos de Sanbalat", "Elefantina, Egipto", "Los judíos de Elefantina escribieron a Bagohi, gobernador de Judá, mencionando a \"Johanán el sumo sacerdote\" y a los hijos de \"Sanbalat, gobernador de Samaria\": personas nombradas en Nehemías."],
+    "fr": ["Papyrus d’Éléphantine : les fils de Sanballat", "Éléphantine, Égypte", "Les Juifs d’Éléphantine écrivirent à Bagohi, gouverneur de Juda, en mentionnant « Johanan le grand prêtre » et les fils de « Sanballat, gouverneur de Samarie » : des personnes nommées dans Néhémie."]
+  },
+  "yehud-coins": {
+    "zh-Hans": ["\"耶胡德\"钱币", "耶路撒冷", "压印着\"YHD\"（耶胡德）的小银币。耶胡德是犹大省的波斯名称，以斯拉记中也用这个称呼。"],
+    "es": ["Monedas de \"Yehud\"", "Jerusalén", "Pequeñas monedas de plata con la inscripción \"YHD\" (Yehud), el nombre persa de la provincia de Judá que usa Esdras."],
+    "fr": ["Monnaies de « Yehoud »", "Jérusalem", "Petites pièces d’argent frappées « YHD » (Yehoud), le nom perse de la province de Juda employé dans Esdras."]
+  },
+  "issus": {
+    "zh-Hans": ["亚历山大在伊苏斯击败波斯", "伊苏斯", "亚历山大大帝在伊苏斯击败大流士三世，接着攻取推罗和埃及。但以理看见希腊如一只公山羊，撞倒了玛代和波斯的双角公绵羊。"],
+    "es": ["Alejandro vence a Persia en Iso", "Iso", "Alejandro Magno derrotó a Darío III en Iso y luego tomó Tiro y Egipto. Daniel vio a Grecia como un macho cabrío que derribó al carnero de dos cuernos de Media y Persia."],
+    "fr": ["Alexandre bat la Perse à Issos", "Issos", "Alexandre le Grand vainquit Darius III à Issos, puis prit Tyr et l’Égypte. Daniel vit la Grèce comme un bouc qui terrassa le bélier aux deux cornes de Médie et de Perse."]
+  },
+  "tyre-332": {
+    "zh-Hans": ["亚历山大围攻推罗", "推罗", "亚历山大修筑一条通往海岛城推罗的堤道，经过七个月攻取了它，结束了推罗长久的势力。"],
+    "es": ["Asedio de Tiro por Alejandro", "Tiro", "Alejandro construyó una calzada hasta la ciudad isla de Tiro y la tomó tras siete meses, poniendo fin a su largo poder."],
+    "fr": ["Siège de Tyr par Alexandre", "Tyr", "Alexandre construisit une chaussée jusqu’à la ville insulaire de Tyr et la prit après sept mois, mettant fin à sa longue puissance."]
+  },
+  "gaugamela": {
+    "zh-Hans": ["高加米拉战役：波斯帝国覆亡", "高加米拉", "亚历山大对大流士三世的最后胜利。曾让犹太人归回的波斯帝国，就此落入希腊人手中。"],
+    "es": ["Batalla de Gaugamela: cae el Imperio persa", "Gaugamela", "La victoria final de Alejandro sobre Darío III. El Imperio persa que había devuelto a los judíos a su tierra pasó a manos de los griegos."],
+    "fr": ["Bataille de Gaugamèles : chute de l’Empire perse", "Gaugamèles", "La victoire finale d’Alexandre sur Darius III. L’Empire perse qui avait renvoyé les Juifs chez eux passa aux Grecs."]
+  },
+  "septuagint": {
+    "zh-Hans": ["七十士译本：希腊文圣经", "埃及亚历山大", "亚历山大城的犹太学者把摩西五经译成希腊文，随后又译出其余经卷。新约作者常引用这个译本。"],
+    "es": ["La Septuaginta: la Biblia en griego", "Alejandría, Egipto", "Eruditos judíos de Alejandría tradujeron al griego los libros de Moisés y después el resto de las Escrituras. Los autores del Nuevo Testamento la citan a menudo."],
+    "fr": ["La Septante : la Bible en grec", "Alexandrie, Égypte", "Des savants juifs d’Alexandrie traduisirent en grec les livres de Moïse, puis le reste des Écritures. Les auteurs du Nouveau Testament la citent souvent."]
+  },
+  "antiochus": {
+    "zh-Hans": ["安提阿古四世亵渎圣殿", "耶路撒冷", "塞琉古王安提阿古四世伊皮法尼在圣殿中设立异教祭坛，禁止犹太人的敬拜，应验了但以理所说\"那行毁坏可憎的\"。"],
+    "es": ["Antíoco IV profana el Templo", "Jerusalén", "El rey seléucida Antíoco IV Epífanes puso un altar pagano en el Templo y prohibió el culto judío, como Daniel había anunciado sobre \"la abominación desoladora\"."],
+    "fr": ["Antiochos IV profane le Temple", "Jérusalem", "Le roi séleucide Antiochos IV Épiphane installa un autel païen dans le Temple et interdit le culte juif, comme Daniel l’avait annoncé de « l’abomination du dévastateur »."]
+  },
+  "hanukkah": {
+    "zh-Hans": ["圣殿重新献殿（光明节）", "耶路撒冷", "犹大·马加比收复耶路撒冷，洁净了圣殿。耶稣曾在这\"修殿节\"的时候在圣殿里。"],
+    "es": ["El Templo vuelve a dedicarse (Janucá)", "Jerusalén", "Judas Macabeo recuperó Jerusalén y purificó el Templo. Jesús estuvo en el Templo durante esta \"fiesta de la Dedicación\"."],
+    "fr": ["Le Temple est de nouveau dédié (Hanoukka)", "Jérusalem", "Judas Maccabée reprit Jérusalem et purifia le Temple. Jésus était au Temple lors de cette « fête de la Dédicace »."]
+  },
+  "isaiah-scroll": {
+    "zh-Hans": ["以赛亚大书卷（死海古卷）", "昆兰", "一卷完整的以赛亚书，比之前最古老的希伯来文抄本早约一千年，内容却与它们十分吻合，包括以赛亚书第53章。"],
+    "es": ["El gran rollo de Isaías (Rollos del mar Muerto)", "Qumrán", "Un rollo completo de Isaías, unos 1.000 años más antiguo que las copias hebreas más antiguas conocidas hasta entonces, y sin embargo muy concordante con ellas, incluido Isaías 53."],
+    "fr": ["Le grand rouleau d’Isaïe (manuscrits de la mer Morte)", "Qumrân", "Un rouleau complet d’Isaïe, plus ancien d’environ 1 000 ans que les plus anciennes copies hébraïques connues jusque-là, et pourtant très proche d’elles, y compris Isaïe 53."]
+  },
+  "pompey": {
+    "zh-Hans": ["庞培攻取耶路撒冷", "耶路撒冷", "罗马将军庞培攻取耶路撒冷，并进入至圣所。犹太从此归于罗马。"],
+    "es": ["Pompeyo toma Jerusalén", "Jerusalén", "El general romano Pompeyo tomó Jerusalén y entró en el Lugar Santísimo. Judea quedó bajo Roma."],
+    "fr": ["Pompée prend Jérusalem", "Jérusalem", "Le général romain Pompée prit Jérusalem et entra dans le lieu très saint. La Judée passa sous Rome."]
+  },
+  "augustus": {
+    "zh-Hans": ["凯撒奥古斯都统治罗马", "罗马", "罗马第一位皇帝奥古斯都下令报名上册，使约瑟和马利亚来到伯利恒。"],
+    "es": ["César Augusto gobierna Roma", "Roma", "Augusto, primer emperador romano, ordenó el censo que llevó a José y María a Belén."],
+    "fr": ["César Auguste règne sur Rome", "Rome", "Auguste, premier empereur romain, ordonna le recensement qui conduisit Joseph et Marie à Bethléhem."]
+  },
+  "herod-death": {
+    "zh-Hans": ["大希律去世", "耶利哥", "根据约瑟夫，希律在一次月食后不久死于耶利哥。耶稣在他去世以前出生。"],
+    "es": ["Muere Herodes el Grande", "Jericó", "Herodes murió en Jericó poco después de un eclipse de luna, según Josefo. Jesús nació antes de su muerte."],
+    "fr": ["Mort d’Hérode le Grand", "Jéricho", "Hérode mourut à Jéricho peu après une éclipse de lune, selon Josèphe. Jésus naquit avant sa mort."]
+  },
+  "herodium": {
+    "zh-Hans": ["希律堡：希律的宫殿与坟墓", "希律堡", "希律在伯利恒附近的要塞宫殿；约瑟夫说他葬在那里。考古学家在山坡上找到了他的坟墓。"],
+    "es": ["Herodión: palacio y tumba de Herodes", "Herodión", "La fortaleza-palacio de Herodes cerca de Belén, donde Josefo dice que fue sepultado. Su tumba se encontró en la ladera."],
+    "fr": ["Hérodion : palais et tombeau d’Hérode", "Hérodion", "La forteresse-palais d’Hérode près de Bethléhem, où Josèphe dit qu’il fut enterré. Son tombeau a été trouvé sur la pente."]
+  },
+  "tiberius": {
+    "zh-Hans": ["提庇留凯撒统治罗马", "罗马", "施洗约翰开始传道是在\"凯撒提庇留在位第十五年\"。"],
+    "es": ["Tiberio César gobierna Roma", "Roma", "Juan el Bautista comenzó a predicar \"en el año quince del imperio de Tiberio César\"."],
+    "fr": ["Tibère César règne sur Rome", "Rome", "Jean-Baptiste commença à prêcher « la quinzième année du règne de Tibère César »."]
+  },
+  "pilate-stone": {
+    "zh-Hans": ["彼拉多碑", "凯撒利亚", "凯撒利亚的一块建筑献词石，上面写着\"犹太总督本丢·彼拉多\"：就是判处耶稣的那位巡抚。"],
+    "es": ["Piedra de Pilato", "Cesarea Marítima", "Una inscripción de dedicación de un edificio en Cesarea que nombra a \"Poncio Pilato, prefecto de Judea\": el gobernador que condenó a Jesús."],
+    "fr": ["Pierre de Pilate", "Césarée maritime", "Une dédicace de bâtiment de Césarée nommant « Ponce Pilate, préfet de Judée » : le gouverneur qui condamna Jésus."]
+  },
+  "caiaphas-ossuary": {
+    "zh-Hans": ["该亚法骨灰匣", "耶路撒冷", "一个刻有\"该亚法之子约瑟\"的装饰骨匣，出自耶路撒冷南边的一座家族墓：很可能就是审问耶稣的大祭司。"],
+    "es": ["Osario de Caifás", "Jerusalén", "Una caja de huesos decorada con la inscripción \"José, hijo de Caifás\", de una tumba familiar al sur de Jerusalén: muy probablemente el sumo sacerdote del juicio de Jesús."],
+    "fr": ["Ossuaire de Caïphe", "Jérusalem", "Une boîte à ossements décorée portant « Joseph, fils de Caïphe », provenant d’un tombeau familial au sud de Jérusalem : très probablement le grand prêtre du procès de Jésus."]
+  },
+  "pool-of-siloam": {
+    "zh-Hans": ["西罗亚池", "耶路撒冷", "耶稣时代有台阶的水池，就是耶稣叫生来瞎眼的人去洗的地方，在修理下水道时被发现。"],
+    "es": ["El estanque de Siloé", "Jerusalén", "El estanque escalonado de la época de Jesús, donde envió a lavarse al ciego de nacimiento, apareció durante unas obras de alcantarillado."],
+    "fr": ["Le réservoir de Siloé", "Jérusalem", "Le bassin à degrés du temps de Jésus, où il envoya se laver l’aveugle de naissance, fut découvert lors de travaux d’égout."]
+  },
+  "gallio": {
+    "zh-Hans": ["迦流铭文", "希腊德尔斐", "罗马皇帝革老丢的一封信提到迦流任亚该亚方伯，时间在公元51至52年。这确定了保罗在哥林多站在迦流面前的时间，是保罗生平的关键年代。"],
+    "es": ["Inscripción de Galión", "Delfos, Grecia", "Una carta del emperador Claudio nombra a Galión procónsul de Acaya y lo sitúa en 51–52 d. C. Así se fija cuándo Pablo compareció ante Galión en Corinto, una fecha clave de su vida."],
+    "fr": ["Inscription de Gallion", "Delphes, Grèce", "Une lettre de l’empereur Claude nomme Gallion proconsul d’Achaïe et le date de 51–52 apr. J.-C. Elle fixe le moment où Paul comparut devant Gallion à Corinthe, une date clé de sa vie."]
+  },
+  "erastus": {
+    "zh-Hans": ["以拉都铭文", "哥林多", "哥林多的一块铺路石说，以拉都任市政官时自费铺设此路：很可能就是保罗从哥林多问安的那位城内司库。"],
+    "es": ["Inscripción de Erasto", "Corinto", "Una losa del pavimento de Corinto dice que Erasto la colocó a sus expensas como edil: probablemente el tesorero de la ciudad que saluda Pablo desde Corinto."],
+    "fr": ["Inscription d’Éraste", "Corinthe", "Une dalle de Corinthe indique qu’Éraste la posa à ses frais en tant qu’édile : probablement le trésorier de la ville dont Paul transmet les salutations depuis Corinthe."]
+  },
+  "jerusalem-70": {
+    "zh-Hans": ["罗马毁灭耶路撒冷和圣殿", "耶路撒冷", "提多的军队经过长期围城后焚毁圣殿，正如耶稣所预言的：\"将来在这里没有一块石头留在石头上。\""],
+    "es": ["Roma destruye Jerusalén y el Templo", "Jerusalén", "El ejército de Tito incendió el Templo tras un largo asedio, como Jesús había anunciado: \"no quedará aquí piedra sobre piedra\"."],
+    "fr": ["Rome détruit Jérusalem et le Temple", "Jérusalem", "L’armée de Titus incendia le Temple après un long siège, comme Jésus l’avait annoncé : « il ne restera pas ici pierre sur pierre »."]
+  },
+  "arch-of-titus": {
+    "zh-Hans": ["提多凯旋门", "罗马", "罗马的一座凯旋门上刻着士兵从耶路撒冷抬走圣殿的灯台和号筒。"],
+    "es": ["Arco de Tito", "Roma", "Un arco triunfal en Roma muestra a soldados llevando el candelabro y las trompetas del Templo de Jerusalén."],
+    "fr": ["Arc de Titus", "Rome", "Un arc de triomphe à Rome montre des soldats emportant le chandelier et les trompettes du Temple de Jérusalem."]
+  }
+}

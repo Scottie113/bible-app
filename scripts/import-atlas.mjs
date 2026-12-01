@@ -16,7 +16,7 @@
  * Output:
  *   src/data/atlas/places.json  [{ id, name, type, lat, lon, refs: [[verseId, year], ...] }]
  *   src/data/atlas/events.json  [{ id, title, start, end, places: [placeId], refs: [verseId] }]
- *   src/data/atlas/people.json  [{ id, name, of?, n, v: [verseId | [first, last]] }]  (for search)
+ *   src/data/atlas/people.json  [{ id, name, parent?, female?, n, v: [verseId | [first, last]] }]  (for search)
  *   src/data/atlas/verse-years.json  [[verseId, year], ...] where the year changes
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -144,7 +144,7 @@ function runs(ids) {
   return out.map(([a, b]) => (a === b ? a : [a, b]));
 }
 
-// People, for search: name, a short "son of ..." to tell people with the same name apart.
+// People, for search: name, and a parent to tell people with the same name apart ("son of Jesse").
 const people = read('people.json');
 const personName = new Map(people.map((r) => [r.id, r.fields.name]));
 const peopleOut = people
@@ -155,11 +155,11 @@ const peopleOut = people
       .filter((id) => id != null)
       .sort((a, b) => a - b);
     const parent = personName.get(f.father?.[0]) ?? personName.get(f.mother?.[0]);
-    const parentWord = f.gender === 'Female' ? 'daughter' : 'son';
     return {
       id: f.slug,
       name: f.name,
-      ...(parent ? { of: `${parentWord} of ${parent}` } : {}),
+      ...(parent ? { parent } : {}),
+      ...(f.gender === 'Female' ? { female: true } : {}),
       n: ids.length,
       v: runs(ids),
     };
