@@ -97,8 +97,8 @@
   background: #d9d3c3;
 }
 .atlas-panel {
-  /* Grows with the window: 320px on small screens, up to 480px on large ones. */
-  width: clamp(320px, 30vw, 480px);
+  /* Grows with the window: 340px on small screens, up to 580px on large ones. */
+  width: clamp(340px, 35vw, 580px);
   overflow-y: auto;
   padding: 12px 14px 20px;
   background: var(--panel);
