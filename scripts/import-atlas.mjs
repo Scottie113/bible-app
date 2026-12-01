@@ -5,7 +5,7 @@
  *   node scripts/import-atlas.mjs <folder>
  *
  * The folder must contain, from github.com/robertrouse/theographic-bible-metadata (json/):
- *   places.json, events.json, verses.json
+ *   places.json, events.json, verses.json, people.json
  * Theographic Bible Metadata is CC BY-SA 4.0 (Robert Rouse); its place coordinates come
  * from OpenBible.info (CC BY 4.0) and its descriptions from Easton's Bible Dictionary (public domain).
  * The files written here are shared under the same CC BY-SA 4.0 license.
@@ -16,6 +16,8 @@
  * Output:
  *   src/data/atlas/places.json  [{ id, name, type, lat, lon, refs: [[verseId, year], ...] }]
  *   src/data/atlas/events.json  [{ id, title, start, end, places: [placeId], refs: [verseId] }]
+ *   src/data/atlas/people.json  [{ id, name, of?, n, v: [verseId | [first, last]] }]  (for search)
+ *   src/data/atlas/verse-years.json  [[verseId, year], ...] where the year changes
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -131,10 +133,56 @@ for (const r of events) {
 }
 eventOut.sort((a, b) => a.start - b.start || a.end - b.end);
 
+// Consecutive verse ids as [first, last] (a single verse stays a number).
+function runs(ids) {
+  const out = [];
+  for (const id of ids) {
+    const last = out[out.length - 1];
+    if (last && id === last[1] + 1) last[1] = id;
+    else out.push([id, id]);
+  }
+  return out.map(([a, b]) => (a === b ? a : [a, b]));
+}
+
+// People, for search: name, a short "son of ..." to tell people with the same name apart.
+const people = read('people.json');
+const personName = new Map(people.map((r) => [r.id, r.fields.name]));
+const peopleOut = people
+  .map((r) => {
+    const f = r.fields;
+    const ids = (f.verses ?? [])
+      .map((rec) => idOfRecord.get(rec))
+      .filter((id) => id != null)
+      .sort((a, b) => a - b);
+    const parent = personName.get(f.father?.[0]) ?? personName.get(f.mother?.[0]);
+    const parentWord = f.gender === 'Female' ? 'daughter' : 'son';
+    return {
+      id: f.slug,
+      name: f.name,
+      ...(parent ? { of: `${parentWord} of ${parent}` } : {}),
+      n: ids.length,
+      v: runs(ids),
+    };
+  })
+  .filter((p) => p.n > 0)
+  .sort((a, b) => b.n - a.n);
+
+// The year of every verse, as change points: [[verseId, year], ...] sorted; a verse has the
+// year of the nearest change point at or before it.
+const yearRuns = [];
+for (const v of verseRows) {
+  const y = yearOf.get(v.id);
+  if (y == null) continue;
+  if (!yearRuns.length || yearRuns[yearRuns.length - 1][1] !== y) yearRuns.push([v.id, y]);
+}
+
 const out = join(root, 'src/data/atlas');
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'places.json'), JSON.stringify(placeOut));
 writeFileSync(join(out, 'events.json'), JSON.stringify(eventOut));
+writeFileSync(join(out, 'people.json'), JSON.stringify(peopleOut));
+writeFileSync(join(out, 'verse-years.json'), JSON.stringify(yearRuns));
+console.log(`${peopleOut.length} people, ${yearRuns.length} verse-year change points`);
 console.log(
   `${placeOut.length} places, ${placeOut.reduce((n, p) => n + p.refs.length, 0)} place mentions, ` +
     `${eventOut.length} events (${eventOut.filter((e) => e.places.length).length} with places), ` +

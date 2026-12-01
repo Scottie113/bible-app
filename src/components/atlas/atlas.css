@@ -241,3 +241,112 @@
     border-top: 1px solid var(--line);
   }
 }
+
+/* Search */
+.atlas-search {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 200px;
+  max-width: 420px;
+}
+.atlas-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.atlas-suggest {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 300px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.atlas-suggest button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.atlas-suggest button.on,
+.atlas-suggest button:hover {
+  background: var(--btn-on);
+}
+.atlas-kind {
+  flex: none;
+  width: 68px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+/* A search in focus */
+.atlas-focus {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--btn-on);
+}
+.atlas-focus button {
+  border: 0;
+  background: none;
+  font-size: 16px;
+}
+.atlas-ticks {
+  position: relative;
+  height: 14px;
+  margin: 0 8px;
+}
+.atlas-ticks button {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 10px;
+  margin-left: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.atlas-ticks button.on {
+  background: var(--accent);
+  opacity: 1;
+  height: 12px;
+  top: 1px;
+}
+.atlas-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.atlas-ends button {
+  border: 0;
+  background: none;
+  color: var(--accent) !important;
+  font-size: 13px;
+}

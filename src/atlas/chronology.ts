@@ -61,7 +61,7 @@ const ANCHORS: [number, number, number][] = [
   [bc(721), bc(722), bc(722)], // Fall of Samaria
   [bc(713), bc(701), bc(701)], // Sennacherib's campaign (2 Kings 18:13)
   [bc(588), bc(586), bc(587)], // Jerusalem falls
-  [bc(538), bc(539), bc(539)], // Babylon falls to Persia (Daniel 5)
+  [bc(539), bc(539), bc(539)], // Babylon falls to Persia (Daniel 5)
   [bc(536), bc(538), bc(538)], // Cyrus decree
   [bc(515), bc(516), bc(515)], // Second Temple finished
   [bc(446), bc(445), bc(445)], // Nehemiah's mission

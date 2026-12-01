@@ -16,14 +16,25 @@ import {
   toUssher,
   type ChronologyId,
 } from '@/atlas/chronology';
+import {
+  events,
+  placeById,
+  places,
+  placesInVerse,
+  suggest,
+  verseYear,
+  type AtlasEvent,
+  type Focus,
+  type Place,
+  type Suggestion,
+} from '@/atlas/search';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
-import EVENTS from '@/data/atlas/events.json';
-import PLACES from '@/data/atlas/places.json';
 
 /**
  * Bible atlas: a map of the places in the Bible with a timeline. Slide to a year and
- * the places mentioned around then are pinned. Runs as a web component ('use dom'),
- * so it is the same on the website and in the phone/tablet apps.
+ * the places mentioned around then are pinned. Search a person, place, book, chapter
+ * or event and the timeline steps through the years it appears in.
+ * Runs as a web component ('use dom'), so it is the same on the website and in the apps.
  */
 type Props = {
   dark: boolean;
@@ -31,17 +42,11 @@ type Props = {
   dom?: DOMProps;
 };
 
-type Place = { id: string; name: string; type: string; lat: number; lon: number; refs: [number, number][] };
-type AtlasEvent = { id: string; title: string; start: number; end: number; places: string[]; refs: number[] };
-
-const places = PLACES as Place[];
-const events = EVENTS as AtlasEvent[];
-const placeById = new Map(places.map((p) => [p.id, p]));
-
 /** Null year = "Beginnings" for chronologies that don't date the time before Abraham. */
 type Year = number | null;
 
-const WINDOWS = [1, 10, 50];
+const WINDOWS = [0, 1, 10, 50];
+const windowLabel = (w: number) => (w === 0 ? 'same year' : `±${w} ${w === 1 ? 'year' : 'years'}`);
 
 // Timeline room per era (busy, well-documented eras get more).
 const ERA_WEIGHT: Record<string, number> = {
@@ -54,6 +59,10 @@ const TYPE_COLOR: Record<string, string> = {
   River: '#2471a3', Island: '#16a085', Valley: '#4d8b31', Landmark: '#d68910',
 };
 const colorFor = (type: string) => TYPE_COLOR[type] ?? '#566573';
+
+const KIND_LABEL: Record<Suggestion['kind'], string> = {
+  year: 'Date', person: 'Person', place: 'Place', book: 'Book', chapter: 'Passage', event: 'Event', messiah: 'Prophecy',
+};
 
 const store = {
   get(key: string) {
@@ -92,10 +101,11 @@ function segmentsFor(chronology: ChronologyId) {
     return seg;
   });
 }
+type Segments = ReturnType<typeof segmentsFor>;
 
 const SLIDER_MAX = 1000;
 
-function yearAt(position: number, segs: ReturnType<typeof segmentsFor>): Year {
+function yearAt(position: number, segs: Segments): Year {
   const p = position / SLIDER_MAX;
   const s = segs.find((x) => p <= x.p1) ?? segs[segs.length - 1];
   if (s.from == null || s.to == null) return null;
@@ -103,7 +113,7 @@ function yearAt(position: number, segs: ReturnType<typeof segmentsFor>): Year {
   return Math.round(s.from + t * (s.to - s.from));
 }
 
-function positionOf(year: Year, segs: ReturnType<typeof segmentsFor>): number {
+function positionOf(year: Year, segs: Segments): number {
   if (year == null) {
     const s = segs.find((x) => x.from == null) ?? segs[0];
     return Math.round(((s.p0 + s.p1) / 2) * SLIDER_MAX);
@@ -114,17 +124,25 @@ function positionOf(year: Year, segs: ReturnType<typeof segmentsFor>): number {
   return Math.round((s.p0 + t * (s.p1 - s.p0)) * SLIDER_MAX);
 }
 
+const eraOf = (year: Year, segs: Segments) =>
+  segs.find((s) => (year == null ? s.from == null : s.from != null && s.to != null && year < s.to)) ?? segs[segs.length - 1];
+
 const inWindow = (y: Year, at: Year, w: number) => (at == null ? y == null : y != null && Math.abs(y - at) <= w);
+const yearLabel = (y: Year) => (y == null ? 'Beginnings' : formatYear(y));
 
 export default function AtlasView({ dark, onOpenVerse }: Props) {
   const [chronology, setChronology] = useState<ChronologyId>(
     () => (CHRONOLOGIES.find((c) => c.id === store.get('chronology'))?.id ?? 'ussher') as ChronologyId,
   );
   const [year, setYear] = useState<Year>(() => {
-    const saved = Number(store.get('year'));
-    return Number.isFinite(saved) && store.get('year') ? saved : -537; // Return from exile
+    const saved = store.get('year');
+    return saved && Number.isFinite(Number(saved)) ? Number(saved) : -537; // Return from exile
   });
-  const [windowYears, setWindowYears] = useState(() => Number(store.get('window')) || 10);
+  const [windowYears, setWindowYears] = useState(() => {
+    const saved = Number(store.get('window'));
+    return WINDOWS.includes(saved) && store.get('window') ? saved : 10;
+  });
+  const [focus, setFocus] = useState<Focus | null>(null);
   const [selected, setSelected] = useState<{ kind: 'place' | 'event'; id: string } | null>(null);
   const [showInfo, setShowInfo] = useState(false);
 
@@ -144,27 +162,59 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
     [chronology],
   );
 
-  // Places mentioned within the window, and events happening in it.
-  const { pins, current } = useMemo(() => {
+  // A search: its verses by year, and the timeline's stops (each year it appears in).
+  const focused = useMemo(() => {
+    if (!focus) return null;
+    const verses = focus.verses.map((v) => [v, fromUssher(verseYear(v), chronology)] as [number, Year]);
+    const keys = new Map<string, Year>();
+    for (const [, y] of verses) keys.set(String(y), y);
+    const stops = [...keys.values()].sort((a, b) => (a == null ? -1 : b == null ? 1 : a - b));
+    const allPlaces = new Set(focus.places ?? []);
+    for (const v of focus.verses) for (const p of placesInVerse.get(v) ?? []) allPlaces.add(p);
+    return { verses, stops, allPlaces };
+  }, [focus, chronology]);
+
+  // What the map and panel show at the current year.
+  const { pins, current, focusVerses } = useMemo(() => {
     const hits = new Map<string, number[]>();
-    for (const { place, refs } of datedPlaces) {
-      const v = refs.filter(([, y]) => inWindow(y, year, windowYears)).map(([id]) => id);
-      if (v.length) hits.set(place.id, v);
+    let fv: number[] = [];
+    if (focused) {
+      fv = focused.verses.filter(([, y]) => inWindow(y, year, windowYears)).map(([v]) => v);
+      for (const v of fv)
+        for (const p of placesInVerse.get(v) ?? []) {
+          const list = hits.get(p);
+          if (list) list.push(v);
+          else hits.set(p, [v]);
+        }
+      for (const p of focus?.places ?? []) if (!hits.has(p)) hits.set(p, []);
+    } else {
+      for (const { place, refs } of datedPlaces) {
+        const v = refs.filter(([, y]) => inWindow(y, year, windowYears)).map(([id]) => id);
+        if (v.length) hits.set(place.id, v);
+      }
     }
+    const inFocus = focused ? new Set(fv) : null;
     const cur = datedEvents
       .filter(({ start, end }) =>
-        year == null
-          ? start == null
-          : start != null && end != null && start - windowYears <= year && end + windowYears >= year,
+        year == null ? start == null : start != null && end != null && start - windowYears <= year && end + windowYears >= year,
       )
+      // With a search, only events that share its verses.
+      .filter(({ event }) => !inFocus || event.refs.some((v) => inFocus.has(v)))
       // Short events first: "Cyrus decree" before "Lifetime of Daniel".
       .sort((a, b) => a.event.end - a.event.start - (b.event.end - b.event.start) || a.event.start - b.event.start);
-    for (const { event } of cur) for (const id of event.places) if (!hits.has(id)) hits.set(id, []);
-    return { pins: hits, current: cur.map((c) => c.event) };
-  }, [datedPlaces, datedEvents, year, windowYears]);
+    if (!focused) for (const { event } of cur) for (const id of event.places) if (!hits.has(id)) hits.set(id, []);
+    return { pins: hits, current: cur.map((c) => c.event), focusVerses: fv };
+  }, [focused, focus, datedPlaces, datedEvents, year, windowYears]);
 
   const selectedEvent = selected?.kind === 'event' ? events.find((e) => e.id === selected.id) : undefined;
-  const highlight = useMemo(() => new Set(selectedEvent?.places ?? (selected?.kind === 'place' ? [selected.id] : [])), [selected, selectedEvent]);
+  const highlight = useMemo(
+    () =>
+      new Set([
+        ...(focus?.places ?? []),
+        ...(selectedEvent?.places ?? (selected?.kind === 'place' ? [selected.id] : [])),
+      ]),
+    [selected, selectedEvent, focus],
+  );
 
   // --- map ---
   const mapEl = useRef<HTMLDivElement>(null);
@@ -213,12 +263,16 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
     }
   }, [pins, highlight]);
 
+  const fitTo = (ids: Iterable<string>) => {
+    const pts = [...ids].map((id) => placeById.get(id)).filter(Boolean) as Place[];
+    if (!map.current || !pts.length) return;
+    if (pts.length === 1) map.current.setView([pts[0].lat, pts[0].lon], Math.max(map.current.getZoom(), 7), { animate: false });
+    else map.current.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lon])), { padding: [40, 40], maxZoom: 8, animate: false });
+  };
+
   // Show the selected event's places.
   useEffect(() => {
-    if (!selectedEvent || !map.current) return;
-    const pts = selectedEvent.places.map((id) => placeById.get(id)).filter(Boolean) as Place[];
-    if (pts.length === 1) map.current.panTo([pts[0].lat, pts[0].lon]);
-    else if (pts.length > 1) map.current.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lon])), { padding: [60, 60], maxZoom: 8 });
+    if (selectedEvent) fitTo(selectedEvent.places);
   }, [selectedEvent]);
 
   const changeChronology = (id: ChronologyId) => {
@@ -229,13 +283,41 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
     setChronology(id);
   };
 
-  const era = segs.find((s) => (year == null ? s.from == null : s.from != null && s.to != null && year < s.to)) ?? segs[segs.length - 1];
+  const openFocus = (f: Focus) => {
+    const verses = f.verses.map((v) => [v, fromUssher(verseYear(v), chronology)] as [number, Year]);
+    // Start at the first year with something on the map.
+    const start = verses.find(([v]) => placesInVerse.has(v)) ?? verses[0];
+    setFocus(f);
+    setSelected(null);
+    setWindowYears(0);
+    if (start) setYear(start[1]);
+    // A place: zoom to it. Anything else: show everywhere it happens.
+    const all = new Set(f.places ?? []);
+    if (f.kind !== 'place') for (const v of f.verses) for (const p of placesInVerse.get(v) ?? []) all.add(p);
+    fitTo(all);
+  };
+
+  const pick = (s: Suggestion) => {
+    if (s.kind === 'year') {
+      setFocus(null);
+      setSelected(null);
+      setYear(s.year);
+    } else openFocus(s.make());
+  };
+
+  const era = eraOf(year, segs);
   const info = CHRONOLOGIES.find((c) => c.id === chronology)!;
   const selectedPlace = selected?.kind === 'place' ? placeById.get(selected.id) : undefined;
+
+  // Focus timeline: one step per year the search appears in.
+  const stops = focused?.stops ?? [];
+  const distance = (s: Year) => (s == null || year == null ? (s === year ? 0 : Infinity) : Math.abs(s - year));
+  const stopIndex = stops.reduce<number>((best, s, i) => (distance(s) < distance(stops[best]) ? i : best), 0);
 
   return (
     <div className={`atlas-root${dark ? ' dark' : ''}`}>
       <div className="atlas-top">
+        <SearchBox onPick={pick} />
         <span className="atlas-label">Dates by</span>
         <div className="atlas-segmented" role="radiogroup" aria-label="Chronology">
           {CHRONOLOGIES.map((c) => (
@@ -277,14 +359,60 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
               onOpenVerse={onOpenVerse}
             />
           ) : selectedEvent ? (
-            <EventPanel event={selectedEvent} chronology={chronology} onBack={() => setSelected(null)} onOpenVerse={onOpenVerse} onPlace={(id) => setSelected({ kind: 'place', id })} />
+            <EventPanel
+              event={selectedEvent}
+              chronology={chronology}
+              onBack={() => setSelected(null)}
+              onOpenVerse={onOpenVerse}
+              onPlace={(id) => setSelected({ kind: 'place', id })}
+            />
           ) : (
             <>
-              <h2>{year == null ? 'Beginnings' : formatYear(year)}</h2>
+              {focus && (
+                <div className="atlas-focus">
+                  <div>
+                    <strong>{focus.label}</strong>
+                    {focus.sub && <div className="atlas-muted">{focus.sub}</div>}
+                    <div className="atlas-muted">
+                      {focus.kind === 'book' || focus.kind === 'chapter'
+                        ? ''
+                        : `${focus.verses.length.toLocaleString()} ${focus.verses.length === 1 ? 'verse' : 'verses'} · `}
+                      {stops.length}{' '}
+                      {stops.length === 1 ? 'point in time' : 'points in time'}
+                    </div>
+                  </div>
+                  <button onClick={() => setFocus(null)} aria-label="Clear search">
+                    ✕
+                  </button>
+                </div>
+              )}
+              <h2>{yearLabel(year)}</h2>
               <div className="atlas-muted">
                 {era.name} · {pins.size} {pins.size === 1 ? 'place' : 'places'}
               </div>
-              <h3>Happening {year == null ? 'then' : `within ${windowYears} ${windowYears === 1 ? 'year' : 'years'}`}</h3>
+              {focus && (
+                <>
+                  <h3>Verses at this time</h3>
+                  {focusVerses.length ? (
+                    <VerseList ids={focusVerses} onOpenVerse={onOpenVerse} />
+                  ) : (
+                    <div className="atlas-muted">None at this time. Slide the timeline.</div>
+                  )}
+                  {pins.size > 0 && (
+                    <>
+                      <h3>Places</h3>
+                      <div className="atlas-refs">
+                        {[...pins.keys()].map((id) => (
+                          <button key={id} onClick={() => setSelected({ kind: 'place', id })}>
+                            {placeById.get(id)?.name ?? id}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+              <h3>{focus ? 'Events' : `Happening ${year == null ? 'then' : windowYears ? `within ${windowYears} ${windowYears === 1 ? 'year' : 'years'}` : 'this year'}`}</h3>
               {current.length === 0 && <div className="atlas-muted">No recorded events. Slide the timeline.</div>}
               <ul className="atlas-list">
                 {current.slice(0, 40).map((e) => (
@@ -303,48 +431,153 @@ export default function AtlasView({ dark, onOpenVerse }: Props) {
 
       <div className="atlas-timeline">
         <div className="atlas-year">
-          <strong>{year == null ? 'Beginnings' : formatYear(year)}</strong>
-          <span className="atlas-muted">{era.name}</span>
+          <strong>{yearLabel(year)}</strong>
+          <span className="atlas-muted">{focus ? focus.label : era.name}</span>
           <span className="atlas-spacer" />
-          <button onClick={() => setYear((y) => (y == null ? y : y - 1))} aria-label="One year earlier">‹</button>
-          <button onClick={() => setYear((y) => (y == null ? y : y + 1))} aria-label="One year later">›</button>
-          <label className="atlas-muted">
-            ±
-            <select value={windowYears} onChange={(e) => setWindowYears(Number(e.target.value))}>
-              {WINDOWS.map((w) => (
-                <option key={w} value={w}>
-                  {w} {w === 1 ? 'year' : 'years'}
-                </option>
+          {focus ? (
+            <>
+              <button onClick={() => setYear(stops[Math.max(0, stopIndex - 1)])} aria-label="Previous point in time">‹</button>
+              <button onClick={() => setYear(stops[Math.min(stops.length - 1, stopIndex + 1)])} aria-label="Next point in time">›</button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => setYear((y) => (y == null ? y : y - 1))} aria-label="One year earlier">‹</button>
+              <button onClick={() => setYear((y) => (y == null ? y : y + 1))} aria-label="One year later">›</button>
+            </>
+          )}
+          <select value={windowYears} onChange={(e) => setWindowYears(Number(e.target.value))} aria-label="How wide a time">
+            {WINDOWS.map((w) => (
+              <option key={w} value={w}>
+                {windowLabel(w)}
+              </option>
+            ))}
+          </select>
+        </div>
+        {focus ? (
+          <>
+            <div className="atlas-ticks" aria-hidden>
+              {stops.map((s, i) => (
+                <button
+                  key={String(s)}
+                  className={i === stopIndex ? 'on' : ''}
+                  style={{ left: `${stops.length > 1 ? (i / (stops.length - 1)) * 100 : 50}%` }}
+                  title={yearLabel(s)}
+                  onClick={() => setYear(s)}
+                />
               ))}
-            </select>
-          </label>
-        </div>
-        <div className="atlas-eras" aria-hidden>
-          {segs.map((s, i) => (
-            <button
-              key={s.key}
-              className={`${s.key === era.key ? 'on' : ''} ${i % 2 ? 'alt' : ''}`}
-              style={{ width: `${(s.p1 - s.p0) * 100}%` }}
-              title={s.name}
-              onClick={() => setYear(s.from)}>
-              {s.name}
-            </button>
-          ))}
-        </div>
-        <input
-          className="atlas-slider"
-          type="range"
-          min={0}
-          max={SLIDER_MAX}
-          value={positionOf(year, segs)}
-          onChange={(e) => setYear(yearAt(Number(e.target.value), segs))}
-          aria-label="Year"
-          aria-valuetext={year == null ? 'Beginnings' : formatYear(year)}
-        />
+            </div>
+            <input
+              className="atlas-slider"
+              type="range"
+              min={0}
+              max={Math.max(0, stops.length - 1)}
+              value={stopIndex}
+              onChange={(e) => setYear(stops[Number(e.target.value)])}
+              aria-label="Point in time"
+              aria-valuetext={yearLabel(year)}
+            />
+            <div className="atlas-ends atlas-muted">
+              <span>{stops.length ? yearLabel(stops[0]) : ''}</span>
+              <button onClick={() => setFocus(null)}>Show all of history</button>
+              <span>{stops.length ? yearLabel(stops[stops.length - 1]) : ''}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="atlas-eras" aria-hidden>
+              {segs.map((s, i) => (
+                <button
+                  key={s.key}
+                  className={`${s.key === era.key ? 'on' : ''} ${i % 2 ? 'alt' : ''}`}
+                  style={{ width: `${(s.p1 - s.p0) * 100}%` }}
+                  title={s.name}
+                  onClick={() => setYear(s.from)}>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+            <input
+              className="atlas-slider"
+              type="range"
+              min={0}
+              max={SLIDER_MAX}
+              value={positionOf(year, segs)}
+              onChange={(e) => setYear(yearAt(Number(e.target.value), segs))}
+              aria-label="Year"
+              aria-valuetext={yearLabel(year)}
+            />
+          </>
+        )}
       </div>
       <div className="atlas-credit">
         Places and events: Theographic Bible Metadata (CC BY-SA 4.0), OpenBible.info (CC BY 4.0)
       </div>
+    </div>
+  );
+}
+
+function SearchBox({ onPick }: { onPick: (s: Suggestion) => void }) {
+  const [text, setText] = useState('');
+  const [results, setResults] = useState<Suggestion[]>([]);
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
+  const request = useRef(0);
+
+  useEffect(() => {
+    const n = ++request.current;
+    suggest(text).then((r) => {
+      if (n !== request.current) return;
+      setResults(r);
+      setActive(0);
+    });
+  }, [text]);
+
+  const choose = (s: Suggestion) => {
+    onPick(s);
+    setText(s.label);
+    setOpen(false);
+  };
+
+  return (
+    <div className="atlas-search">
+      <input
+        type="search"
+        value={text}
+        placeholder="Search people, places, books, dates…"
+        aria-label="Search"
+        onChange={(e) => {
+          setText(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActive((a) => Math.min(results.length - 1, a + 1));
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActive((a) => Math.max(0, a - 1));
+          } else if (e.key === 'Enter' && results[active]) {
+            choose(results[active]);
+          } else if (e.key === 'Escape') setOpen(false);
+        }}
+      />
+      {open && results.length > 0 && (
+        <ul className="atlas-suggest" role="listbox">
+          {results.map((s, i) => (
+            <li key={`${s.kind}-${s.label}-${i}`} role="option" aria-selected={i === active}>
+              <button className={i === active ? 'on' : ''} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(s)}>
+                <span className="atlas-kind">{KIND_LABEL[s.kind]}</span>
+                <span>
+                  {s.label}
+                  {'sub' in s && s.sub && <span className="atlas-muted"> · {s.sub}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
