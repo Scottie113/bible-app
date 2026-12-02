@@ -53,7 +53,7 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'} style={styles.tabLabel}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.7,
   },
+  tabLabel: { fontSize: 16, lineHeight: 22 },
   tabButtonView: {
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
