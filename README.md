@@ -153,6 +153,11 @@ The script keeps the 66 Protestant-canon books and checks chapter counts.
 Some translations number or include verses differently (WEB puts the Romans doxology at 14:24-26;
 some verses are absent from some texts); the app shows "—" rather than hiding the difference.
 
+CUV Simplified (`cmn-cu89s`) leaves a blank wherever a character is outside GB2312 (希伯崙 → `希伯 `,
+also 鵀 繸 讟 蔯 鐏), so import it with the Traditional text alongside to put them back:
+`npm run import-bible -- cuvs cmn-cu89s_vpl.txt --fill-from cmn-cu89t_vpl.txt` (185 characters: 崙 as 仑,
+the rare ones unchanged, as CrossWire's ChiUns prints them).
+
 ## Updating the Hebrew/Greek data
 
 Download these from <https://github.com/STEPBible/STEPBible-Data> into one folder:

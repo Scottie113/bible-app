@@ -4,9 +4,17 @@
  * per-book JSON files.
  *
  *   node scripts/import-vpl.mjs <translation-id> <path/to/xxx_vpl.txt> [--partial]
+ *                               [--fill-from <path/to/traditional_vpl.txt>]
  *
  * --partial: the translation has only some books (e.g. New Testament only);
  * missing books are written as empty and not reported as errors.
+ *
+ * --fill-from: eBible's CUV Simplified (cmn-cu89s) leaves a space wherever the
+ * character is outside GB2312: 崙 in 希伯崙, 希斯崙, 亞雅崙, 以弗崙, 沙崙… and the
+ * rare 鵀 繸 讟 蔯 鐏. Each such verse is aligned with the Traditional edition
+ * (cmn-cu89t) and the character is put back: 崙 as 仑, the others unchanged,
+ * as CrossWire's ChiUns prints them. A gap matched to any other character
+ * (a stray space in the source) is left alone.
  *
  * Output: src/data/bibles/<id>/<BB>.json  — an array of chapters, each an
  * array of verse strings (index 0 = verse 1; "" if a verse is missing),
@@ -19,10 +27,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [, , id, file, flag] = process.argv;
-const partial = flag === '--partial';
-if (!id || !file || !/^[a-z0-9-]+$/.test(id)) {
-  console.error('usage: node scripts/import-vpl.mjs <translation-id> <file_vpl.txt>');
+const [, , id, file, ...flags] = process.argv;
+const partial = flags.includes('--partial');
+const fillFrom = flags.includes('--fill-from') ? flags[flags.indexOf('--fill-from') + 1] : undefined;
+if (!id || !file || !/^[a-z0-9-]+$/.test(id) || (flags.includes('--fill-from') && !fillFrom)) {
+  console.error(
+    'usage: node scripts/import-vpl.mjs <translation-id> <file_vpl.txt> [--partial] [--fill-from <traditional_vpl.txt>]',
+  );
   process.exit(1);
 }
 
@@ -43,6 +54,60 @@ function clean(text) {
   return text.replace(/¶\s*/g, '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/** Characters cmn-cu89s drops, as they should read in Simplified. */
+const DROPPED = new Map([
+  ['崙', '仑'],
+  ['鵀', '鵀'],
+  ['繸', '繸'],
+  ['讟', '讟'],
+  ['蔯', '蔯'],
+  ['鐏', '鐏'],
+]);
+const HAN = /\p{Script=Han}/u;
+
+/** Character alignment of a and b (Needleman–Wunsch); Simplified and Traditional Han count as similar. */
+function align(a, b) {
+  const score = (x, y) => (x === y ? 2 : HAN.test(y) && (x === ' ' || HAN.test(x)) ? 1 : -1);
+  const d = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => -(i + j)),
+  );
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.max(d[i - 1][j - 1] + score(a[i - 1], b[j - 1]), d[i - 1][j] - 1, d[i][j - 1] - 1);
+    }
+  }
+  const pairs = [];
+  for (let i = a.length, j = b.length; i > 0 && j > 0; ) {
+    if (d[i][j] === d[i - 1][j - 1] + score(a[i - 1], b[j - 1])) pairs.push([--i, --j]);
+    else if (d[i][j] === d[i - 1][j] - 1) i--;
+    else j--;
+  }
+  return pairs;
+}
+
+const companion = new Map();
+if (fillFrom) {
+  for (const line of readFileSync(fillFrom, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^(\S{3} \d+:\d+) ?(.*)$/);
+    if (m) companion.set(m[1], m[2]);
+  }
+}
+const fillCounts = new Map(); // character -> count
+/** Put back characters the source dropped (a space right after a Han character). */
+function fill(ref, text) {
+  const other = companion.get(ref);
+  if (!other || !/\p{Script=Han} /u.test(text)) return text;
+  const a = [...text];
+  const b = [...other];
+  for (const [i, j] of align(a, b)) {
+    if (a[i] === ' ' && HAN.test(a[i - 1] ?? '') && DROPPED.has(b[j])) {
+      a[i] = DROPPED.get(b[j]);
+      fillCounts.set(b[j], (fillCounts.get(b[j]) ?? 0) + 1);
+    }
+  }
+  return a.join('');
+}
+
 const data = new Map(); // bookId -> chapters[][]
 let kept = 0;
 let skipped = 0;
@@ -60,7 +125,7 @@ for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
   const chapters = data.get(book.id) ?? [];
   data.set(book.id, chapters);
   const verses = (chapters[chapter - 1] ??= []);
-  verses[verse - 1] = clean(m[4]);
+  verses[verse - 1] = clean(fillFrom ? fill(`${m[1]} ${chapter}:${verse}`, m[4]) : m[4]);
   kept++;
 }
 
@@ -101,3 +166,7 @@ writeFileSync(
 );
 
 console.log(`${id}: ${kept} verses in ${data.size} books written to ${outDir} (${skipped} other-book verses skipped)`);
+if (fillFrom) {
+  const total = [...fillCounts.values()].reduce((s, n) => s + n, 0);
+  console.log(`filled ${total} dropped characters: ${[...fillCounts].map(([c, n]) => `${c}×${n}`).join(' ')}`);
+}
