@@ -14,7 +14,7 @@
  *   { "action": "chapter", "provider": "youversion", "bible": 111, "book": "JHN", "chapter": 3 }
  *     -> { verses: string[] (index 0 = verse 1), copyright: string }
  *
- * Nothing is stored here: ESV's terms cap stored text at 500 verses.
+ * Nothing is stored on disk. ESV text is cached in memory only, under ESV's 500-verse limit.
  */
 
 const ESV_KEY = Deno.env.get('ESV_API_KEY') ?? '';
@@ -85,40 +85,130 @@ type YvBible = {
   promotional_content?: string;
 };
 
+type Listed = { id: number; abbreviation: string; title: string; language: string; copyright: string };
+
 async function available() {
-  const youversion = [];
+  const youversion: Listed[] = [];
+  // A YouVersion problem (bad key, outage) must not hide ESV, so it only empties its own list.
   if (YVP_KEY) {
-    for (const lang of LANGUAGES) {
-      let token = '';
-      do {
-        const url = new URL(`${YVP}/bibles`);
-        url.searchParams.append('language_ranges[]', lang);
-        url.searchParams.set('page_size', '99');
-        if (token) url.searchParams.set('page_token', token);
-        const page = await yvGet(url);
-        for (const b of page.data as YvBible[]) {
-          youversion.push({
-            id: b.id,
-            abbreviation: b.localized_abbreviation || b.abbreviation,
-            title: b.localized_title || b.title,
-            language: b.language_tag,
-            copyright: b.copyright || b.promotional_content || '',
-          });
-        }
-        token = page.next_page_token ?? '';
-      } while (token);
+    try {
+      await listYouVersion(youversion);
+    } catch (e) {
+      console.error('YouVersion list failed:', e instanceof Error ? e.message : e);
+      youversion.length = 0;
     }
   }
   return { esv: !!ESV_KEY, youversion };
 }
 
-// ---- ESV (api.esv.org) ----
+async function listYouVersion(youversion: Listed[]) {
+  for (const lang of LANGUAGES) {
+    let token = '';
+    do {
+      const url = new URL(`${YVP}/bibles`);
+      url.searchParams.append('language_ranges[]', lang);
+      url.searchParams.set('page_size', '99');
+      if (token) url.searchParams.set('page_token', token);
+      const page = await yvGet(url);
+      for (const b of page.data as YvBible[]) {
+        youversion.push({
+          id: b.id,
+          abbreviation: b.localized_abbreviation || b.abbreviation,
+          title: b.localized_title || b.title,
+          language: b.language_tag,
+          copyright: b.copyright || b.promotional_content || '',
+        });
+      }
+      token = page.next_page_token ?? '';
+    } while (token);
+  }
+}
 
-async function esvChapter(bookName: string, book: string, chapter: number) {
-  if (!ESV_KEY) throw new HttpError(503, 'ESV is not set up on this server');
-  if (!/^[1-3]? ?[A-Za-z ]{2,30}$/.test(bookName)) throw new HttpError(400, 'bad book name');
+// ---- ESV (api.esv.org) ----
+//
+// ESV terms (api.esv.org): at most 500 verses, and never more than half of a book, per
+// request; at most 500 verses stored at once; at most 5,000 requests a day, 1,000 an hour
+// and 60 a minute.
+
+/**
+ * Chapters longer than half their book (ESV numbering), with the book's total verses.
+ * These are fetched in pieces so no single request returns more than half the book.
+ * One-chapter books are also asked for by verse range, since "Jude 1" means verse 1.
+ */
+const LONG_CHAPTERS: Record<string, { chapter: number; verses: number; bookVerses: number }> = {
+  OBA: { chapter: 1, verses: 21, bookVerses: 21 },
+  HAG: { chapter: 2, verses: 23, bookVerses: 38 },
+  PHM: { chapter: 1, verses: 25, bookVerses: 25 },
+  '2JN': { chapter: 1, verses: 13, bookVerses: 13 },
+  '3JN': { chapter: 1, verses: 15, bookVerses: 15 },
+  JUD: { chapter: 1, verses: 25, bookVerses: 25 },
+};
+
+/** The ESV queries for one chapter: usually just "John 3". */
+function esvQueries(bookName: string, book: string, chapter: number) {
+  const long = LONG_CHAPTERS[book];
+  if (!long || long.chapter !== chapter) return [`${bookName} ${chapter}`];
+  const most = Math.floor(long.bookVerses / 2);
+  const queries = [];
+  for (let from = 1; from <= long.verses; from += most) {
+    queries.push(`${bookName} ${chapter}:${from}-${Math.min(from + most - 1, long.verses)}`);
+  }
+  return queries;
+}
+
+// Short-term cache, shared by everyone this server instance answers: a popular chapter is
+// fetched once instead of once per reader. Kept under ESV's 500-verse storage limit.
+const ESV_CACHE_VERSES = 400;
+const ESV_CACHE_MS = 12 * 60 * 60 * 1000;
+const esvCache = new Map<string, { verses: string[]; at: number }>();
+const esvPending = new Map<string, Promise<string[]>>();
+
+function cacheGet(key: string) {
+  const hit = esvCache.get(key);
+  if (!hit) return undefined;
+  esvCache.delete(key);
+  if (Date.now() - hit.at > ESV_CACHE_MS) return undefined;
+  esvCache.set(key, hit); // most recently used goes last
+  return hit.verses;
+}
+
+function cachePut(key: string, verses: string[]) {
+  esvCache.set(key, { verses, at: Date.now() });
+  let total = 0;
+  for (const v of esvCache.values()) total += v.verses.length;
+  for (const [k, v] of esvCache) {
+    if (total <= ESV_CACHE_VERSES) break;
+    total -= v.verses.length;
+    esvCache.delete(k);
+  }
+}
+
+// Stay under ESV's request limits (a little below them, to leave room for other instances),
+// and stop asking entirely while ESV says we are over.
+const ESV_LIMITS = [
+  { ms: 60_000, max: 50 },
+  { ms: 3_600_000, max: 900 },
+  { ms: 86_400_000, max: 4_500 },
+];
+const esvCalls: number[] = [];
+let esvBlockedUntil = 0;
+
+function takeEsvRequest() {
+  const now = Date.now();
+  if (now < esvBlockedUntil) throw new HttpError(429, 'ESV is busy. Try again in a little while.');
+  while (esvCalls.length && now - esvCalls[0] > 86_400_000) esvCalls.shift();
+  for (const { ms, max } of ESV_LIMITS) {
+    if (esvCalls.filter((t) => now - t <= ms).length >= max) {
+      throw new HttpError(429, 'ESV is busy. Try again in a little while.');
+    }
+  }
+  esvCalls.push(now);
+}
+
+async function esvFetch(query: string) {
+  takeEsvRequest();
   const url = new URL('https://api.esv.org/v3/passage/text/');
-  url.searchParams.set('q', `${bookName} ${chapter}`);
+  url.searchParams.set('q', query);
   for (const [k, v] of Object.entries({
     'include-passage-references': 'false',
     'include-verse-numbers': 'true',
@@ -134,17 +224,42 @@ async function esvChapter(bookName: string, book: string, chapter: number) {
     url.searchParams.set(k, v);
   }
   const res = await fetch(url, { headers: { Authorization: `Token ${ESV_KEY}` } });
-  if (!res.ok) throw new HttpError(res.status === 429 ? 429 : 502, `ESV: ${res.status}`);
-  const data = await res.json();
-  const text: string = (data.passages ?? []).join(' ');
-  const verses: string[] = [];
-  // "[1] In the beginning… [2] The earth…"
-  const parts = text.split(/\[(\d+)\]/);
-  for (let i = 1; i < parts.length; i += 2) {
-    verses[Number(parts[i]) - 1] = parts[i + 1].replace(/\s+/g, ' ').trim();
+  if (res.status === 429) {
+    const wait = Number(res.headers.get('Retry-After')) || 60;
+    esvBlockedUntil = Date.now() + wait * 1000;
+    throw new HttpError(429, 'ESV is busy. Try again in a little while.');
   }
-  if (!verses.length) throw new HttpError(404, `ESV has no ${book} ${chapter}`);
-  return { verses: Array.from(verses, (v) => v ?? ''), copyright: ESV_COPYRIGHT };
+  if (!res.ok) throw new HttpError(502, `ESV: ${res.status}`);
+  const data = await res.json();
+  return (data.passages ?? []).join(' ') as string;
+}
+
+async function esvChapter(bookName: string, book: string, chapter: number) {
+  if (!ESV_KEY) throw new HttpError(503, 'ESV is not set up on this server');
+  if (!/^[1-3]? ?[A-Za-z ]{2,30}$/.test(bookName)) throw new HttpError(400, 'bad book name');
+  const key = `${book}.${chapter}`;
+  const cached = cacheGet(key);
+  if (cached) return { verses: cached, copyright: ESV_COPYRIGHT };
+
+  let pending = esvPending.get(key);
+  if (!pending) {
+    pending = (async () => {
+      const verses: string[] = [];
+      for (const query of esvQueries(bookName, book, chapter)) {
+        // "[1] In the beginning… [2] The earth…"
+        const parts = (await esvFetch(query)).split(/\[(\d+)\]/);
+        for (let i = 1; i < parts.length; i += 2) {
+          verses[Number(parts[i]) - 1] = parts[i + 1].replace(/\s+/g, ' ').trim();
+        }
+      }
+      if (!verses.length) throw new HttpError(404, `ESV has no ${book} ${chapter}`);
+      const all = Array.from(verses, (v) => v ?? '');
+      cachePut(key, all);
+      return all;
+    })().finally(() => esvPending.delete(key));
+    esvPending.set(key, pending);
+  }
+  return { verses: await pending, copyright: ESV_COPYRIGHT };
 }
 
 // ---- YouVersion Platform ----

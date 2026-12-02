@@ -258,6 +258,8 @@ export const en = {
   'ed.noteBadge': '📝 Note',
   'ed.noteDeleted': 'This note was deleted',
   'ed.removeNote': 'Remove from document',
+  'ed.removeVerse': 'Remove from document',
+  'ed.verseUnavailable': 'This verse can’t be shown right now.',
 
   // Examples shown in hints (a reference in this language).
   'ex.ref': 'John 3:16',

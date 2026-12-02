@@ -17,6 +17,7 @@ import { setCurrentLocale, t, type Locale } from '@/i18n';
 import type { RichContent } from '@/sync/types';
 
 import { NoteCard, NoteCardContext, noteLookup, type NoteSummary } from './note-card';
+import { VerseCard, VerseCardContext } from './verse-card';
 import { VerseLinks } from './verse-links';
 
 /**
@@ -26,7 +27,17 @@ import { VerseLinks } from './verse-links';
  * Talks to the app only through the props below.
  */
 export type SavePayload = { content: RichContent; plainText: string; verseIds: number[]; noteIds: string[] };
-export type VerseLookup = { label: string; text: string; translation: string } | { error: string };
+export type VerseLookup =
+  | {
+      label: string;
+      text: string;
+      translation: string;
+      /** Set for licensed versions (ESV…): the document keeps only the reference, not the words. */
+      licensed?: { translationId: string };
+      notice?: string;
+      link?: { label: string; url: string };
+    }
+  | { error: string };
 
 type Props = {
   /** Content when the editor opens. */
@@ -38,8 +49,8 @@ type Props = {
   onSave: (payload: SavePayload) => Promise<void>;
   onOpenVerse: (ref: VerseRef) => Promise<void>;
   onOpenNote: (id: string) => Promise<void>;
-  /** Look up verse text, e.g. "John 3:16-18". */
-  getVerse: (reference: string) => Promise<VerseLookup>;
+  /** Look up verse text, e.g. "John 3:16-18" (in the reader's version unless one is given). */
+  getVerse: (reference: string, translationId?: string) => Promise<VerseLookup>;
   /** Interface language for the toolbar and panels. */
   locale: Locale;
   dom?: DOMProps;
@@ -88,6 +99,7 @@ export default function RichEditor({
   const [panel, setPanel] = useState<Panel>(null);
   const [linkPopup, setLinkPopup] = useState<{ ref: VerseRef; label: string; x: number; y: number } | null>(null);
 
+  const verseCardContext = useMemo(() => ({ getVerse }), [getVerse]);
   const notesMap = useMemo(() => new Map(notes.map((n) => [n.id, n])), [notes]);
   useEffect(() => {
     noteLookup.clear();
@@ -127,6 +139,7 @@ export default function RichEditor({
       CharacterCount,
       VerseLinks,
       NoteCard,
+      VerseCard,
     ],
     content: initialContent ?? '',
     immediatelyRender: true,
@@ -167,36 +180,38 @@ export default function RichEditor({
   return (
     <NoteCardContext.Provider
       value={{ notes: notesMap, openVerse: (r) => void onOpenVerse(r), openNote: (id) => void onOpenNote(id) }}>
-      <div className={`rte-root${dark ? ' dark' : ''}`}>
-        <Toolbar editor={editor} panel={panel} setPanel={setPanel} />
-        {panel && (
-          <ToolPanel
-            panel={panel}
-            editor={editor}
-            notes={notes}
-            close={() => setPanel(null)}
-            getVerse={getVerse}
-          />
-        )}
-        <div className="rte-scroll" onClick={onClick} onScroll={() => setLinkPopup(null)}>
-          <div className="rte-page">
-            <EditorContent editor={editor} />
+      <VerseCardContext.Provider value={verseCardContext}>
+        <div className={`rte-root${dark ? ' dark' : ''}`}>
+          <Toolbar editor={editor} panel={panel} setPanel={setPanel} />
+          {panel && (
+            <ToolPanel
+              panel={panel}
+              editor={editor}
+              notes={notes}
+              close={() => setPanel(null)}
+              getVerse={getVerse}
+            />
+          )}
+          <div className="rte-scroll" onClick={onClick} onScroll={() => setLinkPopup(null)}>
+            <div className="rte-page">
+              <EditorContent editor={editor} />
+            </div>
           </div>
+          <StatusBar editor={editor} />
+          {linkPopup && (
+            <div className="verse-popup" style={{ left: linkPopup.x, top: linkPopup.y }}>
+              <button
+                type="button"
+                onClick={() => {
+                  void onOpenVerse(linkPopup.ref);
+                  setLinkPopup(null);
+                }}>
+                {t('ed.open', { label: linkPopup.label })}
+              </button>
+            </div>
+          )}
         </div>
-        <StatusBar editor={editor} />
-        {linkPopup && (
-          <div className="verse-popup" style={{ left: linkPopup.x, top: linkPopup.y }}>
-            <button
-              type="button"
-              onClick={() => {
-                void onOpenVerse(linkPopup.ref);
-                setLinkPopup(null);
-              }}>
-              {t('ed.open', { label: linkPopup.label })}
-            </button>
-          </div>
-        )}
-      </div>
+      </VerseCardContext.Provider>
     </NoteCardContext.Provider>
   );
 }
@@ -427,6 +442,20 @@ function VersePanel({ editor, close, getVerse }: { editor: Editor; close: () => 
     const result = await getVerse(ref);
     setBusy(false);
     if ('error' in result) return setError(result.error);
+    if (result.licensed) {
+      editor
+        .chain()
+        .focus()
+        .insertContent([
+          {
+            type: 'verseCard',
+            attrs: { reference: result.label, translation: result.licensed.translationId, abbreviation: result.translation },
+          },
+          { type: 'paragraph' },
+        ])
+        .run();
+      return close();
+    }
     editor
       .chain()
       .focus()

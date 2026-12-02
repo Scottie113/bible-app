@@ -105,6 +105,21 @@ export function placeholderYouVersion(id: string): Translation | undefined {
 
 // ---- Chapter text ----
 
+/** The app's book codes (eBible.org VPL) that differ from the standard USFM codes the APIs use. */
+const USFM: Record<string, string> = {
+  SOL: 'SNG',
+  EZE: 'EZK',
+  JOE: 'JOL',
+  NAH: 'NAM',
+  MAR: 'MRK',
+  JOH: 'JHN',
+  PHI: 'PHP',
+  JAM: 'JAS',
+  '1JO': '1JN',
+  '2JO': '2JN',
+  '3JO': '3JN',
+};
+
 const MAX_CACHED_VERSES = 450; // under ESV's 500-verse limit
 const chapters = new Map<string, Promise<{ verses: string[]; copyright: string }>>();
 const sizes = new Map<string, number>();
@@ -138,13 +153,20 @@ export function getRemoteChapter(remote: RemoteSource, book: number, chapter: nu
         body: {
           action: 'chapter',
           ...remote,
-          book: info.code,
+          book: USFM[info.code] ?? info.code,
           bookName: info.name,
           chapter,
         },
       },
     );
-    if (error || !data) throw new Error(error?.message ?? 'No text');
+    if (error || !data) {
+      // The server explains itself in JSON ({ error: "ESV is busy…" }); show that when present.
+      const reason = await (error as { context?: Response } | null)?.context
+        ?.json()
+        .then((b: { error?: string }) => b.error)
+        .catch(() => undefined);
+      throw new Error(reason ?? error?.message ?? 'No text');
+    }
     return data;
   })();
   promise.then(

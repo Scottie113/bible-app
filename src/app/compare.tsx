@@ -183,7 +183,7 @@ export default function OriginalScreen() {
       {compare.some((id) => getTranslation(id).notice || getTranslation(id).link) && (
         <View style={styles.credits}>
           {compare.map((id) => (
-            <VersionCredit key={id} version={getTranslation(id)} />
+            <VersionCredit key={id} version={getTranslation(id)} passage={`${bookName(book)} ${chapter}`} />
           ))}
         </View>
       )}
