@@ -7,9 +7,10 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import { useEffect } from 'react';
-import { Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
+import { Image, Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n/use-i18n';
 
 import { ThemedText } from './themed-text';
@@ -64,13 +65,21 @@ export function CustomTabList(props: TabListProps) {
   // Phones: no room for the app name next to four tabs.
   const narrow = useWindowDimensions().width < 560;
   const { t } = useI18n();
+  const dark = useColorScheme() === 'dark';
   return (
     <View {...props} style={[styles.tabListContainer, narrow && styles.tabListNarrow]}>
       <ThemedView type="backgroundElement" style={[styles.innerContainer, narrow && styles.innerNarrow]}>
         {!narrow && (
-          <ThemedText type="smallBold" style={styles.brandText}>
-            {t('app.name')}
-          </ThemedText>
+          // The logo's dark lettering needs a light backing in dark mode.
+          <View style={[styles.brand, dark && styles.brandOnDark]}>
+            <Image
+              source={require('@/assets/images/logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+              accessibilityRole="header"
+              accessibilityLabel={t('app.name')}
+            />
+          </View>
         )}
 
         {props.children}
@@ -100,8 +109,19 @@ const styles = StyleSheet.create({
   },
   tabListNarrow: { padding: Spacing.two },
   innerNarrow: { paddingHorizontal: Spacing.two, justifyContent: 'space-between', gap: Spacing.one },
-  brandText: {
+  brand: {
     marginRight: 'auto',
+    borderRadius: Spacing.two,
+  },
+  brandOnDark: {
+    backgroundColor: '#fbf7ec',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 2,
+  },
+  logo: {
+    // logo.png is 1200 x 242
+    height: 28,
+    width: 28 * (1200 / 242),
   },
   pressed: {
     opacity: 0.7,

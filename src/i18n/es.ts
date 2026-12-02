@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Español */
 export const es: Strings = {
-  'app.name': 'Interlinear Bible',
+  'app.name': 'InterLinear Bible',
 
   'gate.hint': 'Este sitio todavía está en desarrollo. Escriba la contraseña para continuar.',
   'gate.password': 'Contraseña',
