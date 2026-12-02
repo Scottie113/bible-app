@@ -250,6 +250,8 @@ export const zhHans: Strings = {
   'ed.noteBadge': '📝 笔记',
   'ed.noteDeleted': '这条笔记已被删除',
   'ed.removeNote': '从文档中移除',
+  'ed.removeVerse': '从文档中移除',
+  'ed.verseUnavailable': '暂时无法显示这节经文。',
 
   'ex.ref': '约翰福音 3:16',
   'ex.ref2': '诗篇 23',

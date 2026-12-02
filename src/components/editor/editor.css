@@ -350,6 +350,27 @@
   white-space: pre-wrap;
 }
 
+/* Quotes from licensed versions: words fetched when shown, never saved */
+.verse-card-ref {
+  flex: 1;
+}
+.verse-card-text {
+  font-family: Georgia, serif;
+  font-size: 16px;
+}
+.verse-card-muted {
+  color: var(--muted);
+}
+.verse-card-notice {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.verse-card-notice a {
+  color: inherit;
+}
+
 .rte-status {
   font-size: 12px;
   color: var(--muted);

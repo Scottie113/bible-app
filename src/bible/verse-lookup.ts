@@ -4,7 +4,9 @@ import { t } from '@/i18n';
 
 import { formatRef, parseRef } from './verse-id';
 
-export type VerseLookup = { label: string; text: string; translation: string } | { error: string };
+import type { VerseLookup } from '@/components/editor/rich-editor';
+
+export type { VerseLookup };
 
 const MAX_VERSES = 40;
 
@@ -23,9 +25,11 @@ export async function lookupVerses(reference: string, translationId: string): Pr
   const picked = verses.filter((v) => v.verse >= from && v.verse <= to && v.text);
   if (!picked.length) return { error: t('lookup.notInTranslation') };
   const text = picked.map((v) => (picked.length > 1 ? `${v.verse} ${v.text}` : v.text)).join(' ');
+  const version = getTranslation(translationId);
   return {
     label: formatRef({ book: ref.book, chapter: ref.chapter, verse: from }, to > from ? to : undefined),
     text,
-    translation: getTranslation(translationId).abbreviation,
+    translation: version.abbreviation,
+    ...(version.remote && { licensed: { translationId }, notice: version.notice, link: version.link }),
   };
 }

@@ -256,6 +256,8 @@ export const es: Strings = {
   'ed.noteBadge': '📝 Nota',
   'ed.noteDeleted': 'Esta nota fue eliminada',
   'ed.removeNote': 'Quitar del documento',
+  'ed.removeVerse': 'Quitar del documento',
+  'ed.verseUnavailable': 'Este versículo no se puede mostrar ahora.',
 
   'ex.ref': 'Juan 3:16',
   'ex.ref2': 'Salmos 23',

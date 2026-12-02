@@ -144,7 +144,7 @@ export default function ReadScreen() {
         </View>
       )}
 
-      <VersionCredit version={getTranslation(translation)} style={styles.credit} />
+      <VersionCredit version={getTranslation(translation)} passage={`${bookName(book)} ${chapter}`} style={styles.credit} />
 
       <NotesList
         notes={notesFor}

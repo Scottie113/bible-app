@@ -250,6 +250,8 @@ export const zhHant: Strings = {
   'ed.noteBadge': '📝 筆記',
   'ed.noteDeleted': '這則筆記已被刪除',
   'ed.removeNote': '從文件中移除',
+  'ed.removeVerse': '從文件中移除',
+  'ed.verseUnavailable': '暫時無法顯示這節經文。',
 
   'ex.ref': '約翰福音 3:16',
   'ex.ref2': '詩篇 23',
