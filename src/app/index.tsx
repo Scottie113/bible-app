@@ -5,6 +5,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
 import { translationsFor } from '@/bible/languages';
+import { useRemoteVersions } from '@/bible/remote';
 import { getTranslation } from '@/bible/translations';
 import { toVerseId } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
@@ -15,6 +16,7 @@ import { LanguagePicker } from '@/components/language-picker';
 import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
 import { useVerseScroll } from '@/components/use-verse-scroll';
+import { VersionCredit } from '@/components/version-credit';
 import { VerseActions } from '@/components/verse-actions';
 import { Fonts, HighlightColors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
@@ -26,6 +28,7 @@ type Mention = { kind: 'note' | 'doc'; id: string; title: string; snippet: strin
 
 export default function ReadScreen() {
   const { book, chapter, language, translation, setTranslation } = useReadingLocation();
+  useRemoteVersions(); // re-render when licensed versions become available
   const { verses, error } = useChapter(translation, book, chapter);
   const { scrollRef, focused, setFocused, onListLayout, onVerseLayout } = useVerseScroll();
   const { highlights, notes, documents } = useStoreState();
@@ -141,11 +144,7 @@ export default function ReadScreen() {
         </View>
       )}
 
-      {!!getTranslation(translation).notice && (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
-          {getTranslation(translation).notice}
-        </ThemedText>
-      )}
+      <VersionCredit version={getTranslation(translation)} style={styles.credit} />
 
       <NotesList
         notes={notesFor}
@@ -207,7 +206,7 @@ function NotesList({
 
 const styles = StyleSheet.create({
   notice: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
-  credit: { fontSize: 11, lineHeight: 16, marginTop: Spacing.three },
+  credit: { marginTop: Spacing.three },
   versionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   heading: { fontFamily: Fonts.serif },

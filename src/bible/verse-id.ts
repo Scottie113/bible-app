@@ -3,7 +3,7 @@ import { bookName, findBook, getBook } from './books';
 /**
  * Every verse in the app has one number: BBCCCVVV.
  *   John 3:16  ->  43 003 016  ->  43003016
- * Translations, highlights, note links, interlinear words and AI citations
+ * Translations, highlights, note links, interlinear words and document quotes
  * all point at verses with this number, which is what ties them together.
  */
 export type VerseId = number;

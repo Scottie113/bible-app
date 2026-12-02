@@ -7,7 +7,7 @@ import { useAccount, useStoreState } from '@/sync/account';
 import { BOOKS, getBook } from './books';
 import { DEFAULT_LANGUAGE, fitToLanguage, isAppLanguage, languageOfTranslation, type AppLanguage } from './languages';
 import type { MeaningLanguage } from './original';
-import { DEFAULT_TRANSLATION, TRANSLATIONS } from './translations';
+import { allTranslations, DEFAULT_TRANSLATION, getTranslation, isKnownTranslation } from './translations';
 import type { VerseRef } from './verse-id';
 
 const LANGUAGE_KEY = 'bible-app/v1/language';
@@ -69,12 +69,12 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
       if (place.book !== reading.book || place.chapter !== reading.chapter) {
         setPlace({ book: reading.book, chapter: reading.chapter });
       }
-      if (TRANSLATIONS.some((x) => x.id === reading.translation)) {
+      if (isKnownTranslation(reading.translation)) {
         // The other device reads in another language: switch to it, keeping everything consistent.
         const lang = languageOfTranslation(reading.translation);
         const fitted = fitToLanguage(lang, {
           translation: reading.translation,
-          compare: reading.compare.filter((id) => TRANSLATIONS.some((t) => t.id === id)),
+          compare: reading.compare.filter(isKnownTranslation),
           meaning,
         });
         setLanguageState(lang);
@@ -113,7 +113,7 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
   // Interface language. Set for non-component code (e.g. formatting references) before children render.
   const locale: Locale =
     language === 'zh'
-      ? TRANSLATIONS.find((x) => x.id === translation)?.language === 'zh-Hant'
+      ? getTranslation(translation).language === 'zh-Hant'
         ? 'zh-Hant'
         : 'zh-Hans'
       : language;
@@ -152,7 +152,7 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
       },
       setCompareList: (ids) => {
         touched.current = true;
-        setCompare(TRANSLATIONS.map((t) => t.id).filter((x) => ids.includes(x)));
+        setCompare(allTranslations().map((t) => t.id).filter((x) => ids.includes(x)));
       },
       setLanguage: (lang) => {
         touched.current = true;
@@ -169,8 +169,8 @@ export function ReadingLocationProvider({ children }: { children: ReactNode }) {
         setCompare((current) => {
           // Turning every translation off is allowed: then only the Hebrew/Greek shows.
           if (current.includes(id)) return current.filter((x) => x !== id);
-          // keep the same order as TRANSLATIONS
-          return TRANSLATIONS.map((t) => t.id).filter((x) => x === id || current.includes(x));
+          // keep the same order as the version list
+          return allTranslations().map((t) => t.id).filter((x) => x === id || current.includes(x));
         });
       },
     };
