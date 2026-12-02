@@ -42,3 +42,20 @@ export async function loadDetails(placeId: string): Promise<PlaceDetails | undef
 
 /** Where a stored photo is served (the website may live under /bible-app). */
 export const storedPhotoUrl = (placeId: string) => `${process.env.EXPO_BASE_URL ?? ''}/atlas/photos/${placeId}.jpg`;
+
+const eastonCache = new Map<string, Promise<Record<string, string>>>();
+
+/**
+ * Easton's entry for a place translated into the reader's language, with [[n]] markers where
+ * the English has its n-th Bible reference (see scripts/make-atlas-easton-i18n.mjs).
+ * undefined when there is no translation (English, or not translated).
+ */
+export async function loadEastonTranslation(placeId: string, locale: string): Promise<string | undefined> {
+  if (locale === 'en') return undefined;
+  const { loaders } = await import('@/data/atlas/easton');
+  const key = `${locale}/${/^[a-z]/.test(placeId) ? placeId[0] : '_'}`;
+  const load = loaders[key];
+  if (!load) return undefined;
+  if (!eastonCache.has(key)) eastonCache.set(key, load());
+  return (await eastonCache.get(key)!)[placeId];
+}

@@ -30,7 +30,7 @@ import {
   type Place,
   type Suggestion,
 } from '@/atlas/search';
-import { loadDetails, storedPhotoUrl, type PlaceDetails } from '@/atlas/details';
+import { loadDetails, loadEastonTranslation, storedPhotoUrl, type PlaceDetails } from '@/atlas/details';
 import { HISTORY, historyById, historyText, type HistoryEntry } from '@/atlas/history';
 import { findRefs } from '@/bible/find-refs';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
@@ -912,15 +912,7 @@ function PlacePanel({
 
       {details === undefined && <div className="atlas-muted atlas-loading">{t('atlas.loading')}</div>}
       {details?.wikipedia && <WikipediaSummary titles={details.wikipedia} locale={locale} />}
-      {details?.easton && (
-        <>
-          <h3>{t('atlas.easton')}</h3>
-          <Collapsible>
-            <LinkedText text={details.easton} onOpenVerse={onOpenVerse} />
-          </Collapsible>
-          <div className="atlas-source">{t('atlas.eastonCredit')}</div>
-        </>
-      )}
+      {details?.easton && <Easton placeId={place.id} english={details.easton} locale={locale} onOpenVerse={onOpenVerse} />}
       {details && (details.openbible || details.wikidata) && (
         <>
           <h3>{t('atlas.learnMore')}</h3>
@@ -1055,6 +1047,64 @@ function Collapsible({ children }: { children: ReactNode }) {
       <div className="atlas-text">{children}</div>
       <button onClick={() => setOpen((o) => !o)}>{open ? t('atlas.showLess') : t('atlas.readMore')}</button>
     </div>
+  );
+}
+
+/** Easton's entry, translated into the reader's language when a translation exists. */
+function Easton({
+  placeId,
+  english,
+  locale,
+  onOpenVerse,
+}: {
+  placeId: string;
+  english: string;
+  locale: Locale;
+  onOpenVerse: Props['onOpenVerse'];
+}) {
+  const key = `${locale}:${placeId}`;
+  const [loaded, setLoaded] = useState<{ key: string; text: string | null } | null>(null);
+  const [showEnglish, setShowEnglish] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadEastonTranslation(placeId, locale)
+      .then((text) => live && setLoaded({ key, text: text ?? null }))
+      .catch(() => live && setLoaded({ key, text: null }));
+    return () => {
+      live = false;
+    };
+  }, [placeId, locale, key]);
+
+  const translated = loaded?.key === key ? loaded.text : null;
+  // Each [[n]] marker becomes the English text's n-th reference, written in the reader's language.
+  const text = useMemo(() => {
+    if (!translated) return null;
+    const refs = findRefs(english);
+    return translated.replace(/\[\[(\d+)\]\]/g, (m, n) => {
+      const r = refs[Number(n)];
+      return r ? formatRef(r.ref, r.endVerse) : '';
+    });
+  }, [translated, english, locale]); // eslint-disable-line react-hooks/exhaustive-deps -- locale: book names follow the language
+  const original = !text || showEnglish === key;
+
+  return (
+    <>
+      <h3>{t('atlas.easton')}</h3>
+      <Collapsible>
+        <LinkedText text={original ? english : text} onOpenVerse={onOpenVerse} />
+      </Collapsible>
+      <div className="atlas-source">
+        {text ? t('atlas.eastonCreditTranslated') : t('atlas.eastonCredit')}
+        {text && (
+          <>
+            {' '}
+            <button className="atlas-link-button" onClick={() => setShowEnglish(original ? null : key)}>
+              {original ? t('atlas.eastonShowTranslation') : t('atlas.eastonShowEnglish')}
+            </button>
+          </>
+        )}
+      </div>
+    </>
   );
 }
 
