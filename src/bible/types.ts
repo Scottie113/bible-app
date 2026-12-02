@@ -21,5 +21,12 @@ export type Translation = {
   notice?: string;
   /** Set when the translation covers only part of the Bible. */
   coverage?: 'nt';
-  load: BookLoaders;
+  /** Bundled text (public domain / openly licensed). */
+  load?: BookLoaders;
+  /** Licensed text fetched a chapter at a time through the bible-text Supabase function. */
+  remote?: RemoteSource;
+  /** A link the license requires next to the text (ESV: esv.org). */
+  link?: { label: string; url: string };
 };
+
+export type RemoteSource = { provider: 'esv' } | { provider: 'youversion'; bible: number };

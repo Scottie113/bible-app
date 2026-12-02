@@ -1,3 +1,5 @@
+import asv from '@/data/bibles/asv';
+import bsb from '@/data/bibles/bsb';
 import cuvs from '@/data/bibles/cuvs';
 import cuvt from '@/data/bibles/cuvt';
 import feb from '@/data/bibles/feb';
@@ -9,12 +11,14 @@ import rv1909 from '@/data/bibles/rv1909';
 import wcb from '@/data/bibles/wcb';
 import web from '@/data/bibles/web';
 
+import { placeholderYouVersion, youVersionTranslations } from './remote';
 import type { Translation } from './types';
 
 /**
- * Every modern translation the app can show. To add one, run
- * scripts/import-vpl.mjs and add an entry here. Only add texts that are
- * public domain or openly licensed (see README).
+ * Every modern translation the app can show. To add a bundled one, run
+ * scripts/import-vpl.mjs and add an entry here; only bundle texts that are
+ * public domain or openly licensed (see README). Licensed versions (ESV, and the
+ * YouVersion ones from remote.ts) are fetched a chapter at a time instead.
  */
 export const TRANSLATIONS: Translation[] = [
   {
@@ -34,6 +38,37 @@ export const TRANSLATIONS: Translation[] = [
     license: 'Public domain',
     source: 'eBible.org eng-web',
     load: web,
+  },
+  {
+    id: 'bsb',
+    abbreviation: 'BSB',
+    name: 'Berean Standard Bible',
+    language: 'en',
+    license: 'Public domain',
+    source: 'eBible.org engbsb',
+    load: bsb,
+  },
+  {
+    id: 'asv',
+    abbreviation: 'ASV',
+    name: 'American Standard Version (1901)',
+    language: 'en',
+    license: 'Public domain',
+    source: 'eBible.org eng-asv',
+    load: asv,
+  },
+  {
+    id: 'esv',
+    abbreviation: 'ESV',
+    name: 'English Standard Version',
+    language: 'en',
+    license: 'Crossway ESV API terms (non-commercial)',
+    source: 'api.esv.org',
+    notice:
+      'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, ' +
+      'a publishing ministry of Good News Publishers. Used by permission. All rights reserved.',
+    link: { label: 'www.esv.org', url: 'https://www.esv.org' },
+    remote: { provider: 'esv' },
   },
   {
     id: 'cuvs',
@@ -123,6 +158,16 @@ export const TRANSLATIONS: Translation[] = [
 
 export const DEFAULT_TRANSLATION = 'kjv';
 
+/** Bundled and ESV versions, then the YouVersion versions this app is licensed for. */
+export function allTranslations(): Translation[] {
+  return [...TRANSLATIONS, ...youVersionTranslations()];
+}
+
+/** Known id: listed, or a YouVersion id whose details haven't arrived yet. */
+export function isKnownTranslation(id: string): boolean {
+  return TRANSLATIONS.some((t) => t.id === id) || /^yv-d+$/.test(id);
+}
+
 export function getTranslation(id: string | undefined): Translation {
-  return TRANSLATIONS.find((t) => t.id === id) ?? TRANSLATIONS[0];
+  return allTranslations().find((t) => t.id === id) ?? (id ? placeholderYouVersion(id) : undefined) ?? TRANSLATIONS[0];
 }

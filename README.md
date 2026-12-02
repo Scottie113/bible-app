@@ -136,7 +136,7 @@ All data files load one book (or lexicon chunk) at a time, only when needed.
 ### Verse numbers
 
 Every verse has one id: `book * 1_000_000 + chapter * 1_000 + verse`, so John 3:16 is `43003016`.
-Translations, Hebrew/Greek words, highlights, note links and AI citations all use this id.
+Translations, Hebrew/Greek words, highlights, note links and document quotes all use this id.
 The Hebrew/Greek data uses English verse numbering (Hebrew numbering differs in places, e.g. Gen 31:55 = Heb 32:1),
 so it lines up with the translations.
 
@@ -173,6 +173,10 @@ node scripts/import-step.mjs path/to/folder
 |---|---|---|
 | King James Version (1769) | Public domain (Crown patent applies only in the UK) | eBible.org `eng-kjv2006` |
 | World English Bible | Public domain ("World English Bible" is a trademark: keep the name only if the text is unchanged) | eBible.org `eng-web` |
+| Berean Standard Bible | Public domain (dedicated 2023) | eBible.org `engbsb` |
+| American Standard Version (1901) | Public domain | eBible.org `eng-asv` |
+| English Standard Version | Crossway ESV API terms: non-commercial, at most 500 verses stored or shown at once, link to esv.org on each page | api.esv.org, fetched per chapter (not bundled) |
+| YouVersion versions (e.g. NIV) | Each publisher's license, accepted in the YouVersion Platform portal | api.youversion.com, fetched per chapter (not bundled) |
 | 和合本 Chinese Union Version (Simplified, Traditional) | Public domain | eBible.org `cmn-cu89s`, `cmn-cu89t` |
 | Biblica® 圣经当代译本开放资源 / 聖經當代譯本開放資源 Open Chinese Contemporary Bible (Simplified, Traditional) | **CC BY-SA 4.0 — credit required, text unmodified, keep the Biblica® trademark intact** | eBible.org `cmncbs`, `cmncbt` |
 | 世界中文圣经 World Chinese Bible (Simplified; publisher calls it a translation draft) | Public domain | eBible.org `cmnswcb` |
@@ -191,17 +195,28 @@ The app shows each CC BY-SA edition's credit under the text wherever it is used 
 Chinese editions marked *not redistributable* in eBible's catalog (新译本 CNV, 圣经普通话本 ERV) and
 publisher-only editions (思高, RCUV, CSB, 呂振中, …) need written permission before they can be added.
 
-Only add texts that are public domain or openly licensed. NIV, ESV, NKJV, NASB, Reina-Valera 1960
-and the revised Chinese Union Version are copyrighted.
+Only bundle texts that are public domain or openly licensed. Copyrighted versions (ESV, NIV, NKJV, Reina-Valera 1960…)
+come from licensed APIs a chapter at a time; see "Licensed versions" below.
+
+## Licensed versions (ESV, YouVersion)
+
+The app has no AI features, which YouVersion's terms would restrict. Licensed text is fetched through the
+`bible-text` Supabase Edge Function (`supabase/functions/bible-text`), which keeps the keys secret.
+Versions only appear in the app once the function says it can serve them.
+
+1. Get keys: ESV at https://api.esv.org/account/create-application/ ; YouVersion at https://platform.youversion.com
+   (create an app, then accept the publisher license for each version you want).
+2. `npx supabase secrets set ESV_API_KEY=...` and/or `npx supabase secrets set YVP_APP_KEY=...`
+3. `npx supabase functions deploy bible-text`
+
+Licensed text is never saved to disk; the in-memory cache stays under ESV's 500-verse limit.
 
 ## Roadmap
 
 1. ✅ Reader
 2. ✅ Original-language view: Hebrew/Greek word by word with modern translations (EN, 中文, FR, ES)
 3. ✅ Accounts and sync (Supabase): highlights, notes with verse links, reading place, offline
-4. AI study assistant with tradition lenses, able to explain why a word was translated a certain way
-   (server-side; provider configurable — OpenAI or Claude)
-5. AI over your notes and documents, polish, app store release
+4. Polish, app store release
 
 Also done: documents (word processor) with notes and verses inside.
 

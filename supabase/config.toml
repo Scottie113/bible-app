@@ -462,3 +462,8 @@ max_client_conn = 200
 
 [remotes.production.storage.vector]
 enabled = false
+
+# Licensed Bible text (ESV, YouVersion). Public: the app calls it with the publishable key,
+# which is not a JWT, so JWT checking is off. It only returns one chapter per request.
+[functions.bible-text]
+verify_jwt = false

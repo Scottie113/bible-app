@@ -12,6 +12,7 @@ import {
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapters } from '@/bible/source';
 import { meaningsFor, translationsFor } from '@/bible/languages';
+import { useRemoteVersions } from '@/bible/remote';
 import { getTranslation } from '@/bible/translations';
 import { formatRef } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
@@ -23,6 +24,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useVerseScroll } from '@/components/use-verse-scroll';
+import { VersionCredit } from '@/components/version-credit';
 import { WordSheet } from '@/components/word-sheet';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
@@ -46,6 +48,7 @@ export default function OriginalScreen() {
   } = useReadingLocation();
   const language = languageOf(book);
   const original = useOriginalChapter(book, chapter);
+  useRemoteVersions(); // re-render when licensed versions become available
   const translations = useChapters(compare, book, chapter);
   const [showTranslit, setShowTranslit] = useState(true);
   const { t, bookName } = useI18n();
@@ -177,16 +180,11 @@ export default function OriginalScreen() {
         </View>
       )}
 
-      {compare.some((id) => getTranslation(id).notice) && (
+      {compare.some((id) => getTranslation(id).notice || getTranslation(id).link) && (
         <View style={styles.credits}>
-          {compare
-            .map(getTranslation)
-            .filter((v) => v.notice)
-            .map((v) => (
-              <ThemedText key={v.id} type="small" themeColor="textSecondary" style={styles.credit}>
-                {v.notice}
-              </ThemedText>
-            ))}
+          {compare.map((id) => (
+            <VersionCredit key={id} version={getTranslation(id)} />
+          ))}
         </View>
       )}
 
@@ -226,7 +224,6 @@ function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: (
 const styles = StyleSheet.create({
   controls: { gap: Spacing.two },
   credits: { gap: Spacing.two, marginTop: Spacing.three },
-  credit: { fontSize: 11, lineHeight: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
   toggle: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.three, borderRadius: Spacing.three },
   heading: { fontFamily: Fonts.serif },
