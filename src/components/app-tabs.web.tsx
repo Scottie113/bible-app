@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
   },
   logo: {
     // logo.png is 1200 x 242
-    height: 40,
-    width: 40 * (1200 / 242),
+    height: 36,
+    width: 36 * (1200 / 242),
   },
   pressed: {
     opacity: 0.7,
