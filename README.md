@@ -1,6 +1,6 @@
-# Bible Study
+# OpenLinear Bible
 
-A cross-platform Bible study app (web, iPhone/iPad, Android) built with Expo + React Native.
+OpenLinear Bible is a cross-platform Bible study app (web, iPhone/iPad, Android) built with Expo + React Native.
 
 **What works now**
 
