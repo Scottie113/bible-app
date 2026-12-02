@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** 简体中文 */
 export const zhHans: Strings = {
-  'app.name': 'OpenLinear Bible',
+  'app.name': 'Interlinear Bible',
 
   'gate.hint': '本网站仍在开发中。请输入密码继续。',
   'gate.password': '密码',

@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** 繁體中文 */
 export const zhHant: Strings = {
-  'app.name': 'OpenLinear Bible',
+  'app.name': 'Interlinear Bible',
 
   'gate.hint': '本網站仍在開發中。請輸入密碼繼續。',
   'gate.password': '密碼',
