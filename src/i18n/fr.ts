@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Français */
 export const fr: Strings = {
-  'app.name': 'Étude biblique',
+  'app.name': 'InterLinear Bible',
 
   'gate.hint': 'Ce site est encore en développement. Saisissez le mot de passe pour continuer.',
   'gate.password': 'Mot de passe',

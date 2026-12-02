@@ -4,7 +4,7 @@
  * Keys ending in _one / _other are picked by t(key, { n }) for singular/plural.
  */
 export const en = {
-  'app.name': 'Bible Study',
+  'app.name': 'InterLinear Bible',
 
   'gate.hint': 'This site is still being developed. Enter the password to continue.',
   'gate.password': 'Password',
