@@ -393,15 +393,29 @@
   background: var(--accent);
 }
 .atlas-photo-nav button.atlas-photo-arrow {
+  /* The chevron is drawn (not a ‹ › character) so it sits exactly level with the dots. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   margin: 0 4px;
   border-radius: 50%;
   background: none;
-  color: var(--accent);
-  font-size: 30px;
-  line-height: 28px;
   cursor: pointer;
+}
+.atlas-photo-arrow::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid var(--accent);
+  border-width: 0 0 2.5px 2.5px;
+}
+.atlas-photo-arrow.prev::before {
+  transform: translateX(2px) rotate(45deg);
+}
+.atlas-photo-arrow.next::before {
+  transform: translateX(-2px) rotate(-135deg);
 }
 .atlas-photo-nav button.atlas-photo-arrow:hover {
   background: var(--line);

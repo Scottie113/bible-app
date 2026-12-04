@@ -948,15 +948,11 @@ function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['ph
       </a>
       {photos.length > 1 && (
         <div className="atlas-photo-nav">
-          <button type="button" className="atlas-photo-arrow" onClick={() => step(-1)} aria-label={t('atlas.photoPrev')}>
-            ‹
-          </button>
+          <button type="button" className="atlas-photo-arrow prev" onClick={() => step(-1)} aria-label={t('atlas.photoPrev')} />
           {photos.map((p, i) => (
             <button key={p.page} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={t('atlas.photoN', { n: i + 1 })} />
           ))}
-          <button type="button" className="atlas-photo-arrow" onClick={() => step(1)} aria-label={t('atlas.photoNext')}>
-            ›
-          </button>
+          <button type="button" className="atlas-photo-arrow next" onClick={() => step(1)} aria-label={t('atlas.photoNext')} />
         </div>
       )}
       <figcaption>
