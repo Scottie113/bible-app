@@ -48,6 +48,7 @@ export const zhHant: Strings = {
   'read.chooseAnother': '請用「譯本 ▾」選擇其他譯本來閱讀{book}。',
   'read.verseMissing': '（此譯本沒有這節經文）',
   'read.couldNotLoad': '無法載入這一章：{error}',
+  'read.inDevelopment': '{abbr} 仍在開發中，即將推出。請先選擇其他版本。',
   'read.notes_one': '{n} 則筆記',
   'read.notes_other': '{n} 則筆記',
   'read.mentions': '與此相關的筆記和文件',

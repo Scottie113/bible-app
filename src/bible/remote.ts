@@ -105,6 +105,13 @@ export function placeholderYouVersion(id: string): Translation | undefined {
 
 // ---- Chapter text ----
 
+/**
+ * The publisher turned down our key (no approved key yet). Screens say the version is
+ * still in development instead of showing a raw error.
+ */
+export class InDevelopmentError extends Error {}
+const KEY_REFUSED = /^(ESV|YouVersion): 40[13]$/;
+
 /** The app's book codes (eBible.org VPL) that differ from the standard USFM codes the APIs use. */
 const USFM: Record<string, string> = {
   SOL: 'SNG',
@@ -165,6 +172,7 @@ export function getRemoteChapter(remote: RemoteSource, book: number, chapter: nu
         ?.json()
         .then((b: { error?: string }) => b.error)
         .catch(() => undefined);
+      if (reason && KEY_REFUSED.test(reason)) throw new InDevelopmentError(reason);
       throw new Error(reason ?? error?.message ?? 'No text');
     }
     return data;

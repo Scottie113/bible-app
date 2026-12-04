@@ -50,6 +50,7 @@ export const en = {
   'read.chooseAnother': 'Choose another version with Version ▾ to read {book}.',
   'read.verseMissing': '(not in this translation’s text)',
   'read.couldNotLoad': 'Couldn’t load this chapter: {error}',
+  'read.inDevelopment': '{abbr} is still in development and will be available soon. Please choose another version for now.',
   'read.notes_one': '{n} note',
   'read.notes_other': '{n} notes',
   'read.mentions': 'Your notes and documents on this',
