@@ -938,6 +938,8 @@ function PlacePanel({
 function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['photos'] & object }) {
   const [index, setIndex] = useState(0);
   const photo = photos[Math.min(index, photos.length - 1)];
+  // The arrows wrap around: past the last photo comes the first.
+  const step = (by: number) => setIndex((i) => (i + by + photos.length) % photos.length);
   const src = photo.stored ? storedPhotoUrl(placeId) : index === 0 ? photo.url : photo.thumb;
   return (
     <figure className="atlas-photo">
@@ -946,9 +948,11 @@ function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['ph
       </a>
       {photos.length > 1 && (
         <div className="atlas-photo-nav">
+          <button type="button" className="atlas-photo-arrow prev" onClick={() => step(-1)} aria-label={t('atlas.photoPrev')} />
           {photos.map((p, i) => (
             <button key={p.page} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={t('atlas.photoN', { n: i + 1 })} />
           ))}
+          <button type="button" className="atlas-photo-arrow next" onClick={() => step(1)} aria-label={t('atlas.photoNext')} />
         </div>
       )}
       <figcaption>

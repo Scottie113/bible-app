@@ -348,6 +348,8 @@ export const en = {
   'atlas.photo': 'Photo: {credit},',
   'atlas.image': 'Image: {credit},',
   'atlas.photoN': 'Photo {n}',
+  'atlas.photoPrev': 'Previous photo',
+  'atlas.photoNext': 'Next photo',
   'atlas.readMore': 'Read more',
   'atlas.showLess': 'Show less',
   'atlas.wikipedia': 'Wikipedia',
