@@ -339,6 +339,8 @@ export const zhHant: Strings = {
   'atlas.photo': '照片：{credit}，',
   'atlas.image': '圖片：{credit}，',
   'atlas.photoN': '第{n}張照片',
+  'atlas.photoPrev': '上一張照片',
+  'atlas.photoNext': '下一張照片',
   'atlas.readMore': '閱讀更多',
   'atlas.showLess': '收起',
   'atlas.wikipedia': '維基百科',

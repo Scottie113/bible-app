@@ -377,6 +377,7 @@
 .atlas-photo-nav {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 6px;
   margin-top: 6px;
 }
@@ -390,6 +391,20 @@
 }
 .atlas-photo-nav button.on {
   background: var(--accent);
+}
+.atlas-photo-nav button.atlas-photo-arrow {
+  width: 24px;
+  height: 24px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.atlas-photo-nav button.atlas-photo-arrow:hover {
+  background: var(--line);
 }
 .atlas-today {
   margin-top: 6px;

@@ -346,6 +346,8 @@ export const fr: Strings = {
   'atlas.photo': 'Photo : {credit},',
   'atlas.image': 'Image : {credit},',
   'atlas.photoN': 'Photo {n}',
+  'atlas.photoPrev': 'Photo précédente',
+  'atlas.photoNext': 'Photo suivante',
   'atlas.readMore': 'Lire la suite',
   'atlas.showLess': 'Réduire',
   'atlas.wikipedia': 'Wikipédia',
