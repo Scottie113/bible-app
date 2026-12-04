@@ -23,6 +23,12 @@ export default function AppTabs() {
     document.title = t('app.name');
     document.documentElement.lang = locale;
   }, [t, locale]);
+  // Browsers keep a site's old tab icon for a long time. A new address for the icon
+  // makes them fetch the Bible-book one. Bump the version when the icon changes again.
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon && !icon.href.includes('?')) icon.href = `${icon.href}?v=2`;
+  }, []);
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
