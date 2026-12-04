@@ -393,14 +393,14 @@
   background: var(--accent);
 }
 .atlas-photo-nav button.atlas-photo-arrow {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   margin: 0 4px;
   border-radius: 50%;
   background: none;
   color: var(--accent);
-  font-size: 22px;
-  line-height: 20px;
+  font-size: 30px;
+  line-height: 28px;
   cursor: pointer;
 }
 .atlas-photo-nav button.atlas-photo-arrow:hover {
