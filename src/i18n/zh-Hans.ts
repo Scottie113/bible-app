@@ -48,6 +48,7 @@ export const zhHans: Strings = {
   'read.chooseAnother': '请用“译本 ▾”选择其他译本来阅读{book}。',
   'read.verseMissing': '（此译本没有这节经文）',
   'read.couldNotLoad': '无法加载这一章：{error}',
+  'read.inDevelopment': '{abbr} 仍在开发中，即将推出。请先选择其他版本。',
   'read.notes_one': '{n} 条笔记',
   'read.notes_other': '{n} 条笔记',
   'read.mentions': '与此相关的笔记和文档',

@@ -12,7 +12,7 @@ import {
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapters } from '@/bible/source';
 import { meaningsFor, translationsFor } from '@/bible/languages';
-import { useRemoteVersions } from '@/bible/remote';
+import { InDevelopmentError, useRemoteVersions } from '@/bible/remote';
 import { getTranslation } from '@/bible/translations';
 import { formatRef } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
@@ -159,8 +159,12 @@ export default function OriginalScreen() {
 
               {compare.map((id) => {
                 const state = translations[id];
-                const text = state?.error ? t('orig.couldNotLoadShort', { error: state.error.message }) : state?.verses?.[verse - 1]?.text;
                 const tr = getTranslation(id);
+                const text = state?.error
+                  ? state.error instanceof InDevelopmentError
+                    ? t('read.inDevelopment', { abbr: tr.abbreviation })
+                    : t('orig.couldNotLoadShort', { error: state.error.message })
+                  : state?.verses?.[verse - 1]?.text;
                 return (
                   <ThemedText key={id} style={styles.translation} accessibilityLanguage={tr.language}>
                     <ThemedText type="smallBold" themeColor="textSecondary">

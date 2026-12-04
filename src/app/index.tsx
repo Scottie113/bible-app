@@ -5,7 +5,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
 import { translationsFor } from '@/bible/languages';
-import { useRemoteVersions } from '@/bible/remote';
+import { InDevelopmentError, useRemoteVersions } from '@/bible/remote';
 import { getTranslation } from '@/bible/translations';
 import { toVerseId } from '@/bible/verse-id';
 import { ChapterHeader } from '@/components/chapter-header';
@@ -88,7 +88,11 @@ export default function ReadScreen() {
       </View>
 
       {error ? (
-        <ThemedText themeColor="textSecondary">{t('read.couldNotLoad', { error: error.message })}</ThemedText>
+        <ThemedText themeColor="textSecondary">
+          {error instanceof InDevelopmentError
+            ? t('read.inDevelopment', { abbr: getTranslation(translation).abbreviation })
+            : t('read.couldNotLoad', { error: error.message })}
+        </ThemedText>
       ) : !verses ? (
         <ActivityIndicator style={styles.loading} />
       ) : verses.length === 0 ? (

@@ -48,6 +48,7 @@ export const es: Strings = {
   'read.chooseAnother': 'Elija otra versión con Versión ▾ para leer {book}.',
   'read.verseMissing': '(no está en el texto de esta versión)',
   'read.couldNotLoad': 'No se pudo cargar este capítulo: {error}',
+  'read.inDevelopment': '{abbr} todavía está en desarrollo y estará disponible pronto. Por ahora, elija otra versión.',
   'read.notes_one': '{n} nota',
   'read.notes_other': '{n} notas',
   'read.mentions': 'Sus notas y documentos sobre esto',
