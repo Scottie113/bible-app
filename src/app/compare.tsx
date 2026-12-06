@@ -193,6 +193,7 @@ export default function OriginalScreen() {
       )}
 
       <WordSheet
+        meaningLanguage={meaning}
         word={picked?.word ?? null}
         language={language}
         meaning={
