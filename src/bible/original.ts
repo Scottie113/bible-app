@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import lexiconLoaders from '@/data/lexicon';
 import meaningLoaders, { type MeaningBook } from '@/data/meanings';
 import originalLoaders from '@/data/original';
+import cbolLoaders from '@/data/cbol';
 import renderingLoaders from '@/data/renderings';
 import { t, type TKey } from '@/i18n';
 
@@ -101,6 +102,9 @@ export type LexiconEntry = {
   verses?: number;
 };
 export type LexiconChunk = Record<string, LexiconEntry>;
+
+/** "G3056" (no zero padding or letter suffix) -> CBOL 原文字典 entry in Chinese. */
+export type CbolChunk = Record<string, string>;
 
 /** Strong's id -> how one Bible translated that word: [text, times], most common first. */
 export type RenderingChunk = Record<string, [string, number][]>;
@@ -245,4 +249,38 @@ export function useRenderings(language: MeaningLanguage | undefined, strong: str
     };
   }, [key]);
   return key && state.key === key ? state.renderings : undefined;
+}
+
+const cbolCache = new Map<string, Promise<CbolChunk>>();
+
+/**
+ * The Chinese dictionary entry (CBOL 原文字典, 信望愛) for a word, when the meaning language is
+ * Chinese. Undefined while loading, for other languages, and for words it has no entry for.
+ */
+export function useCbolEntry(language: MeaningLanguage | undefined, strong: string | undefined) {
+  const id = strong && /^[GH]\d/.test(strong) ? `${strong[0]}${Number(strong.slice(1, 5))}` : '';
+  const key = (language === 'zh-Hans' || language === 'zh-Hant') && id ? `${language}/${id}` : '';
+  const [state, setState] = useState<{ key: string; text?: string }>({ key: '' });
+  useEffect(() => {
+    if (!key) return;
+    const [lang, word] = key.split('/');
+    const chunk = `${lang}/${word[0]}${Math.floor(Number(word.slice(1)) / 500)}`;
+    const loader = cbolLoaders[chunk];
+    if (!loader) return;
+    let promise = cbolCache.get(chunk);
+    if (!promise) {
+      promise = loader();
+      promise.catch(() => cbolCache.delete(chunk));
+      cbolCache.set(chunk, promise);
+    }
+    let cancelled = false;
+    promise.then(
+      (data) => !cancelled && setState({ key, text: data[word] }),
+      () => !cancelled && setState({ key }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return key && state.key === key ? state.text : undefined;
 }
