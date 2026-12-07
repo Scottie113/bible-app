@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { describeMorphology } from '@/bible/morphology';
@@ -7,7 +7,12 @@ import {
   displayGloss,
   displayOriginal,
   displayTranslit,
+  hasRenderings,
+  meaningLanguages,
+  useCbolEntry,
   useLexiconEntry,
+  useRenderings,
+  type MeaningLanguage,
   type OriginalLanguage,
   type Word,
 } from '@/bible/original';
@@ -24,6 +29,8 @@ type Props = {
   verseRef: VerseRef | null;
   /** The word's meaning in the language chosen on the Original tab (besides English). */
   meaning?: { label: string; text: string } | null;
+  /** The meaning language chosen on the Original tab; Spanish, French and Chinese replace the English lists. */
+  meaningLanguage?: MeaningLanguage;
   onClose: () => void;
   onGoToVerse: (ref: VerseRef) => void;
 };
@@ -33,14 +40,24 @@ type Props = {
  * the dictionary entry, how translators usually render it, and where else it
  * appears — so a reader can see *why* it was translated the way it was.
  */
-export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVerse }: Props) {
+export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, onClose, onGoToVerse }: Props) {
   const { entry, loaded } = useLexiconEntry(word?.strong);
+  // In the chosen language: how that language's Bible translated this word (none for English).
+  const local = useRenderings(meaningLanguage, word?.strong);
+  const localWords = local?.length ? local : undefined;
+  const localSource = hasRenderings(meaningLanguage) ? meaningLanguages().find((m) => m.id === meaningLanguage)?.detail : undefined;
   const [fullDefinition, setFullDefinition] = useState(false);
+  // With 中文 chosen: the Chinese dictionary (CBOL, 信望愛) comes first, the English one after it.
+  const chineseDef = useCbolEntry(meaningLanguage, word?.strong);
+  // Blank lines between parts are dropped: each line already has the section's spacing.
+  const chineseLines = chineseDef?.split('\n').filter((line) => line.trim()) ?? [];
+  const [fullChinese, setFullChinese] = useState(false);
   const [allRefs, setAllRefs] = useState(false);
   const { t } = useI18n();
 
   const close = () => {
     setFullDefinition(false);
+    setFullChinese(false);
     setAllRefs(false);
     onClose();
   };
@@ -93,13 +110,38 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
               ) : (
                 <>
                   <Section title={t('word.basicMeaning')}>
-                    <ThemedText type="smallBold">
-                      {entry.gloss}
-                      {entry.pos ? `  ·  ${entry.pos}` : ''}
-                    </ThemedText>
+                    {localWords ? (
+                      <>
+                        <ThemedText type="smallBold">{localWords[0][0]}</ThemedText>
+                        <ThemedText type="small" themeColor="textSecondary">
+                          {t('word.inEnglish', { gloss: entry.gloss })}
+                          {entry.pos ? `  ·  ${entry.pos}` : ''}
+                        </ThemedText>
+                      </>
+                    ) : (
+                      <ThemedText type="smallBold">
+                        {entry.gloss}
+                        {entry.pos ? `  ·  ${entry.pos}` : ''}
+                      </ThemedText>
+                    )}
                   </Section>
 
-                  {!!entry.renderings?.length && (
+                  {localWords ? (
+                    <Section title={t('word.howTranslatedLocal')}>
+                      <View style={styles.chips}>
+                        {localWords.map(([text, n]) => (
+                          <ThemedView key={text} type="backgroundElement" style={styles.chip}>
+                            <ThemedText type="small">
+                              {text} <ThemedText type="small" themeColor="textSecondary">×{n}</ThemedText>
+                            </ThemedText>
+                          </ThemedView>
+                        ))}
+                      </View>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t('word.localNote', { source: localSource ?? '' })}
+                      </ThemedText>
+                    </Section>
+                  ) : !!entry.renderings?.length && (
                     <Section
                       title={t('word.howTranslated', {
                         n: entry.count ?? 0,
@@ -120,11 +162,35 @@ export function WordSheet({ word, language, verseRef, meaning, onClose, onGoToVe
                     </Section>
                   )}
 
-                  {!!entry.def && (
+                  {!!chineseDef && (
                     <Section title={t('word.dictionary')}>
-                      <ThemedText type="small" themeColor="textSecondary">
-                        {t('word.englishOnly')}
+                      {(fullChinese ? chineseLines : chineseLines.slice(0, 12)).map((line, i) => (
+                        <ThemedText key={i} type="small" style={styles.defLine}>
+                          {line}
+                        </ThemedText>
+                      ))}
+                      {chineseLines.length > 12 && (
+                        <Pressable onPress={() => setFullChinese(!fullChinese)} accessibilityRole="button">
+                          <ThemedText type="linkPrimary">{fullChinese ? t('word.showLess') : t('word.showFull')}</ThemedText>
+                        </Pressable>
+                      )}
+                      <ThemedText
+                        type="small"
+                        themeColor="textSecondary"
+                        accessibilityRole="link"
+                        onPress={() => Linking.openURL('https://bible.fhl.net/')}>
+                        {t('word.cbolCredit')}
                       </ThemedText>
+                    </Section>
+                  )}
+
+                  {!!entry.def && (
+                    <Section title={chineseDef ? t('word.dictionaryEnglish') : t('word.dictionary')}>
+                      {!chineseDef && (
+                        <ThemedText type="small" themeColor="textSecondary">
+                          {t('word.englishOnly')}
+                        </ThemedText>
+                      )}
                       {(fullDefinition ? defLines : defLines.slice(0, 6)).map((line, i) => (
                         <ThemedText key={i} type="small" style={styles.defLine}>
                           {line}

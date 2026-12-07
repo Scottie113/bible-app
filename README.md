@@ -187,6 +187,7 @@ node scripts/import-step.mjs path/to/folder
 | Word meanings in Chinese: 和合本 with Strong's numbers (Simplified, Traditional) | Public domain | CrossWire SWORD modules ChiUns, ChiUn |
 | Word meanings in French: Bible J.N. Darby with Strong's numbers | Public domain | CrossWire SWORD module FreJND |
 | Word meanings in Spanish (Old Testament): Reina-Valera 1909 with Strong's numbers | Public domain | eBible.org spaRV1909 (USFM) |
+| Chinese dictionary of the Hebrew/Greek words: CBOL 原文字典 (Traditional; Simplified made with OpenCC) | **GNU Free Documentation License 1.1 — credit shown under each entry; our reformatted copy in `src/data/cbol` is under the same license, text in `licenses/GNU-FDL-1.1.txt`** | 信望愛 FHL, bible.fhl.net/public (`dhfhl`, `dgfhl`); `scripts/import-cbol.mjs` |
 
 STEPBible data is CC BY: the app must show "STEPBible.org" credit (it does, in the word panel) and
 keep it in any about/credits screen.

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import lexiconLoaders from '@/data/lexicon';
 import meaningLoaders, { type MeaningBook } from '@/data/meanings';
 import originalLoaders from '@/data/original';
+import cbolLoaders from '@/data/cbol';
+import renderingLoaders from '@/data/renderings';
 import { t, type TKey } from '@/i18n';
 
 /**
@@ -100,6 +102,12 @@ export type LexiconEntry = {
   verses?: number;
 };
 export type LexiconChunk = Record<string, LexiconEntry>;
+
+/** "G3056" (no zero padding or letter suffix) -> CBOL 原文字典 entry in Chinese. */
+export type CbolChunk = Record<string, string>;
+
+/** Strong's id -> how one Bible translated that word: [text, times], most common first. */
+export type RenderingChunk = Record<string, [string, number][]>;
 
 export function languageOf(book: number): OriginalLanguage {
   return book <= 39 ? 'hebrew' : 'greek';
@@ -199,4 +207,80 @@ export function displayOriginal(text: string) {
 /** "be./re.Shit" -> "bereshit" with the stressed syllable kept readable. */
 export function displayTranslit(translit: string) {
   return translit.replace(/[./]/g, '').toLowerCase();
+}
+
+/** The meaning languages whose word card uses another Bible's renderings (not STEPBible's English). */
+export function hasRenderings(language: MeaningLanguage | undefined): language is 'es' | 'fr' | 'zh-Hans' | 'zh-Hant' {
+  return language === 'es' || language === 'fr' || language === 'zh-Hans' || language === 'zh-Hant';
+}
+
+const renderingCache = new Map<string, Promise<RenderingChunk>>();
+async function getRenderings(language: MeaningLanguage, strong: string) {
+  const chunk = `${language}/${strong[0]}${Math.floor(Number(strong.slice(1, 5)) / 500)}`;
+  const loader = renderingLoaders[chunk];
+  if (!loader) return [];
+  let promise = renderingCache.get(chunk);
+  if (!promise) {
+    promise = loader();
+    promise.catch(() => renderingCache.delete(chunk));
+    renderingCache.set(chunk, promise);
+  }
+  return (await promise)[strong] ?? [];
+}
+
+/**
+ * How the Bible behind a meaning language translated a word across the whole Bible
+ * (e.g. 和合本: 爱 ×37, 爱心 ×30), from scripts/import-renderings.mjs.
+ * Undefined while loading, and for English / no meaning.
+ */
+export function useRenderings(language: MeaningLanguage | undefined, strong: string | undefined) {
+  const key = hasRenderings(language) && strong ? `${language}|${strong}` : '';
+  const [state, setState] = useState<{ key: string; renderings: [string, number][] }>({ key: '', renderings: [] });
+  useEffect(() => {
+    if (!key) return;
+    const [lang, id] = key.split('|');
+    let cancelled = false;
+    getRenderings(lang as MeaningLanguage, id).then(
+      (renderings) => !cancelled && setState({ key, renderings }),
+      () => !cancelled && setState({ key, renderings: [] }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return key && state.key === key ? state.renderings : undefined;
+}
+
+const cbolCache = new Map<string, Promise<CbolChunk>>();
+
+/**
+ * The Chinese dictionary entry (CBOL 原文字典, 信望愛) for a word, when the meaning language is
+ * Chinese. Undefined while loading, for other languages, and for words it has no entry for.
+ */
+export function useCbolEntry(language: MeaningLanguage | undefined, strong: string | undefined) {
+  const id = strong && /^[GH]\d/.test(strong) ? `${strong[0]}${Number(strong.slice(1, 5))}` : '';
+  const key = (language === 'zh-Hans' || language === 'zh-Hant') && id ? `${language}/${id}` : '';
+  const [state, setState] = useState<{ key: string; text?: string }>({ key: '' });
+  useEffect(() => {
+    if (!key) return;
+    const [lang, word] = key.split('/');
+    const chunk = `${lang}/${word[0]}${Math.floor(Number(word.slice(1)) / 500)}`;
+    const loader = cbolLoaders[chunk];
+    if (!loader) return;
+    let promise = cbolCache.get(chunk);
+    if (!promise) {
+      promise = loader();
+      promise.catch(() => cbolCache.delete(chunk));
+      cbolCache.set(chunk, promise);
+    }
+    let cancelled = false;
+    promise.then(
+      (data) => !cancelled && setState({ key, text: data[word] }),
+      () => !cancelled && setState({ key }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return key && state.key === key ? state.text : undefined;
 }
