@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { explainForm } from '@/bible/explain-form';
 import { describeMorphology } from '@/bible/morphology';
 import {
   displayGloss,
@@ -17,6 +18,7 @@ import {
   type Word,
 } from '@/bible/original';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
+import { cbolSense, stepSense } from '@/bible/verse-sense';
 import { ORIGINAL_FONT } from '@/components/interlinear-verse';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -54,7 +56,7 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
   const chineseLines = chineseOnly(chineseDef);
   const [fullChinese, setFullChinese] = useState(false);
   const [allRefs, setAllRefs] = useState(false);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const close = () => {
     setFullDefinition(false);
@@ -64,6 +66,11 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
   };
 
   const defLines = entry?.def.split('\n') ?? [];
+  // Why it means this here: what its form adds, and the dictionary sense that cites this verse.
+  // In the meaning language chosen on the Original tab (Chinese, Spanish, French), else the interface language.
+  const noteLocale = meaningLanguage && meaningLanguage !== 'en' && meaningLanguage !== 'none' ? meaningLanguage : locale;
+  const formNotes = word ? explainForm(word.morph, language, noteLocale, word.text) : [];
+  const senseHere = chineseDef ? cbolSense(chineseLines, verseRef) : stepSense(entry?.def, verseRef, language);
   const refs = entry?.refs ?? [];
 
   return (
@@ -107,6 +114,16 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                 )}
               </Section>
 
+              {formNotes.length > 0 && (
+                <Section title={t('word.formMeaning')}>
+                  {formNotes.map((note) => (
+                    <ThemedText key={note} type="small" style={styles.defLine}>
+                      • {note}
+                    </ThemedText>
+                  ))}
+                </Section>
+              )}
+
               {!loaded ? (
                 <ActivityIndicator style={styles.loading} />
               ) : !entry ? (
@@ -131,6 +148,19 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                       </ThemedText>
                     )}
                   </Section>
+
+                  {senseHere.length > 0 && verseRef && (
+                    <Section title={t('word.senseHere', { ref: formatRef(verseRef) })}>
+                      {senseHere.map((line, i) => (
+                        <ThemedText key={i} type={i === senseHere.length - 1 ? 'smallBold' : 'small'} style={styles.senseLine}>
+                          {line}
+                        </ThemedText>
+                      ))}
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t(chineseDef ? 'word.senseNoteCbol' : 'word.senseNote')}
+                      </ThemedText>
+                    </Section>
+                  )}
 
                   {!!chineseDef && (
                     <Section title={t('word.dictionary')}>
@@ -305,6 +335,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.two, borderRadius: Spacing.two },
   defLine: { fontWeight: 400 },
+  senseLine: { writingDirection: 'ltr', textAlign: 'left' },
   loading: { marginVertical: Spacing.four },
   credit: { marginTop: Spacing.two },
 });
