@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { explainForm } from '@/bible/explain-form';
 import { describeMorphology } from '@/bible/morphology';
 import {
   displayGloss,
@@ -17,6 +18,7 @@ import {
   type Word,
 } from '@/bible/original';
 import { formatRef, fromVerseId, type VerseRef } from '@/bible/verse-id';
+import { cbolSense, stepSense } from '@/bible/verse-sense';
 import { ORIGINAL_FONT } from '@/components/interlinear-verse';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -47,13 +49,14 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
   const localWords = local?.length ? local : undefined;
   const localSource = hasRenderings(meaningLanguage) ? meaningLanguages().find((m) => m.id === meaningLanguage)?.detail : undefined;
   const [fullDefinition, setFullDefinition] = useState(false);
-  // With 中文 chosen: the Chinese dictionary (CBOL, 信望愛) comes first, the English one after it.
+  // With 中文 chosen the card is all Chinese: the CBOL dictionary (信望愛) replaces STEPBible's English
+  // one, which shows only if CBOL has no entry for the word.
+  const chinese = meaningLanguage === 'zh-Hans' || meaningLanguage === 'zh-Hant';
   const chineseDef = useCbolEntry(meaningLanguage, word?.strong);
-  // Blank lines between parts are dropped: each line already has the section's spacing.
-  const chineseLines = chineseDef?.split('\n').filter((line) => line.trim()) ?? [];
+  const chineseLines = chineseOnly(chineseDef);
   const [fullChinese, setFullChinese] = useState(false);
   const [allRefs, setAllRefs] = useState(false);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const close = () => {
     setFullDefinition(false);
@@ -63,6 +66,11 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
   };
 
   const defLines = entry?.def.split('\n') ?? [];
+  // Why it means this here: what its form adds, and the dictionary sense that cites this verse.
+  // In the meaning language chosen on the Original tab (Chinese, Spanish, French), else the interface language.
+  const noteLocale = meaningLanguage && meaningLanguage !== 'en' && meaningLanguage !== 'none' ? meaningLanguage : locale;
+  const formNotes = word ? explainForm(word.morph, language, noteLocale, word.text) : [];
+  const senseHere = chineseDef ? cbolSense(chineseLines, verseRef) : stepSense(entry?.def, verseRef, language);
   const refs = entry?.refs ?? [];
 
   return (
@@ -90,8 +98,11 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                 {/* Hebrew and English on separate lines so right-to-left text doesn't reorder the English. */}
                 <ThemedText style={[styles.form, { fontFamily: ORIGINAL_FONT }]}>{displayOriginal(word.text)}</ThemedText>
                 <ThemedText style={styles.ltr}>
-                  {displayTranslit(word.translit)} — “{displayGloss(word.gloss)}”
-                  {meaning ? ` · ${meaning.label}: ${meaning.text ? `“${meaning.text}”` : t('word.noWord')}` : ''}
+                  {chinese
+                    ? `${displayTranslit(word.translit)} — ${meaning?.text ? `“${meaning.text}”` : t('word.noWord')}`
+                    : `${displayTranslit(word.translit)} — “${displayGloss(word.gloss)}”${
+                        meaning ? ` · ${meaning.label}: ${meaning.text ? `“${meaning.text}”` : t('word.noWord')}` : ''
+                      }`}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {describeMorphology(word.morph, language)}
@@ -103,6 +114,16 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                 )}
               </Section>
 
+              {formNotes.length > 0 && (
+                <Section title={t('word.formMeaning')}>
+                  {formNotes.map((note) => (
+                    <ThemedText key={note} type="small" style={styles.defLine}>
+                      • {note}
+                    </ThemedText>
+                  ))}
+                </Section>
+              )}
+
               {!loaded ? (
                 <ActivityIndicator style={styles.loading} />
               ) : !entry ? (
@@ -113,10 +134,12 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                     {localWords ? (
                       <>
                         <ThemedText type="smallBold">{localWords[0][0]}</ThemedText>
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {t('word.inEnglish', { gloss: entry.gloss })}
-                          {entry.pos ? `  ·  ${entry.pos}` : ''}
-                        </ThemedText>
+                        {!chinese && (
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {t('word.inEnglish', { gloss: entry.gloss })}
+                            {entry.pos ? `  ·  ${entry.pos}` : ''}
+                          </ThemedText>
+                        )}
                       </>
                     ) : (
                       <ThemedText type="smallBold">
@@ -125,6 +148,41 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                       </ThemedText>
                     )}
                   </Section>
+
+                  {senseHere.length > 0 && verseRef && (
+                    <Section title={t('word.senseHere', { ref: formatRef(verseRef) })}>
+                      {senseHere.map((line, i) => (
+                        <ThemedText key={i} type={i === senseHere.length - 1 ? 'smallBold' : 'small'} style={styles.senseLine}>
+                          {line}
+                        </ThemedText>
+                      ))}
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t(chineseDef ? 'word.senseNoteCbol' : 'word.senseNote')}
+                      </ThemedText>
+                    </Section>
+                  )}
+
+                  {!!chineseDef && (
+                    <Section title={t('word.dictionary')}>
+                      {(fullChinese ? chineseLines : chineseLines.slice(0, 12)).map((line, i) => (
+                        <ThemedText key={i} type="small" style={styles.defLine}>
+                          {line}
+                        </ThemedText>
+                      ))}
+                      {chineseLines.length > 12 && (
+                        <Pressable onPress={() => setFullChinese(!fullChinese)} accessibilityRole="button">
+                          <ThemedText type="linkPrimary">{fullChinese ? t('word.showLess') : t('word.showFull')}</ThemedText>
+                        </Pressable>
+                      )}
+                      <ThemedText
+                        type="small"
+                        themeColor="textSecondary"
+                        accessibilityRole="link"
+                        onPress={() => Linking.openURL('https://bible.fhl.net/')}>
+                        {t('word.cbolCredit')}
+                      </ThemedText>
+                    </Section>
+                  )}
 
                   {localWords ? (
                     <Section title={t('word.howTranslatedLocal')}>
@@ -162,35 +220,11 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
                     </Section>
                   )}
 
-                  {!!chineseDef && (
+                  {!!entry.def && !chineseDef && (
                     <Section title={t('word.dictionary')}>
-                      {(fullChinese ? chineseLines : chineseLines.slice(0, 12)).map((line, i) => (
-                        <ThemedText key={i} type="small" style={styles.defLine}>
-                          {line}
-                        </ThemedText>
-                      ))}
-                      {chineseLines.length > 12 && (
-                        <Pressable onPress={() => setFullChinese(!fullChinese)} accessibilityRole="button">
-                          <ThemedText type="linkPrimary">{fullChinese ? t('word.showLess') : t('word.showFull')}</ThemedText>
-                        </Pressable>
-                      )}
-                      <ThemedText
-                        type="small"
-                        themeColor="textSecondary"
-                        accessibilityRole="link"
-                        onPress={() => Linking.openURL('https://bible.fhl.net/')}>
-                        {t('word.cbolCredit')}
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t('word.englishOnly')}
                       </ThemedText>
-                    </Section>
-                  )}
-
-                  {!!entry.def && (
-                    <Section title={chineseDef ? t('word.dictionaryEnglish') : t('word.dictionary')}>
-                      {!chineseDef && (
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {t('word.englishOnly')}
-                        </ThemedText>
-                      )}
                       {(fullDefinition ? defLines : defLines.slice(0, 6)).map((line, i) => (
                         <ThemedText key={i} type="small" style={styles.defLine}>
                           {line}
@@ -252,6 +286,23 @@ export function WordSheet({ word, language, verseRef, meaning, meaningLanguage, 
   );
 }
 
+/**
+ * A CBOL entry as lines, without blank lines (each line already has the section's spacing)
+ * and without its English King James count ("欽定本 - word 218, saying 50, …" and the lines
+ * that continue it), so the Chinese card stays in Chinese.
+ */
+function chineseOnly(def: string | undefined) {
+  const lines: string[] = [];
+  let inKjv = false;
+  for (const line of def?.split('\n') ?? []) {
+    if (!line.trim()) continue;
+    if (/^\s*(欽定本|钦定本|AV)\s*-/.test(line)) inKjv = true;
+    else if (inKjv && !/^\s/.test(line)) inKjv = false;
+    if (!inKjv) lines.push(line);
+  }
+  return lines;
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
@@ -284,6 +335,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.two, borderRadius: Spacing.two },
   defLine: { fontWeight: 400 },
+  senseLine: { writingDirection: 'ltr', textAlign: 'left' },
   loading: { marginVertical: Spacing.four },
   credit: { marginTop: Spacing.two },
 });
