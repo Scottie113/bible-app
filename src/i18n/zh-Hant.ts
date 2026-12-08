@@ -105,7 +105,6 @@ export const zhHant: Strings = {
   'word.howTranslatedLocal': '如何翻譯',
   'word.localNote': '{source}。最常見的在前。',
   'word.dictionary': '字典',
-  'word.dictionaryEnglish': '英文字典（STEPBible）',
   'word.cbolCredit': '中文字典：信望愛 CBOL 原文字典（bible.fhl.net），GNU 自由文件授權條款',
   'word.englishOnly': '字典條目為英文（STEPBible）。',
   'word.showFull': '顯示完整條目',

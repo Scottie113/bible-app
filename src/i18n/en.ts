@@ -110,7 +110,6 @@ export const en = {
   'word.howTranslatedLocal': 'How it’s translated',
   'word.localNote': '{source}. Most common first.',
   'word.dictionary': 'Dictionary',
-  'word.dictionaryEnglish': 'English dictionary (STEPBible)',
   'word.cbolCredit': 'Chinese dictionary: CBOL 原文字典, 信望愛 (bible.fhl.net), GNU Free Documentation License',
   'word.englishOnly': 'The dictionary is in English (STEPBible).',
   'word.showFull': 'Show full entry',

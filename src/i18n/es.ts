@@ -108,7 +108,6 @@ export const es: Strings = {
   'word.howTranslatedLocal': 'Cómo se traduce',
   'word.localNote': '{source}. Los más comunes primero.',
   'word.dictionary': 'Diccionario',
-  'word.dictionaryEnglish': 'Diccionario en inglés (STEPBible)',
   'word.cbolCredit': 'Diccionario chino: CBOL 原文字典, 信望愛 (bible.fhl.net), Licencia de Documentación Libre de GNU',
   'word.englishOnly': 'El diccionario está en inglés (STEPBible).',
   'word.showFull': 'Ver la entrada completa',
