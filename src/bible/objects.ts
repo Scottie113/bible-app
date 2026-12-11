@@ -43,21 +43,33 @@ export const CATEGORY_NAMES: Record<ObjectCategory, string> = {
   war: 'War and defense',
 };
 
-/** Verses of one chapter in a sorted list of verse ids. */
-function inChapter(ids: VerseId[], book: number, chapter: number) {
+/** Where on the objects page: a whole book, one chapter, or one verse. */
+export type ObjectScope = { book: number; chapter: number | null; verse: number | null };
+
+/** The verse-id range a scope covers. */
+function range({ book, chapter, verse }: ObjectScope): [number, number] {
+  if (chapter == null) return [book * 1_000_000, (book + 1) * 1_000_000];
   const first = book * 1_000_000 + chapter * 1_000;
-  return ids.filter((id) => id > first && id < first + 1_000).map((id) => id - first);
+  return verse == null ? [first, first + 1_000] : [first + verse, first + verse + 1];
 }
 
-export type ObjectInChapter = { object: BibleObject; mentioned: number[]; discussed: number[] };
+const within = (ids: VerseId[], [from, to]: [number, number]) => ids.filter((id) => id >= from && id < to);
 
-/** The objects named or discussed in a chapter, with the verse numbers. */
-export function objectsInChapter(book: number, chapter: number): ObjectInChapter[] {
-  return OBJECTS.map((object) => ({
-    object,
-    mentioned: inChapter(object.mentioned, book, chapter),
-    discussed: inChapter(object.discussed, book, chapter),
-  })).filter((o) => o.mentioned.length || o.discussed.length);
+export type ObjectFound = { object: BibleObject; mentioned: VerseId[]; discussed: VerseId[] };
+
+/** The objects named or discussed in a book, chapter or verse, with the verse ids. */
+export function objectsIn(scope: ObjectScope): ObjectFound[] {
+  const r = range(scope);
+  return OBJECTS.map((object) => ({ object, mentioned: within(object.mentioned, r), discussed: within(object.discussed, r) })).filter(
+    (o) => o.mentioned.length || o.discussed.length,
+  );
+}
+
+/** Chapters (of a book) or verses (of a chapter) that have any object, for the choice buttons. */
+export function numbersWithObjects(found: ObjectFound[], level: 'chapter' | 'verse') {
+  const all = found.flatMap((o) => [...o.mentioned, ...o.discussed]);
+  const numbers = all.map((id) => (level === 'chapter' ? Math.floor(id / 1_000) % 1_000 : id % 1_000));
+  return [...new Set(numbers)].sort((a, b) => a - b);
 }
 
 const cache = new Map<string, Promise<ObjectArticle>>();

@@ -1,20 +1,22 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BOOKS } from '@/bible/books';
 import {
   CATEGORY_NAMES,
   CATEGORY_ORDER,
-  objectsInChapter,
+  numbersWithObjects,
+  objectsIn,
   useObjectArticle,
   type ArticleSection,
   type ObjectCategory,
-  type ObjectInChapter,
+  type ObjectFound,
+  type ObjectScope,
 } from '@/bible/objects';
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
-import { formatRef, fromVerseId } from '@/bible/verse-id';
-import { ChapterHeader } from '@/components/chapter-header';
+import { formatRef, fromVerseId, parseRef } from '@/bible/verse-id';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -22,56 +24,135 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 /**
- * PROTOTYPE, not linked from the tabs yet (open /objects): the things a chapter talks about —
- * the temple, the lampstand, boats, clothing, chariots, swords — and what the public-domain
- * encyclopedias say about each one. English only for now.
+ * PROTOTYPE, not linked from the tabs yet (open /objects): the things the Bible talks about —
+ * the temple, the lampstand, boats, clothing, chariots, swords — listed for a whole book, then
+ * narrowed to a chapter and a verse, with what the public-domain encyclopedias say about each.
+ * English only for now.
  */
 export default function ObjectsScreen() {
-  const { book, chapter, focus, translation, show } = useReadingLocation();
+  const location = useReadingLocation();
   const { bookName } = useI18n();
-  const found = useMemo(() => objectsInChapter(book, chapter), [book, chapter]);
-  const [open, setOpen] = useState<ObjectInChapter | null>(null);
-  // A new chapter shows all of it; typing "John 2:1" in the box picks that verse.
-  const key = `${book}:${chapter}:${focus?.key ?? ''}`;
-  const [picked, setPicked] = useState<{ key: string; verse: number | null } | null>(null);
-  const verse = picked?.key === key ? picked.verse : focus?.verse || null;
-  const setVerse = (v: number | null) => setPicked({ key, verse: v });
+  const [scope, setScope] = useState<ObjectScope>({ book: location.book, chapter: null, verse: null });
+  const [choosingBook, setChoosingBook] = useState(false);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<ObjectFound | null>(null);
 
-  const verses = useMemo(
-    () => [...new Set(found.flatMap((o) => [...o.mentioned, ...o.discussed]))].sort((a, b) => a - b),
-    [found],
-  );
-  const shown = verse == null ? found : found.filter((o) => o.mentioned.includes(verse) || o.discussed.includes(verse));
-  const where = verse == null ? `${bookName(book)} ${chapter}` : `${bookName(book)} ${chapter}:${verse}`;
+  const { book, chapter, verse } = scope;
+  const found = useMemo(() => objectsIn(scope), [scope]);
+  // The choice buttons list only chapters / verses that have something.
+  const inBook = useMemo(() => objectsIn({ book, chapter: null, verse: null }), [book]);
+  const inChapter = useMemo(() => (chapter == null ? [] : objectsIn({ book, chapter, verse: null })), [book, chapter]);
+  const chapters = useMemo(() => numbersWithObjects(inBook, 'chapter'), [inBook]);
+  const verses = useMemo(() => numbersWithObjects(inChapter, 'verse'), [inChapter]);
+
+  const where = `${bookName(book)}${chapter == null ? '' : ` ${chapter}`}${verse == null ? '' : `:${verse}`}`;
+  const goBook = (b: number) => setScope({ book: Math.min(66, Math.max(1, b)), chapter: null, verse: null });
+  const goVerse = (id: number) => {
+    const ref = fromVerseId(id);
+    setOpen(null);
+    setScope({ book: ref.book, chapter: ref.chapter, verse: ref.verse });
+  };
+  const submit = () => {
+    const ref = parseRef(query);
+    if (!ref) return;
+    setScope({ book: ref.book, chapter: ref.chapter, verse: ref.verse || null });
+    setQuery('');
+    setChoosingBook(false);
+  };
 
   return (
     <Screen>
-      <ChapterHeader />
-
       <ThemedView type="backgroundElement" style={styles.banner}>
         <ThemedText type="small">Prototype: objects in the Bible. Not linked in the app yet. English only.</ThemedText>
       </ThemedView>
 
-      <ThemedText type="subtitle">Objects in {where}</ThemedText>
+      {/* Book: arrows step through the books; the name opens the list of books. */}
+      <View style={styles.bookRow}>
+        <RoundButton label="‹" onPress={() => goBook(book - 1)} disabled={book <= 1} accessibilityLabel="Previous book" />
+        <Pressable
+          onPress={() => setChoosingBook(!choosingBook)}
+          accessibilityRole="button"
+          accessibilityLabel="Choose a book"
+          style={styles.bookName}>
+          <ThemedText type="subtitle">{bookName(book)} ▾</ThemedText>
+        </Pressable>
+        <RoundButton label="›" onPress={() => goBook(book + 1)} disabled={book >= 66} accessibilityLabel="Next book" />
+      </View>
 
-      {verses.length > 0 && (
-        <View style={styles.chips}>
-          <Chip label="Whole chapter" on={verse == null} onPress={() => setVerse(null)} />
-          {verses.map((v) => (
-            <Chip key={v} label={`v. ${v}`} on={verse === v} onPress={() => setVerse(v)} />
+      <ThemedView type="backgroundElement" style={styles.search}>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          onSubmitEditing={submit}
+          placeholder="Go to… (e.g. Exodus 25 or John 21:6)"
+          placeholderTextColor="#888"
+          style={styles.searchInput}
+          returnKeyType="go"
+        />
+      </ThemedView>
+
+      {choosingBook && (
+        <View style={styles.bookList}>
+          {(['OT', 'NT'] as const).map((testament) => (
+            <View key={testament} style={styles.step}>
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                {testament === 'OT' ? 'Old Testament' : 'New Testament'}
+              </ThemedText>
+              <View style={styles.chips}>
+                {BOOKS.filter((b) => b.testament === testament).map((b) => (
+                  <Chip
+                    key={b.id}
+                    label={bookName(b.id)}
+                    on={b.id === book}
+                    onPress={() => {
+                      goBook(b.id);
+                      setChoosingBook(false);
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
           ))}
         </View>
       )}
 
-      {shown.length === 0 ? (
-        <ThemedText themeColor="textSecondary">
-          {verse == null
-            ? 'None of the objects we have articles for are in this chapter.'
-            : 'None of the objects we have articles for are in this verse.'}
+      {/* Chapter, then verse: only the ones that have objects. */}
+      <View style={styles.step}>
+        <ThemedText type="smallBold" themeColor="textSecondary">
+          Chapter
         </ThemedText>
+        <View style={styles.chips}>
+          <Chip label="Whole book" on={chapter == null} onPress={() => setScope({ book, chapter: null, verse: null })} />
+          {chapters.map((c) => (
+            <Chip key={c} label={String(c)} on={chapter === c} onPress={() => setScope({ book, chapter: c, verse: null })} />
+          ))}
+        </View>
+      </View>
+
+      {chapter != null && (
+        <View style={styles.step}>
+          <ThemedText type="smallBold" themeColor="textSecondary">
+            Verse
+          </ThemedText>
+          <View style={styles.chips}>
+            <Chip label="Whole chapter" on={verse == null} onPress={() => setScope({ book, chapter, verse: null })} />
+            {verses.map((v) => (
+              <Chip key={v} label={String(v)} on={verse === v} onPress={() => setScope({ book, chapter, verse: v })} />
+            ))}
+          </View>
+        </View>
+      )}
+
+      <ThemedText type="subtitle" style={styles.heading}>
+        Objects in {where}
+        <ThemedText themeColor="textSecondary"> · {found.length}</ThemedText>
+      </ThemedText>
+
+      {found.length === 0 ? (
+        <ThemedText themeColor="textSecondary">None of the objects we have articles for are here.</ThemedText>
       ) : (
         CATEGORY_ORDER.map((category) => {
-          const items = shown.filter((o) => o.object.category === category);
+          const items = found.filter((o) => o.object.category === category);
           if (!items.length) return null;
           return (
             <View key={category} style={styles.group}>
@@ -85,7 +166,7 @@ export default function ObjectsScreen() {
                       <View style={styles.fill}>
                         <ThemedText type="smallBold">{o.object.name}</ThemedText>
                         <ThemedText type="small" themeColor="textSecondary">
-                          {describeVerses(o)}
+                          {describe(o, scope)}
                         </ThemedText>
                       </View>
                       <ThemedText themeColor="textSecondary">›</ThemedText>
@@ -105,25 +186,31 @@ export default function ObjectsScreen() {
 
       <ObjectSheet
         item={open}
-        book={book}
-        chapter={chapter}
-        translation={translation}
+        scope={scope}
+        where={where}
+        translation={location.translation}
         onClose={() => setOpen(null)}
-        onGoToVerse={(id) => {
-          setOpen(null);
-          show(fromVerseId(id));
-        }}
+        onGoToVerse={goVerse}
       />
     </Screen>
   );
 }
 
-function describeVerses(o: ObjectInChapter) {
-  const list = (vs: number[]) => (vs.length === 1 ? `v. ${vs[0]}` : `vv. ${vs.join(', ')}`);
-  return [
-    o.mentioned.length ? `Named in ${list(o.mentioned)}` : '',
-    o.discussed.length ? `Discussed for ${list(o.discussed)}` : '',
-  ]
+/** "Named in 12 verses (8 chapters)" for a book, "Named in vv. 3, 6" for a chapter. */
+function describe(o: ObjectFound, scope: ObjectScope) {
+  const verseNumbers = (ids: number[]) => ids.map((id) => id % 1_000);
+  const chapterCount = (ids: number[]) => new Set(ids.map((id) => Math.floor(id / 1_000))).size;
+  const part = (label: string, ids: number[]) => {
+    if (!ids.length) return '';
+    if (scope.chapter == null) {
+      const c = chapterCount(ids);
+      return `${label} ${ids.length} ${ids.length === 1 ? 'verse' : 'verses'} (${c} ${c === 1 ? 'chapter' : 'chapters'})`;
+    }
+    if (scope.verse != null) return label;
+    const vs = verseNumbers(ids);
+    return `${label} ${vs.length === 1 ? 'v.' : 'vv.'} ${vs.join(', ')}`;
+  };
+  return [part('Named in', o.mentioned), part(scope.verse != null ? 'Discussed in the encyclopedia' : 'Discussed for', o.discussed)]
     .filter(Boolean)
     .join(' · ');
 }
@@ -138,20 +225,41 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   );
 }
 
+function RoundButton({
+  label,
+  onPress,
+  disabled,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+      <ThemedView type="backgroundElement" style={[styles.round, disabled && styles.disabled]}>
+        <ThemedText type="subtitle">{label}</ThemedText>
+      </ThemedView>
+    </Pressable>
+  );
+}
+
 // ------------------------------------------------------------------ one object
 
 type SheetProps = {
-  item: ObjectInChapter | null;
-  book: number;
-  chapter: number;
+  item: ObjectFound | null;
+  scope: ObjectScope;
+  where: string;
   translation: string;
   onClose: () => void;
   onGoToVerse: (id: number) => void;
 };
 
-function ObjectSheet({ item, book, chapter, translation, onClose, onGoToVerse }: SheetProps) {
+function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: SheetProps) {
   const article = useObjectArticle(item?.object.id);
-  const text = useChapter(translation, book, chapter);
+  // Verse text only when a chapter is chosen; for a whole book the verses are listed as buttons.
+  const text = useChapter(translation, scope.book, scope.chapter ?? 1);
   const [allPlaces, setAllPlaces] = useState(false);
   const here = item ? [...new Set([...item.mentioned, ...item.discussed])].sort((a, b) => a - b) : [];
   const elsewhere = item ? item.object.mentioned : [];
@@ -180,18 +288,25 @@ function ObjectSheet({ item, book, chapter, translation, onClose, onGoToVerse }:
                 </Pressable>
               </View>
 
-              <Block title="In this chapter">
-                {here.map((v) => (
-                  <ThemedText key={v} type="small" style={styles.para}>
-                    <ThemedText type="smallBold">{v} </ThemedText>
-                    {text.verses?.find((x) => x.verse === v)?.text ?? ''}
-                    {!item.mentioned.includes(v) && (
-                      <ThemedText type="small" themeColor="textSecondary">
-                        {'  '}(discussed in the encyclopedia)
+              <Block title={`In ${where}`}>
+                {scope.chapter == null ? (
+                  <PlaceChips ids={here} onPress={onGoToVerse} />
+                ) : (
+                  here.map((id) => {
+                    const v = id % 1_000;
+                    return (
+                      <ThemedText key={id} type="small" style={styles.para}>
+                        <ThemedText type="smallBold">{v} </ThemedText>
+                        {text.verses?.find((x) => x.verse === v)?.text ?? ''}
+                        {!item.mentioned.includes(id) && (
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {'  '}(discussed in the encyclopedia)
+                          </ThemedText>
+                        )}
                       </ThemedText>
-                    )}
-                  </ThemedText>
-                ))}
+                    );
+                  })
+                )}
               </Block>
 
               {!article ? (
@@ -217,15 +332,7 @@ function ObjectSheet({ item, book, chapter, translation, onClose, onGoToVerse }:
 
               {elsewhere.length > 0 && (
                 <Block title={`Named in ${elsewhere.length} verses of the Bible`}>
-                  <View style={styles.chips}>
-                    {(allPlaces ? elsewhere : elsewhere.slice(0, 30)).map((id) => (
-                      <Pressable key={id} onPress={() => onGoToVerse(id)} accessibilityRole="link">
-                        <ThemedView type="backgroundElement" style={styles.chip}>
-                          <ThemedText type="small">{formatRef(fromVerseId(id))}</ThemedText>
-                        </ThemedView>
-                      </Pressable>
-                    ))}
-                  </View>
+                  <PlaceChips ids={allPlaces ? elsewhere : elsewhere.slice(0, 30)} onPress={onGoToVerse} />
                   {elsewhere.length > 30 && (
                     <Pressable onPress={() => setAllPlaces(!allPlaces)} accessibilityRole="button">
                       <ThemedText type="linkPrimary">{allPlaces ? 'Show fewer' : `Show ${elsewhere.length - 30} more`}</ThemedText>
@@ -241,12 +348,29 @@ function ObjectSheet({ item, book, chapter, translation, onClose, onGoToVerse }:
   );
 }
 
+function PlaceChips({ ids, onPress }: { ids: number[]; onPress: (id: number) => void }) {
+  return (
+    <View style={styles.chips}>
+      {ids.map((id) => (
+        <Pressable key={id} onPress={() => onPress(id)} accessibilityRole="link">
+          <ThemedView type="backgroundElement" style={styles.chip}>
+            <ThemedText type="small">{formatRef(fromVerseId(id))}</ThemedText>
+          </ThemedView>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 /** "ARMOR; ARMS" -> "Armor; Arms". */
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s;,(-])(\p{L})/gu, (_, a, b: string) => a + b.toUpperCase());
 
 function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection; limit: number; onGoToVerse: (id: number) => void }) {
   const [all, setAll] = useState(false);
-  const paras = all ? section.paras : section.paras.slice(0, limit);
+  // The preview skips the article's contents list and headings and starts with real text.
+  const long = section.paras.filter((p) => p.reduce((n, x) => n + (typeof x === 'string' ? x : x[0]).length, 0) >= 120);
+  const preview = (long.length ? long : section.paras).slice(0, limit);
+  const paras = all ? section.paras : preview;
   return (
     <>
       {paras.map((para, i) => (
@@ -262,7 +386,7 @@ function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection;
           )}
         </ThemedText>
       ))}
-      {section.paras.length > limit && (
+      {section.paras.length > preview.length && (
         <Pressable onPress={() => setAll(!all)} accessibilityRole="button">
           <ThemedText type="linkPrimary">{all ? 'Show less' : `Read all (${section.paras.length} paragraphs)`}</ThemedText>
         </Pressable>
@@ -285,8 +409,17 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   banner: { padding: Spacing.three, borderRadius: Spacing.two },
+  bookRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  bookName: { flex: 1, alignItems: 'center' },
+  round: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.35 },
+  search: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three },
+  searchInput: { paddingVertical: Spacing.two, fontSize: 14 },
+  bookList: { gap: Spacing.three },
+  step: { gap: Spacing.two },
+  heading: { marginTop: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.two, borderRadius: Spacing.two },
+  chip: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.two, borderRadius: Spacing.two, minWidth: 32, alignItems: 'center' },
   chipOn: { borderWidth: 1, borderColor: '#888' },
   group: { gap: Spacing.two, marginTop: Spacing.two },
   card: {
