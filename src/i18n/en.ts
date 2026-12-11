@@ -285,6 +285,8 @@ export const en = {
   'atlas.aboutDates': 'About these dates',
   'atlas.hide': 'Hide',
   'atlas.datesNote': 'Dates in the ancient world are estimates. Where these scholars differ most is before King David; from the Persian period on, Persian, Greek and Roman records fix the dates.',
+  'atlas.pickPlace': '{n} places here — choose one',
+  'atlas.zoomHere': 'Zoom in here',
   'atlas.history': 'History',
   'atlas.evidence': 'Evidence',
   'atlas.historyAndEvidence': 'History and evidence',

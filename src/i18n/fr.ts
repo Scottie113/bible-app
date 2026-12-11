@@ -283,6 +283,8 @@ export const fr: Strings = {
   'atlas.aboutDates': 'À propos de ces dates',
   'atlas.hide': 'Masquer',
   'atlas.datesNote': 'Les dates du monde antique sont des estimations. Ces savants divergent surtout avant le roi David ; à partir de la période perse, les archives perses, grecques et romaines fixent les dates.',
+  'atlas.pickPlace': '{n} lieux ici : choisissez-en un',
+  'atlas.zoomHere': 'Zoomer ici',
   'atlas.history': 'Histoire',
   'atlas.evidence': 'Preuves',
   'atlas.historyAndEvidence': 'Histoire et preuves',

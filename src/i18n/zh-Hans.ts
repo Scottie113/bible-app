@@ -276,6 +276,8 @@ export const zhHans: Strings = {
   'atlas.aboutDates': '关于这些年代',
   'atlas.hide': '隐藏',
   'atlas.datesNote': '古代的年代都是估算。这几位学者分歧最大的是大卫王以前；从波斯时期起，波斯、希腊和罗马的记录确定了年代。',
+  'atlas.pickPlace': '这里有 {n} 个地点，请选择',
+  'atlas.zoomHere': '在这里放大',
   'atlas.history': '历史',
   'atlas.evidence': '考古证据',
   'atlas.historyAndEvidence': '历史与考古证据',

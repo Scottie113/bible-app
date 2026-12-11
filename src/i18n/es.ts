@@ -282,6 +282,8 @@ export const es: Strings = {
   'atlas.aboutDates': 'Sobre estas fechas',
   'atlas.hide': 'Ocultar',
   'atlas.datesNote': 'Las fechas del mundo antiguo son estimaciones. Estos eruditos difieren sobre todo antes del rey David; desde el período persa, los registros persas, griegos y romanos fijan las fechas.',
+  'atlas.pickPlace': '{n} lugares aquí: elige uno',
+  'atlas.zoomHere': 'Acercar aquí',
   'atlas.history': 'Historia',
   'atlas.evidence': 'Evidencia',
   'atlas.historyAndEvidence': 'Historia y evidencia',
