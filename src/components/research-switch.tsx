@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 export type ResearchSide = 'atlas' | 'objects';
@@ -28,7 +28,7 @@ export function ResearchSwitch({ side, inScreen }: { side: ResearchSide; inScree
     ['objects', t('tabs.encyclopedia')],
   ];
   return (
-    // Same width as the nav bar above it. Inside <Screen> (encyclopedia) the page already starts
+    // Inside <Screen> (encyclopedia) the page already starts
     // 12px lower than the atlas, so pull it up to sit at the same height on both sides.
     <View style={[styles.row, inScreen && styles.inScreen]}>
       <ThemedView type="backgroundElement" style={styles.track} accessibilityRole="tablist">
@@ -55,8 +55,9 @@ export function ResearchSwitch({ side, inScreen }: { side: ResearchSide; inScree
 const styles = StyleSheet.create({
   row: { alignItems: 'center' },
   inScreen: { marginTop: Platform.OS === 'web' ? -12 : 0 },
-  track: { flexDirection: 'row', borderRadius: Spacing.five, padding: 4, gap: 4, width: '100%', maxWidth: MaxContentWidth },
-  side: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: Spacing.five - 4 },
+  // Square-ish corners, unlike the round nav bar, so the switch reads as its own control.
+  track: { flexDirection: 'row', borderRadius: 6, padding: 4, gap: 4, width: '100%', maxWidth: 420 },
+  side: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 4 },
   on: { backgroundColor: BLUE },
   pressed: { opacity: 0.6 },
   label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
