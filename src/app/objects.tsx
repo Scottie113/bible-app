@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BOOKS } from '@/bible/books';
+import { BOOKS, findBook } from '@/bible/books';
 import {
   CATEGORY_NAMES,
   CATEGORY_ORDER,
@@ -56,8 +56,10 @@ export default function ObjectsScreen() {
   };
   const submit = () => {
     const ref = parseRef(query);
-    if (!ref) return;
-    setScope({ book: ref.book, chapter: ref.chapter, verse: ref.verse || null });
+    const book = ref ? undefined : findBook(query.trim());
+    if (ref) setScope({ book: ref.book, chapter: ref.chapter, verse: ref.verse || null });
+    else if (book) setScope({ book: book.id, chapter: null, verse: null });
+    else return;
     setQuery('');
     setChoosingBook(false);
   };
@@ -216,9 +218,7 @@ function describe(o: ObjectFound, scope: ObjectScope) {
     const vs = verseNumbers(ids);
     return `${label} ${vs.length === 1 ? 'v.' : 'vv.'} ${vs.join(', ')}`;
   };
-  return [part('Named in', o.mentioned), part(scope.verse != null ? 'Discussed in the encyclopedia' : 'Discussed for', o.discussed)]
-    .filter(Boolean)
-    .join(' · ');
+  return part('Named in', o.mentioned);
 }
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {

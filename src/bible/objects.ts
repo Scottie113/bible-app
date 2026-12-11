@@ -76,17 +76,21 @@ const within = (ids: VerseId[], [from, to]: [number, number]) => ids.filter((id)
 
 export type ObjectFound = { object: BibleObject; mentioned: VerseId[]; discussed: VerseId[] };
 
-/** The objects named or discussed in a book, chapter or verse, with the verse ids. */
+/**
+ * The objects named in a book, chapter or verse (by their Hebrew or Greek word), with the verse
+ * ids. An object the encyclopedias only explain with a verse from here, without the verse naming
+ * it, is not listed: `discussed` holds such verses only for objects that are also named here.
+ */
 export function objectsIn(scope: ObjectScope): ObjectFound[] {
   const r = range(scope);
   return OBJECTS.map((object) => ({ object, mentioned: within(object.mentioned, r), discussed: within(object.discussed, r) })).filter(
-    (o) => o.mentioned.length || o.discussed.length,
+    (o) => o.mentioned.length,
   );
 }
 
 /** Chapters (of a book) or verses (of a chapter) that have any object, for the choice buttons. */
 export function numbersWithObjects(found: ObjectFound[], level: 'chapter' | 'verse') {
-  const all = found.flatMap((o) => [...o.mentioned, ...o.discussed]);
+  const all = found.flatMap((o) => o.mentioned);
   const numbers = all.map((id) => (level === 'chapter' ? Math.floor(id / 1_000) % 1_000 : id % 1_000));
   return [...new Set(numbers)].sort((a, b) => a - b);
 }

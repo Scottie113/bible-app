@@ -35,7 +35,9 @@ const OBJECTS = [
   // Worship
   { id: 'tabernacle', name: 'Tabernacle', category: 'worship', strong: ['H4908'], isbe: ['TABERNACLE'], easton: ['TABERNACLE'] },
   { id: 'temple', name: 'Temple', category: 'worship', strong: ['H1004Q', 'H1964G', 'G2411', 'G3485'], isbe: ['TEMPLE'], easton: ['TEMPLE'] },
-  { id: 'ark-covenant', name: 'Ark of the Covenant', category: 'worship', strong: ['H0727', 'G2787G'], isbe: ['ARK OF THE COVENANT'], easton: ['ARK #2-'] },
+  // Same word, other boxes: Joseph's coffin (Gen 50:26) and the temple money chest (2 Ki 12, 2 Chr 24).
+  { id: 'ark-covenant', name: 'Ark of the Covenant', category: 'worship', strong: ['H0727', 'G2787G'],
+    exclude: [1050026, 12012009, 12012010, 14024008, 14024010, 14024011], isbe: ['ARK OF THE COVENANT'], easton: ['ARK #2-'] },
   // Famous objects in Bible stories
   {
     id: 'noahs-ark',
