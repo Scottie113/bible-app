@@ -30,6 +30,17 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="atlas">
+        <NativeTabs.Trigger.Label>{t('tabs.research')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/atlas.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+      {/* The encyclopedia is Research's other side, opened from the switch on the atlas page. */}
+      <NativeTabs.Trigger name="objects" hidden />
+
       <NativeTabs.Trigger name="docs">
         <NativeTabs.Trigger.Label>{t('tabs.documents')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
@@ -38,16 +49,6 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="atlas">
-        <NativeTabs.Trigger.Label>{t('tabs.atlas')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/atlas.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      {/* Prototype page with no tab yet. */}
-      <NativeTabs.Trigger name="objects" hidden />
     </NativeTabs>
   );
 }

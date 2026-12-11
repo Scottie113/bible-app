@@ -14,6 +14,8 @@ export const zhHant: Strings = {
   'tabs.notes': '筆記',
   'tabs.documents': '文件',
   'tabs.atlas': '地圖',
+  'tabs.research': '研究',
+  'tabs.encyclopedia': '百科',
 
   'common.close': '關閉',
   'common.done': '完成',

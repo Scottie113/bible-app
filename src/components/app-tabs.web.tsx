@@ -6,6 +6,7 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
+import { usePathname, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Image, Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 
@@ -13,6 +14,7 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n/use-i18n';
 
+import { lastResearchSide } from './research-switch';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -40,14 +42,13 @@ export default function AppTabs() {
           <TabTrigger name="compare" href="/compare" asChild>
             <TabButton>{t('tabs.original')}</TabButton>
           </TabTrigger>
+          {/* Research has two sides, Atlas and Encyclopedia, switched under the bar. */}
+          <ResearchButton>{t('tabs.research')}</ResearchButton>
+          <TabTrigger name="atlas" href="/atlas" style={styles.hidden} />
+          <TabTrigger name="objects" href="/objects" style={styles.hidden} />
           <TabTrigger name="docs" href="/docs" asChild>
             <TabButton>{t('tabs.documents')}</TabButton>
           </TabTrigger>
-          <TabTrigger name="atlas" href="/atlas" asChild>
-            <TabButton>{t('tabs.atlas')}</TabButton>
-          </TabTrigger>
-          {/* Prototype page with no button yet: open it at /objects. */}
-          <TabTrigger name="objects" href="/objects" style={styles.hidden} />
         </CustomTabList>
       </TabList>
     </Tabs>
@@ -66,6 +67,20 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
         </ThemedText>
       </ThemedView>
     </Pressable>
+  );
+}
+
+/** The Research tab: lit on either side (atlas or encyclopedia); opens the side last used. */
+function ResearchButton({ children }: { children: string }) {
+  const router = useRouter();
+  const path = usePathname();
+  const on = path.startsWith('/atlas') || path.startsWith('/objects');
+  return (
+    <TabButton
+      isFocused={on}
+      onPress={() => router.navigate(lastResearchSide() === 'objects' ? '/objects' : '/atlas')}>
+      {children}
+    </TabButton>
   );
 }
 

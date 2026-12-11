@@ -19,6 +19,7 @@ import {
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
 import { formatRef, fromVerseId, parseRef } from '@/bible/verse-id';
+import { ResearchSwitch } from '@/components/research-switch';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -66,9 +67,7 @@ export default function ObjectsScreen() {
 
   return (
     <Screen>
-      <ThemedView type="backgroundElement" style={styles.banner}>
-        <ThemedText type="small">Prototype: objects in the Bible. Not linked in the app yet. English only.</ThemedText>
-      </ThemedView>
+      <ResearchSwitch side="objects" />
 
       {/* Book: arrows step through the books; the name opens the list of books. */}
       <View style={styles.bookRow}>
