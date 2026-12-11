@@ -68,6 +68,59 @@ const TYPE_COLOR: Record<string, string> = {
 };
 const colorFor = (type: string) => TYPE_COLOR[type] ?? '#566573';
 
+/** Past zoom 11 (the last level of map tiles) the tiles are enlarged. */
+const MAX_ZOOM = 15;
+
+/** A marker on the map, for finding every marker under a tap. */
+type Target = {
+  latlng: L.LatLng;
+  radius: number;
+  label: string;
+  color?: string;
+  diamond?: HistoryEntry['kind'];
+  select: () => void;
+};
+
+/**
+ * A tap on a marker: if other markers overlap it there, list them all in a small popup to
+ * choose from (with a button to zoom in until they separate); otherwise open it straight away.
+ */
+function tapMarker(m: L.Map, e: L.LeafletMouseEvent, tapped: Target, targets: Target[]) {
+  L.DomEvent.stopPropagation(e);
+  const at = m.latLngToContainerPoint(e.latlng);
+  const here = targets.filter((x) => m.latLngToContainerPoint(x.latlng).distanceTo(at) <= x.radius + 4);
+  if (here.length < 2) return tapped.select();
+  const box = L.DomUtil.create('div', 'atlas-pick');
+  // The list opens under the finger; ignore the rest of the tap that opened it.
+  box.style.pointerEvents = 'none';
+  setTimeout(() => (box.style.pointerEvents = ''), 400);
+  L.DomUtil.create('div', 'atlas-pick-title', box).textContent = t('atlas.pickPlace', { n: here.length });
+  for (const x of here.reverse()) {
+    const button = L.DomUtil.create('button', '', box);
+    button.type = 'button';
+    const mark = L.DomUtil.create('span', x.diamond ? `atlas-hist-key ${x.diamond}` : 'atlas-dot', button);
+    if (x.color) mark.style.background = x.color;
+    button.append(` ${x.label}`);
+    button.onclick = () => {
+      m.closePopup();
+      x.select();
+    };
+  }
+  if (m.getZoom() < m.getMaxZoom()) {
+    const zoom = L.DomUtil.create('button', 'atlas-pick-zoom', box);
+    zoom.type = 'button';
+    zoom.textContent = t('atlas.zoomHere');
+    zoom.onclick = () => {
+      m.closePopup();
+      m.setView(e.latlng, Math.min(m.getMaxZoom(), m.getZoom() + 3));
+    };
+  }
+  L.popup({ closeButton: true, autoPan: true, className: 'atlas-pick-popup', offset: [0, -4] })
+    .setLatLng(e.latlng)
+    .setContent(box)
+    .openOn(m);
+}
+
 const KIND_LABEL: Record<Suggestion['kind'], TKey> = {
   year: 'atlas.kind.year', person: 'atlas.kind.person', place: 'atlas.kind.place', book: 'atlas.kind.book',
   chapter: 'atlas.kind.chapter', event: 'atlas.kind.event', messiah: 'atlas.kind.messiah',
@@ -254,9 +307,12 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
 
   useEffect(() => {
     if (!mapEl.current || map.current) return;
-    const m = L.map(mapEl.current, { center: [32.5, 38], zoom: 5, minZoom: 3, maxZoom: 11, worldCopyJump: true });
+    // The map's tiles stop at zoom 11; past that Leaflet enlarges them, so places that sit
+    // close together (Jerusalem and its neighbours) can still be pulled apart.
+    const m = L.map(mapEl.current, { center: [32.5, 38], zoom: 5, minZoom: 3, maxZoom: MAX_ZOOM, worldCopyJump: true });
     L.tileLayer('https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png', {
-      maxZoom: 11,
+      maxZoom: MAX_ZOOM,
+      maxNativeZoom: 11,
       attribution:
         'Map: <a href="https://imperium.ahlfeldt.se/" target="_blank" rel="noreferrer">Digital Atlas of the Roman Empire</a>, Johan Åhlfeldt, CC BY 4.0',
     }).addTo(m);
@@ -274,22 +330,35 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
 
   useEffect(() => {
     const group = layer.current;
-    if (!group) return;
+    const m = map.current;
+    if (!group || !m) return;
     group.clearLayers();
+    m.closePopup();
+    // Everything drawn, so a tap can find all the markers under the finger.
+    const targets: Target[] = [];
     const ordered = [...pins].sort((a, b) => Number(highlight.has(a[0])) - Number(highlight.has(b[0])));
     for (const [id, verses] of ordered) {
       const p = placeById.get(id);
       if (!p) continue;
       const on = highlight.has(id);
+      const radius = Math.min(14, 5 + Math.sqrt(verses.length) * 1.6) + (on ? 3 : 0);
       const marker = L.circleMarker([p.lat, p.lon], {
-        radius: Math.min(14, 5 + Math.sqrt(verses.length) * 1.6) + (on ? 3 : 0),
+        radius,
         color: on ? '#111' : '#fff',
         weight: on ? 3 : 1.5,
         fillColor: colorFor(p.type),
         fillOpacity: 0.9,
       });
       marker.bindTooltip(`${placeName(p)}${verses.length ? ` · ${verses.length}` : ''}`, { direction: 'top', offset: [0, -6] });
-      marker.on('click', () => setSelected({ kind: 'place', id }));
+      const target: Target = {
+        latlng: L.latLng(p.lat, p.lon),
+        radius,
+        label: placeName(p),
+        color: colorFor(p.type),
+        select: () => setSelected({ kind: 'place', id }),
+      };
+      targets.push(target);
+      marker.on('click', (e) => tapMarker(m, e, target, targets));
       marker.addTo(group);
     }
     // History and evidence: diamonds, drawn above the places.
@@ -308,7 +377,15 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
         direction: 'top',
         offset: [0, -8],
       });
-      marker.on('click', () => setSelected({ kind: 'history', id: h.id }));
+      const target: Target = {
+        latlng: L.latLng(h.lat, h.lon),
+        radius: on ? 11 : 8,
+        label: `${t(h.kind === 'evidence' ? 'atlas.evidence' : 'atlas.history')}: ${historyText(h).title}`,
+        diamond: h.kind,
+        select: () => setSelected({ kind: 'history', id: h.id }),
+      };
+      targets.push(target);
+      marker.on('click', (e) => tapMarker(m, e, target, targets));
       marker.addTo(group);
     }
     // locale: names and tooltips follow the language.
