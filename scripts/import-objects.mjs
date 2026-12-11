@@ -27,13 +27,26 @@ const out = path.join(root, 'src/data/objects');
  * The objects. `strong`: Hebrew/Greek words for it (5 characters match every sense, e.g.
  * "H2719"; longer ones a single sense, e.g. "H1004Q" house = temple). `isbe` and `easton`:
  * article titles, in the order shown; "TITLE > III > 5" takes only that section of a long article
- * (several ISBE entries just say "See ARMOR, III, 5").
+ * (several ISBE entries just say "See ARMOR, III, 5"); "TITLE #0" or "TITLE #2-" takes paragraphs
+ * by number, for an entry about several things (Easton's ARK: Noah's ark, Moses' basket, the
+ * ark of the covenant). `exclude`: verses where the word means something else.
  */
 const OBJECTS = [
   // Worship
   { id: 'tabernacle', name: 'Tabernacle', category: 'worship', strong: ['H4908'], isbe: ['TABERNACLE'], easton: ['TABERNACLE'] },
   { id: 'temple', name: 'Temple', category: 'worship', strong: ['H1004Q', 'H1964G', 'G2411', 'G3485'], isbe: ['TEMPLE'], easton: ['TEMPLE'] },
-  { id: 'ark-covenant', name: 'Ark of the Covenant', category: 'worship', strong: ['H0727', 'G2787G'], isbe: ['ARK OF THE COVENANT'], easton: [] },
+  { id: 'ark-covenant', name: 'Ark of the Covenant', category: 'worship', strong: ['H0727', 'G2787G'], isbe: ['ARK OF THE COVENANT'], easton: ['ARK #2-'] },
+  // Famous objects in Bible stories
+  {
+    id: 'noahs-ark',
+    name: "Noah's ark",
+    category: 'story',
+    strong: ['H8392', 'G2787H'],
+    // The same Hebrew word is used for baby Moses' basket.
+    exclude: [2002003, 2002005],
+    isbe: ['ARK OF NOAH'],
+    easton: ['ARK #0'],
+  },
   { id: 'altar', name: 'Altar', category: 'worship', strong: ['H4196', 'G2379'], isbe: ['ALTAR'], easton: ['ALTAR'] },
   { id: 'lampstand', name: 'Lampstand (menorah)', category: 'worship', strong: ['H4501', 'G3087'], isbe: ['CANDLESTICK, THE GOLDEN'], easton: ['CANDLESTICK'] },
   { id: 'showbread', name: 'Table of showbread', category: 'worship', strong: [], isbe: ['SHEWBREAD, TABLE OF', 'SHEWBREAD, THE'], easton: ['SHEWBREAD'] },
@@ -242,7 +255,8 @@ function mentions() {
 const isbe = readZld(isbeDir);
 const easton = readZld(eastonDir);
 const found = mentions();
-fs.rmSync(out, { recursive: true, force: true });
+// Only this script's files: images.json comes from scripts/import-object-images.mjs.
+fs.rmSync(path.join(out, 'articles'), { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'articles'), { recursive: true });
 
 const list = [];
@@ -251,10 +265,17 @@ for (const o of OBJECTS) {
   const take = (source, titles, name) =>
     titles
       .map((spec) => {
-        const [title, ...markers] = spec.split(' > ');
+        const [named, ...markers] = spec.split(' > ');
+        const [title, pick] = named.split(' #');
         const xml = source.get(title);
         if (!xml) return null;
         const whole = paragraphs(xml, new Set());
+        if (pick) {
+          const [from, to] = pick.split('-');
+          const paras = whole.slice(Number(from), to === undefined ? Number(from) + 1 : to ? Number(to) + 1 : undefined);
+          for (const p of paras) for (const x of p) if (typeof x !== 'string') cited.add(x[1]);
+          return { title, paras, source: name };
+        }
         if (!markers.length) return isRedirect(whole) ? null : { title, paras: paragraphs(xml, cited), source: name };
         const { paras, heading } = section(whole, markers);
         for (const p of paras) for (const x of p) if (typeof x !== 'string') cited.add(x[1]);
@@ -263,8 +284,9 @@ for (const o of OBJECTS) {
       .filter((a) => a?.paras.length);
   const article = { easton: take(easton, o.easton, 'easton'), isbe: take(isbe, o.isbe, 'isbe') };
   if (!article.isbe.length) console.warn(`no ISBE article for ${o.id}`);
+  for (const v of o.exclude ?? []) found.get(o.id).delete(v);
   const mentioned = [...found.get(o.id)].sort((a, b) => a - b);
-  const discussed = [...cited].filter((v) => !found.get(o.id).has(v)).sort((a, b) => a - b);
+  const discussed = [...cited].filter((v) => !found.get(o.id).has(v) && !o.exclude?.includes(v)).sort((a, b) => a - b);
   fs.writeFileSync(path.join(out, 'articles', `${o.id}.json`), JSON.stringify({ ...article, discussed }));
   list.push({ id: o.id, name: o.name, category: o.category, mentioned, discussed });
   console.log(`${o.id.padEnd(16)} ${String(mentioned.length).padStart(5)} verses  ${String(discussed.length).padStart(4)} more discussed`);

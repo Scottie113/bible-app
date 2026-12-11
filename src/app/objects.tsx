@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BOOKS } from '@/bible/books';
@@ -7,11 +7,13 @@ import {
   CATEGORY_NAMES,
   CATEGORY_ORDER,
   numbersWithObjects,
+  objectImages,
   objectsIn,
   useObjectArticle,
   type ArticleSection,
   type ObjectCategory,
   type ObjectFound,
+  type ObjectImage,
   type ObjectScope,
 } from '@/bible/objects';
 import { useReadingLocation } from '@/bible/reading-location';
@@ -163,6 +165,9 @@ export default function ObjectsScreen() {
                 <Pressable key={o.object.id} onPress={() => setOpen(o)} accessibilityRole="button">
                   {({ pressed }) => (
                     <ThemedView type={pressed ? 'backgroundSelected' : 'backgroundElement'} style={styles.card}>
+                      {objectImages(o.object.id)[0] && (
+                        <Image source={{ uri: objectImages(o.object.id)[0].src }} style={styles.thumb} accessibilityIgnoresInvertColors />
+                      )}
                       <View style={styles.fill}>
                         <ThemedText type="smallBold">{o.object.name}</ThemedText>
                         <ThemedText type="small" themeColor="textSecondary">
@@ -181,7 +186,8 @@ export default function ObjectsScreen() {
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
         Articles: International Standard Bible Encyclopedia (1915) and Easton’s Bible Dictionary (1897), public domain
-        (CrossWire SWORD library). Verses found from the Hebrew/Greek word tags of STEPBible.org (CC BY 4.0).
+        (CrossWire SWORD library). Verses found from the Hebrew/Greek word tags of STEPBible.org (CC BY 4.0). Pictures:
+        Wikimedia Commons, each with its author and licence.
       </ThemedText>
 
       <ObjectSheet
@@ -288,6 +294,8 @@ function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: 
                 </Pressable>
               </View>
 
+              <Pictures images={objectImages(item.object.id)} />
+
               <Block title={`In ${where}`}>
                 {scope.chapter == null ? (
                   <PlaceChips ids={here} onPress={onGoToVerse} />
@@ -345,6 +353,44 @@ function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: 
         </SafeAreaView>
       </ThemedView>
     </Modal>
+  );
+}
+
+/** The object's pictures, one at a time, with arrows, caption and the credit the licence asks for. */
+function Pictures({ images }: { images: ObjectImage[] }) {
+  const [index, setIndex] = useState(0);
+  if (!images.length) return null;
+  const i = index % images.length;
+  const image = images[i];
+  const step = (by: number) => setIndex((n) => (n + by + images.length) % images.length);
+  return (
+    <View style={styles.block}>
+      <ThemedView type="backgroundElement" style={styles.picture}>
+        <Image
+          source={{ uri: image.src }}
+          style={[styles.pictureImage, { aspectRatio: image.width / image.height }]}
+          resizeMode="contain"
+          accessibilityLabel={image.caption}
+        />
+        {images.length > 1 && (
+          <View style={styles.pictureNav}>
+            <RoundButton label="‹" onPress={() => step(-1)} accessibilityLabel="Previous picture" />
+            <ThemedText type="small" themeColor="textSecondary">
+              {i + 1} / {images.length}
+            </ThemedText>
+            <RoundButton label="›" onPress={() => step(1)} accessibilityLabel="Next picture" />
+          </View>
+        )}
+      </ThemedView>
+      <ThemedText type="small">{image.caption}</ThemedText>
+      <ThemedText
+        type="small"
+        themeColor="textSecondary"
+        accessibilityRole="link"
+        onPress={() => Linking.openURL(image.page)}>
+        {image.author} · {image.license} · Wikimedia Commons
+      </ThemedText>
+    </View>
   );
 }
 
@@ -430,6 +476,10 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
   },
   credit: { marginTop: Spacing.four },
+  thumb: { width: 56, height: 56, borderRadius: Spacing.two, backgroundColor: '#ddd' },
+  picture: { borderRadius: Spacing.three, overflow: 'hidden', alignItems: 'center', paddingBottom: Spacing.two },
+  pictureImage: { width: '100%', maxHeight: 380 },
+  pictureNav: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, marginTop: Spacing.two },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: {
     maxHeight: '88%',

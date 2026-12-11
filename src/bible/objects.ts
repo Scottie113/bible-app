@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { articleLoaders, OBJECTS } from '@/data/objects';
+import IMAGES from '@/data/objects/images.json';
 
 import type { VerseId } from './verse-id';
 
@@ -8,7 +9,7 @@ import type { VerseId } from './verse-id';
  * Things the Bible talks about — the temple, the lampstand, boats, clothing, chariots, swords —
  * with encyclopedia articles about them. Built by scripts/import-objects.mjs.
  */
-export type ObjectCategory = 'worship' | 'clothing' | 'home' | 'work' | 'war';
+export type ObjectCategory = 'story' | 'worship' | 'clothing' | 'home' | 'work' | 'war';
 
 export type BibleObject = {
   id: string;
@@ -33,9 +34,27 @@ export type ArticleSection = {
 
 export type ObjectArticle = { easton: ArticleSection[]; isbe: ArticleSection[]; discussed: VerseId[] };
 
-export const CATEGORY_ORDER: ObjectCategory[] = ['worship', 'clothing', 'home', 'work', 'war'];
+/** A picture from Wikimedia Commons (scripts/import-object-images.mjs), shown with its credit. */
+export type ObjectImage = {
+  caption: string;
+  src: string;
+  width: number;
+  height: number;
+  /** The file's page on Commons. */
+  page: string;
+  author: string;
+  license: string;
+  licenseUrl?: string;
+};
+
+export function objectImages(id: string | undefined): ObjectImage[] {
+  return (id && (IMAGES as Record<string, ObjectImage[]>)[id]) || [];
+}
+
+export const CATEGORY_ORDER: ObjectCategory[] = ['story', 'worship', 'clothing', 'home', 'work', 'war'];
 
 export const CATEGORY_NAMES: Record<ObjectCategory, string> = {
+  story: 'Famous objects in Bible stories',
   worship: 'Worship and the Temple',
   clothing: 'Clothing',
   home: 'Home and daily life',
