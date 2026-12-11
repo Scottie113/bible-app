@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 export type ResearchSide = 'atlas' | 'objects';
@@ -17,7 +17,7 @@ const memory: { side: ResearchSide } = { side: 'atlas' };
 export const lastResearchSide = () => memory.side;
 
 /** The two sides of the Research tab: Atlas and Encyclopedia. The open side is blue. */
-export function ResearchSwitch({ side }: { side: ResearchSide }) {
+export function ResearchSwitch({ side, inScreen }: { side: ResearchSide; inScreen?: boolean }) {
   const router = useRouter();
   const { t } = useI18n();
   useEffect(() => {
@@ -28,7 +28,9 @@ export function ResearchSwitch({ side }: { side: ResearchSide }) {
     ['objects', t('tabs.encyclopedia')],
   ];
   return (
-    <View style={styles.row}>
+    // Same width as the nav bar above it. Inside <Screen> (encyclopedia) the page already starts
+    // 12px lower than the atlas, so pull it up to sit at the same height on both sides.
+    <View style={[styles.row, inScreen && styles.inScreen]}>
       <ThemedView type="backgroundElement" style={styles.track} accessibilityRole="tablist">
         {sides.map(([id, label]) => {
           const on = id === side;
@@ -52,8 +54,9 @@ export function ResearchSwitch({ side }: { side: ResearchSide }) {
 
 const styles = StyleSheet.create({
   row: { alignItems: 'center' },
-  track: { flexDirection: 'row', borderRadius: Spacing.four, padding: 4, gap: 4, width: '100%', maxWidth: 420 },
-  side: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: Spacing.four - 4 },
+  inScreen: { marginTop: Platform.OS === 'web' ? -12 : 0 },
+  track: { flexDirection: 'row', borderRadius: Spacing.five, padding: 4, gap: 4, width: '100%', maxWidth: MaxContentWidth },
+  side: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: Spacing.five - 4 },
   on: { backgroundColor: BLUE },
   pressed: { opacity: 0.6 },
   label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },

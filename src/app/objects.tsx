@@ -66,8 +66,8 @@ export default function ObjectsScreen() {
   };
 
   return (
-    <Screen>
-      <ResearchSwitch side="objects" />
+    <Screen underBar>
+      <ResearchSwitch side="objects" inScreen />
 
       {/* Book: arrows step through the books; the name opens the list of books. */}
       <View style={styles.bookRow}>
