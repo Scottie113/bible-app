@@ -6,14 +6,18 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 /** Scrolling page with a centered, readable column that leaves room for the tab bar. */
-export const Screen = forwardRef<ScrollViewInstance,{ children: ReactNode; wide?: boolean }>(function Screen(
-  { children, wide },
+export const Screen = forwardRef<ScrollViewInstance,{ children: ReactNode; wide?: boolean; underBar?: boolean }>(function Screen(
+  { children, wide, underBar },
   ref,
 ) {
   return (
     <ThemedView style={styles.fill}>
       <SafeAreaView style={styles.fill} edges={['top', 'left', 'right']}>
-        <ScrollView ref={ref} contentContainerStyle={styles.scroll}>
+        <ScrollView
+          ref={ref}
+          contentContainerStyle={styles.scroll}
+          // underBar: keep the column centred under the tab bar even when a scrollbar shows (web).
+          style={underBar && Platform.OS === 'web' ? ({ scrollbarGutter: 'stable both-edges' } as object) : undefined}>
           <View style={[styles.column, wide && styles.wide]}>{children}</View>
         </ScrollView>
       </SafeAreaView>

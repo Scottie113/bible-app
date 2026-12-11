@@ -14,6 +14,8 @@ export const zhHans: Strings = {
   'tabs.notes': '笔记',
   'tabs.documents': '文档',
   'tabs.atlas': '地图',
+  'tabs.research': '研究',
+  'tabs.encyclopedia': '百科',
 
   'common.close': '关闭',
   'common.done': '完成',

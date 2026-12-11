@@ -14,6 +14,8 @@ export const fr: Strings = {
   'tabs.notes': 'Notes',
   'tabs.documents': 'Documents',
   'tabs.atlas': 'Atlas',
+  'tabs.research': 'Recherche',
+  'tabs.encyclopedia': 'Encyclopédie',
 
   'common.close': 'Fermer',
   'common.done': 'Terminé',

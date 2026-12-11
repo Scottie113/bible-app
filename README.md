@@ -188,6 +188,8 @@ node scripts/import-step.mjs path/to/folder
 | Word meanings in French: Bible J.N. Darby with Strong's numbers | Public domain | CrossWire SWORD module FreJND |
 | Word meanings in Spanish (Old Testament): Reina-Valera 1909 with Strong's numbers | Public domain | eBible.org spaRV1909 (USFM) |
 | Chinese dictionary of the Hebrew/Greek words: CBOL 原文字典 (Traditional; Simplified made with OpenCC) | **GNU Free Documentation License 1.1 — credit shown under each entry; our reformatted copy in `src/data/cbol` is under the same license, text in `licenses/GNU-FDL-1.1.txt`** | 信望愛 FHL, bible.fhl.net/public (`dhfhl`, `dgfhl`); `scripts/import-cbol.mjs` |
+| Objects prototype (`/objects`): International Standard Bible Encyclopedia (1915) and Easton's Bible Dictionary (1897) | Public domain | CrossWire SWORD library, `ISBE.zip` and `Easton.zip` from crosswire.org/ftpmirror/pub/sword/packages/rawzip; `scripts/import-objects.mjs` |
+| Objects prototype pictures (`src/data/objects/images.json`) | Public domain, CC0, CC BY or CC BY-SA, per picture — author and licence shown under each picture, linking to its Commons page | Wikimedia Commons; `scripts/import-object-images.mjs` |
 
 STEPBible data is CC BY: the app must show "STEPBible.org" credit (it does, in the word panel) and
 keep it in any about/credits screen.
