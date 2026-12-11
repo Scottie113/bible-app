@@ -46,6 +46,8 @@ export default function AppTabs() {
           <TabTrigger name="atlas" href="/atlas" asChild>
             <TabButton>{t('tabs.atlas')}</TabButton>
           </TabTrigger>
+          {/* Prototype page with no button yet: open it at /objects. */}
+          <TabTrigger name="objects" href="/objects" style={styles.hidden} />
         </CustomTabList>
       </TabList>
     </Tabs>
@@ -95,6 +97,7 @@ export function CustomTabList(props: TabListProps) {
 }
 
 const styles = StyleSheet.create({
+  hidden: { display: 'none' },
   tabListContainer: {
     position: 'absolute',
     width: '100%',

@@ -45,6 +45,9 @@ export default function AppTabs() {
           renderingMode="template"
         />
       </NativeTabs.Trigger>
+
+      {/* Prototype page with no tab yet. */}
+      <NativeTabs.Trigger name="objects" hidden />
     </NativeTabs>
   );
 }
