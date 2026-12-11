@@ -53,15 +53,6 @@ export function objectImages(id: string | undefined): ObjectImage[] {
 
 export const CATEGORY_ORDER: ObjectCategory[] = ['story', 'worship', 'clothing', 'home', 'work', 'war'];
 
-export const CATEGORY_NAMES: Record<ObjectCategory, string> = {
-  story: 'Famous objects in Bible stories',
-  worship: 'Worship and the Temple',
-  clothing: 'Clothing',
-  home: 'Home and daily life',
-  work: 'Farming, travel and money',
-  war: 'War and defense',
-};
-
 /** Where on the objects page: a whole book, one chapter, or one verse. */
 export type ObjectScope = { book: number; chapter: number | null; verse: number | null };
 
@@ -114,4 +105,42 @@ export function useObjectArticle(id: string | undefined) {
     };
   }, [id]);
   return id && state.id === id ? state.article : undefined;
+}
+
+/** The opening of the matching Wikipedia article in the reader's language (scripts/import-object-wiki.mjs). */
+export type ObjectWiki = { title: string; url: string; paras: string[] };
+type WikiFile = Record<string, ObjectWiki>;
+
+const wikiLoaders: Record<string, () => Promise<WikiFile>> = {
+  es: () => import('@/data/objects/wiki/es.json').then((m) => m.default as WikiFile),
+  fr: () => import('@/data/objects/wiki/fr.json').then((m) => m.default as WikiFile),
+  'zh-Hans': () => import('@/data/objects/wiki/zh-Hans.json').then((m) => m.default as WikiFile),
+  'zh-Hant': () => import('@/data/objects/wiki/zh-Hant.json').then((m) => m.default as WikiFile),
+};
+const wikiCache = new Map<string, Promise<WikiFile>>();
+
+/**
+ * For English: null (the English encyclopedias are the article). Otherwise undefined while
+ * loading, then the Wikipedia article, or null when that language has none for the object.
+ */
+export function useObjectWiki(id: string | undefined, locale: string): ObjectWiki | null | undefined {
+  const [state, setState] = useState<{ key?: string; file?: WikiFile }>({});
+  const load = wikiLoaders[locale];
+  useEffect(() => {
+    if (!id || !load) return;
+    let promise = wikiCache.get(locale);
+    if (!promise) {
+      promise = load();
+      promise.catch(() => wikiCache.delete(locale));
+      wikiCache.set(locale, promise);
+    }
+    let cancelled = false;
+    promise.then((file) => !cancelled && setState({ key: locale, file }));
+    return () => {
+      cancelled = true;
+    };
+  }, [id, locale, load]);
+  if (!load || !id) return null;
+  if (state.key !== locale || !state.file) return undefined;
+  return state.file[id] ?? null;
 }
