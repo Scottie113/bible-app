@@ -224,7 +224,7 @@ function section(paras, markers) {
 /** A short entry that only points elsewhere ("See ARMOR, III, 5."). */
 const isRedirect = (paras) => {
   const all = paras.flat().map((x) => (typeof x === 'string' ? x : x[0])).join(' ');
-  return all.length < 160 && /see/i.test(all);
+  return all.length < 160 && /\bsee\b/i.test(all);
 };
 
 // ---------------------------------------------------------------- where each object is mentioned

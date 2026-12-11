@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+const AAMU = 'Procession of the Aamu, Tomb of Khnumhotep II (composite).jpg';
+
 /** object id -> [Commons file name, caption, author when Commons' own is unclear]. */
 const PICTURES = {
   'noahs-ark': [
@@ -81,6 +83,93 @@ const PICTURES = {
     ['Tel Dan Canaanite Gate.JPG', 'Mud-brick city gate at Dan, about 1750 BC'],
     ['Tel-dan-israelite-gate-a.JPG', 'Israelite city gate at Dan'],
   ],
+  harp: [
+    ['Kinnor played before a king 1350-1150bc final.jpg', 'A lyre (kinnor) played before a king, carving from Canaan, 1350–1150 BC'],
+    [AAMU, 'A traveller from Canaan playing a lyre, painted in an Egyptian tomb at Beni Hasan, about 1890 BC'],
+  ],
+  cymbal: [
+    ['Bronze Cymbal LACMA M.80.198.21.jpg', 'Ancient bronze cymbal (Los Angeles County Museum of Art)'],
+    ['Bronze finger cymbals (Boston MFA 96.670).jpg', 'Ancient bronze finger cymbals (Museum of Fine Arts, Boston)'],
+  ],
+  clothing: [
+    [AAMU, 'Semitic travellers in patterned wool tunics, painted in an Egyptian tomb at Beni Hasan, about 1890 BC'],
+    ['Black Obelisk- Israelite tribute bearers.jpg', 'Israelites in long robes bringing tribute to Assyria: the Black Obelisk, about 825 BC'],
+  ],
+  tunic: [[AAMU, 'Men and women from Canaan in knee- and ankle-length wool tunics: Beni Hasan tomb painting, about 1890 BC']],
+  robe: [['Holman The High Priest in Full Dress.jpg', "The high priest's blue robe under the ephod (Holman Bible, 1890)"]],
+  belt: [['Holman Kohen Gadol.jpg', 'The high priest with the embroidered sash at his waist (Holman Bible, 1890)']],
+  sandal: [
+    ['Votive statue of a foot wearing a Roman sandal, marble - Museo Egizio Turin S 17137 p09.jpg', 'Marble foot wearing a Roman sandal (Museo Egizio, Turin)'],
+    [AAMU, 'Travellers from Canaan in sandals: Beni Hasan tomb painting, about 1890 BC'],
+  ],
+  turban: [['Holman Kohen Gadol.jpg', "The high priest's turban with its gold plate (Holman Bible, 1890)"]],
+  crown: [
+    [
+      'Detail. A high-ranking neo-Assyrian official wearing a diadem (crown prince?). From the North-West of Ashurnasipal II at Nimrud, Iraq. 883-859 BCE. Museum of the Ancient Orient, Istanbul, Turkey.jpg',
+      'An Assyrian prince wearing a diadem, palace relief from Nimrud, 883–859 BC',
+    ],
+  ],
+  seal: [
+    ['Shema Seal (Replica).jpg', 'Copy of the seal of "Shema, servant of Jeroboam", found at Megiddo, 8th century BC'],
+    ['Lmlk-seal impression-h2d-gg22 2003-02-21.jpg', 'Jar-handle stamp "belonging to the king" (lmlk), Judah, about 700 BC'],
+  ],
+  housetop: [
+    ['Northern views. Safad and the Mission compound. Flat roofs covered with drying wheat LOC matpc.15356.jpg', 'Flat roofs covered with drying wheat, Safed (Matson photo, early 1900s)'],
+    ['Jerusalem (El-Kouds). Jerusalem from the north, showing flat-roofed houses LOC matpc.06733.jpg', 'Flat-roofed houses of Jerusalem (Matson photo, early 1900s)'],
+  ],
+  tent: [
+    ['Bedouin Tent MET DT235914.jpg', 'A Bedouin tent of black goat hair: watercolour by John Singer Sargent (Metropolitan Museum)'],
+    ["Bedouin life in Trans-Jordan. Guests in the sheik's tent LOC matpc.15659.jpg", "Guests in a sheikh's tent east of the Jordan (Matson photo, early 1900s)"],
+  ],
+  jar: [
+    ['Jarre à manuscrit de la mer Morte (Louvre, AO 31164).jpg', 'Clay jar from Qumran, the kind that held the Dead Sea Scrolls (Louvre)'],
+    ['View of Bethlehem from the south. Woman leaving well, water jar on head LOC matpc.22402.jpg', 'A woman carrying a water jar from the well, Bethlehem (Matson photo, early 1900s)'],
+  ],
+  well: [
+    ['Drawing water by camel and cow power. Camel drawing water from deep well. Taken in the Shafelah country LOC matpc.15649.jpg', 'A camel drawing water from a deep well in the Shephelah (Matson photo, early 1900s)'],
+    ['View of Bethlehem from the south. Woman leaving well, water jar on head LOC matpc.22402.jpg', 'Leaving the well at Bethlehem (Matson photo, early 1900s)'],
+  ],
+  'threshing-floor': [
+    ['Threshing floor in Syria. LOC matpc.07222.jpg', 'Threshing grain on a threshing floor (Matson photo, early 1900s)'],
+    ['Northern views. Threshing floor at Samaria LOC matpc.01071.jpg', 'Threshing floor at Samaria (Matson photo, early 1900s)'],
+  ],
+  winepress: [
+    ['Ain Karim wine press LOC matpc.03408.jpg', 'Rock-cut winepress at Ein Karem (Matson photo, early 1900s)'],
+    ["'Treading the wine press' in Greek convent cellars, Jerusalem LOC matpc.22417.jpg", 'Treading grapes in a winepress, Jerusalem (Matson photo, early 1900s)'],
+  ],
+  yoke: [['Peasant types. Plowing. (With yoke of cattle. Cows and oxen are both used) LOC matpc.05921.jpg', 'Plowing with a yoke of cattle (Matson photo, early 1900s)']],
+  net: [
+    ['Fishermen with nets, Sea of Galilee LOC matpc.10483.jpg', 'Fishermen with their nets on the Sea of Galilee (Matson photo, early 1900s)'],
+    ['Galilee. Galilee Sea. Fishermen mending nets at early dawn LOC matpc.04569.jpg', 'Mending nets at dawn by the Sea of Galilee (Matson photo, early 1900s)'],
+  ],
+  cart: [['Various types, etc. Circassian ox-cart. LOC matpc.05647.jpg', 'An ox-cart with solid wooden wheels (Matson photo, early 1900s)']],
+  talent: [['Assyrian Lion weight.png', 'Assyrian bronze lion weight: silver was weighed against weights like this in minas and talents']],
+  spear: [['Assyrian Helmeted Spearmen Relief from Reign of Tiglath-Pileser III Istanbul Archaeology Museums.jpg', 'Assyrian spearmen with helmets and shields, time of Tiglath-Pileser III (8th century BC)']],
+  bow: [['Assyrian archers attacking a city. From Khorsabad, Iraq. The Iraq Museum.jpg', 'Assyrian archers attacking a city, relief from Khorsabad, about 710 BC']],
+  helmet: [
+    ['Neo-Assyrian Iron Helmet, Nimrud, 800-700 BC.jpg', 'Iron helmet from Nimrud, Assyria, 800–700 BC'],
+    ['Assyrian Helmeted Spearmen Relief from Reign of Tiglath-Pileser III Istanbul Archaeology Museums.jpg', 'Pointed Assyrian helmets, 8th century BC'],
+  ],
+  tower: [
+    ['David Roberts - Citadel of Jerusalem, without the Walls, Tower of David - 1927.96 - Cleveland Museum of Art.tif', 'The citadel of Jerusalem ("Tower of David"), drawn by David Roberts, 1839'],
+    ['Jerusalem-Tower-of-David-0568.jpg', 'The citadel of Jerusalem today; its lowest stones go back to Herod\'s towers'],
+  ],
+  wall: [
+    ["Hezekiah's Broad Wall (3622125215).jpg", 'The "Broad Wall" of Jerusalem, built about 700 BC (Nehemiah 3:8)'],
+    [
+      'Assyrian siege-engine attacking the city wall of Lachish, part of the ascending assaulting wave. Detail of a wall relief dating back to the reign of Sennacherib, 700-692 BCE. From Nineveh, Iraq, currently housed in the British Museum.jpg',
+      'An Assyrian siege engine attacking the wall of Lachish, 701 BC',
+    ],
+  ],
+};
+
+/** Cleaner credit lines for files whose Commons author field is messy. */
+const AUTHORS = {
+  [AAMU]: 'A. D. Riddle (composite photograph)',
+  'Bronze Cymbal LACMA M.80.198.21.jpg': 'Los Angeles County Museum of Art',
+  'Assyrian Lion weight.png': 'British Museum drawing, 19th century',
+  'Holman Molten Sea.jpg': 'illustrators of the 1890 Holman Bible',
+  'Votive statue of a foot wearing a Roman sandal, marble - Museo Egizio Turin S 17137 p09.jpg': 'Museo Egizio, Turin',
 };
 
 const UA = { 'User-Agent': 'BibleAppObjectsPrototype/0.1 (open-source study app; image licence lookup)' };
@@ -138,7 +227,7 @@ for (let i = 0; i < files.length; i += 40) {
       width: ii.thumbwidth ?? ii.width,
       height: ii.thumbheight ?? ii.height,
       page: ii.descriptionurl,
-      author: strip(m.Artist?.value).slice(0, 120) || 'unknown',
+      author: strip(m.Artist?.value).replace(/^Matson Collection$/, 'Matson Collection, Library of Congress').slice(0, 120) || 'unknown',
       license,
       licenseUrl: m.LicenseUrl?.value,
     });
@@ -149,7 +238,7 @@ const out = {};
 for (const [id, list] of Object.entries(PICTURES)) {
   out[id] = list
     .filter(([f]) => info.has(f))
-    .map(([f, caption, author]) => ({ caption, ...info.get(f), ...(author ? { author } : {}) }));
+    .map(([f, caption, author]) => ({ caption, ...info.get(f), ...((author ?? AUTHORS[f]) ? { author: author ?? AUTHORS[f] } : {}) }));
 }
 fs.writeFileSync(path.join(root, 'src/data/objects/images.json'), JSON.stringify(out, null, 1));
 console.log(`${Object.values(out).flat().length} pictures for ${Object.keys(out).length} objects`);
