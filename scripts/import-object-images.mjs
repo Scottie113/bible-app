@@ -161,6 +161,54 @@ const PICTURES = {
       'An Assyrian siege engine attacking the wall of Lachish, 701 BC',
     ],
   ],
+  'mercy-seat': [['Holman The Mercy Seat.jpg', 'The mercy seat with its two cherubim on the ark (Holman Bible, 1890)']],
+  'urim-thummim': [
+    [
+      '“REPRESENTATION OF THE BREAST PLATE” 1851 book illustration- Precious stones - being an account of the stones mentioned in the Sacred Scriptures (IA PreciousStonesBeingAnAccountOfTheStonesMentionedInTheSacred) (page 69 crop).jpg',
+      'The high priest’s breastpiece, which held the Urim and Thummim (book illustration, 1851)',
+    ],
+  ],
+  censer: [['Bronze batillum (incense shovel) MET DP20384.jpg', 'Roman bronze incense shovel (Metropolitan Museum)']],
+  timbrel: [['Ancient Egypt Flutes & Tambourines (28305058022).jpg', 'Ancient Egyptian flutes and tambourines']],
+  pipe: [
+    ['Greek - Papposilenos Playing the Double Flute - Walters 541076.jpg', 'Playing the double flute (aulos): Greek figure (Walters Art Museum)'],
+    ['Ancient Egypt Flutes & Tambourines (28305058022).jpg', 'Ancient Egyptian flutes and tambourines'],
+  ],
+  phylactery: [['Tefillin worn by a man at the Western Wall in Jerusalem.jpg', 'Phylacteries (tefillin) worn at the Western Wall, Jerusalem']],
+  cross: [['Gustave Doré - Crucifixion of Jesus.jpg', 'The crucifixion, engraving after Gustave Doré']],
+  manger: [['Sano di Pietro - The Nativity - WGA20764.jpg', 'The nativity, by Sano di Pietro (15th century)']],
+  tablets: [['Rembrandt - Moses with the Ten Commandments - Google Art Project.jpg', 'Moses with the tablets of the law, by Rembrandt (1659)']],
+  throne: [['Tutankhamun throne.jpg', "Tutankhamun's golden throne, Egypt, 14th century BC"]],
+  mantle: [['095.Elijah Ascends to Heaven in a Chariot of Fire.jpg', 'Elijah taken up, his mantle falling to Elisha (Gustave Doré)']],
+  sackcloth: [['Tissot Drawing 408 Jonah Jonah 2 10 for Brunoff 395 Jonas.jpg', 'Jonah, whose preaching moved Nineveh to put on sackcloth (James Tissot)']],
+  cup: [
+    ['Roman - Glass Cup with Wreaths - Walters 4755 - Side A.jpg', 'Roman glass cup (Walters Art Museum)'],
+    ['Leonardo da Vinci (1452-1519) - The Last Supper (1495-1498).jpg', 'The Last Supper, by Leonardo da Vinci'],
+  ],
+  alabaster: [['Alabastron MET 10.130.2631 EGDP018987.jpg', 'An alabaster perfume jar (alabastron), Egypt (Metropolitan Museum)']],
+  wineskin: [['Bethlehem woman carrying water in a goatskin LOC matpc.18975.jpg', 'Carrying water in a goatskin, Bethlehem (Matson photo, early 1900s)']],
+  bed: [
+    [
+      'Brooklyn Museum - The Palsied Man Let Down through the Roof (Le paralytique descendu du toit) - James Tissot - overall.jpg',
+      'The paralysed man let down through the roof on his mat (James Tissot)',
+    ],
+  ],
+  oven: [['Villageoven.JPG', 'A village bread oven in Palestine (American Colony photo)']],
+  table: [['Leonardo da Vinci (1452-1519) - The Last Supper (1495-1498).jpg', 'The Last Supper, by Leonardo da Vinci']],
+  key: [['Key, bronze - Museo Egizio (Turin) S 3438 p01.jpg', 'Ancient bronze key (Museo Egizio, Turin)']],
+  torch: [['055.The Midianites Are Routed.jpg', "Gideon's men with torches and jars rout the Midianites (Gustave Doré)"]],
+  tomb: [
+    ['A reconstructed tomb with rolling stone at Nazareth Village (5803250852).jpg', 'A rock tomb with a rolling stone, Nazareth Village'],
+    ['Jerusalem Garden Tomb (43300924231).jpg', 'The Garden Tomb, Jerusalem'],
+  ],
+  sickle: [['Bronze Age sickle (FindID 1011719-1117635).jpg', 'Bronze Age sickle (North Lincolnshire Museum)']],
+  balance: [['BD Hunefer cropped 1.jpg', 'Weighing on a balance, Egyptian Book of the Dead of Hunefer (about 1300 BC)']],
+  brick: [['Brickmakers, Tomb of Rekhmire MET DT10882.jpg', 'Brickmakers in Egypt: painting from the tomb of Rekhmire, copied by Nina de Garis Davies']],
+  anchor: [['PikiWiki Israel 14180 Roman anchor in Ashkelon.JPG', 'Roman anchor found at Ashkelon']],
+  drachma: [['Athens - 500-400 BC - silver drachm - head of Athena - owl - Athens Agora Museum.jpg', 'Silver drachma of Athens, 500–400 BC']],
+  mite: [
+    ['Monnaie - Prutah, bronze, Jérusalem, Judée, Alexandre Jannée - btv1b8480194p (1 of 2).jpg', 'Small bronze coin of Alexander Jannaeus, Judea: the kind of coin the widow gave'],
+  ],
 };
 
 /** Cleaner credit lines for files whose Commons author field is messy. */
@@ -168,6 +216,13 @@ const AUTHORS = {
   [AAMU]: 'A. D. Riddle (composite photograph)',
   'Bronze Cymbal LACMA M.80.198.21.jpg': 'Los Angeles County Museum of Art',
   'Assyrian Lion weight.png': 'British Museum drawing, 19th century',
+  'Monnaie - Prutah, bronze, Jérusalem, Judée, Alexandre Jannée - btv1b8480194p (1 of 2).jpg': 'Bibliothèque nationale de France',
+  'Bronze batillum (incense shovel) MET DP20384.jpg': 'Metropolitan Museum of Art',
+  'Alabastron MET 10.130.2631 EGDP018987.jpg': 'Metropolitan Museum of Art',
+  'Key, bronze - Museo Egizio (Turin) S 3438 p01.jpg': 'Museo Egizio, Turin',
+  'Roman - Glass Cup with Wreaths - Walters 4755 - Side A.jpg': 'Walters Art Museum',
+  'BD Hunefer cropped 1.jpg': 'Papyrus of Hunefer, British Museum',
+  'Greek - Papposilenos Playing the Double Flute - Walters 541076.jpg': 'Walters Art Museum',
   'Holman Molten Sea.jpg': 'illustrators of the 1890 Holman Bible',
   'Votive statue of a foot wearing a Roman sandal, marble - Museo Egizio Turin S 17137 p09.jpg': 'Museo Egizio, Turin',
 };
