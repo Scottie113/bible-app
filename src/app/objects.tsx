@@ -475,17 +475,28 @@ function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection;
 function WikiText({ wiki }: { wiki: ObjectWiki }) {
   const { tx } = useObjectsText();
   const [all, setAll] = useState(false);
-  const paras = all ? wiki.paras : wiki.paras.slice(0, 2);
+  // The short view: two paragraphs, never ending on a section heading.
+  const opening = wiki.paras.slice(0, 2).filter((p, i, a) => !(i === a.length - 1 && p.startsWith('## ')));
+  const paras = all ? wiki.paras : opening;
   return (
     <Block title={tx('wikipedia', { title: wiki.title })}>
-      {paras.map((p, i) => (
-        <ThemedText key={i} type="small" style={styles.para}>
-          {p}
-        </ThemedText>
-      ))}
+      {paras.map((p, i) =>
+        // A paragraph starting "## " is a section heading of the article.
+        p.startsWith('## ') ? (
+          <ThemedText key={i} type="smallBold" style={styles.wikiHeading} accessibilityRole="header">
+            {p.slice(3)}
+          </ThemedText>
+        ) : (
+          <ThemedText key={i} type="small" style={styles.para}>
+            {p}
+          </ThemedText>
+        ),
+      )}
       {wiki.paras.length > 2 && (
         <Pressable onPress={() => setAll(!all)} accessibilityRole="button">
-          <ThemedText type="linkPrimary">{all ? tx('showLess') : tx('readAll', { n: wiki.paras.length })}</ThemedText>
+          <ThemedText type="linkPrimary">
+            {all ? tx('showLess') : tx('readAll', { n: wiki.paras.filter((p) => !p.startsWith('## ')).length })}
+          </ThemedText>
         </Pressable>
       )}
       <ThemedText type="small" themeColor="textSecondary">
@@ -551,6 +562,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.three },
   block: { gap: Spacing.two },
   para: { fontWeight: 400, lineHeight: 21 },
+  wikiHeading: { marginTop: Spacing.two },
   ref: { textDecorationLine: 'underline', fontWeight: 400 },
   loading: { marginVertical: Spacing.four },
   english: { marginTop: Spacing.two },

@@ -86,13 +86,42 @@ const ARTICLES = {
   wall: 'Defensive wall',
 };
 
-/** App locale -> Wikipedia site and script variant. */
+/**
+ * App locale -> Wikipedia site and script variant. Chinese openings are often a sentence or two,
+ * so for Chinese the whole article is taken (full), not just the opening.
+ */
 const LOCALES = {
   es: { wiki: 'es' },
   fr: { wiki: 'fr' },
-  'zh-Hans': { wiki: 'zh', variant: 'zh-hans' },
-  'zh-Hant': { wiki: 'zh', variant: 'zh-hant' },
+  'zh-Hans': { wiki: 'zh', variant: 'zh-hans', full: true },
+  'zh-Hant': { wiki: 'zh', variant: 'zh-hant', full: true },
 };
+
+/** Section headings that end the article text: notes, references, links. */
+const STOP =
+  /^(参考|參考|参见|參見|注释|註釋|注解|註解|外部链接|外部連結|外部連接|延伸阅读|延伸閱讀|相关条目|相關條目|脚注|腳注|資料來源|资料来源|文献|文獻|另见|另見|參閱|参阅)/;
+
+/** Chinese Wikipedia's note after a link to an archived copy of a page. */
+const ARCHIVE_NOTE = /\s*（[页頁]面存[档檔][备備]份，存[于於][^）]*）/g;
+
+/**
+ * Whole article text as paragraphs; a section heading becomes a paragraph starting with "## ".
+ * Stops at the notes and references, and leaves out headings with nothing under them.
+ */
+function fullText(extract) {
+  const out = [];
+  for (const raw of extract.split(/\n+/)) {
+    const line = raw.replace(ARCHIVE_NOTE, '').trim();
+    const heading = line.match(/^(=+)\s*(.*?)\s*\1$/);
+    if (heading) {
+      if (STOP.test(heading[2])) break;
+      if (out.at(-1)?.startsWith('## ')) out.pop();
+      if (heading[2]) out.push(`## ${heading[2]}`);
+    } else if (line.length > 1) out.push(line);
+  }
+  while (out.at(-1)?.startsWith('## ')) out.pop();
+  return out;
+}
 
 const UA = { 'User-Agent': 'BibleAppObjectsPrototype/0.1 (open-source study app; article lookup)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -123,21 +152,23 @@ for (const id of ids) {
   links[id] = Object.fromEntries((page.langlinks ?? []).map((l) => [l.lang, l.title]));
 }
 
-// 2. The opening section of each linked article, as plain text.
+// 2. The opening section (or, for full, the whole article) of each linked article, as plain text.
 fs.mkdirSync(path.join(root, 'src/data/objects/wiki'), { recursive: true });
-for (const [locale, { wiki, variant }] of Object.entries(LOCALES)) {
+for (const [locale, { wiki, variant, full }] of Object.entries(LOCALES)) {
   const wanted = ids.filter((id) => links[id]?.[wiki]);
   const out = {};
-  for (let i = 0; i < wanted.length; i += 20) {
-    const chunk = wanted.slice(i, i + 20);
+  // Whole-article extracts come one page per request.
+  const size = full ? 1 : 20;
+  for (let i = 0; i < wanted.length; i += size) {
+    const chunk = wanted.slice(i, i + size);
     const query = await api(wiki, {
       action: 'query',
       titles: chunk.map((id) => links[id][wiki]).join('|'),
       prop: 'extracts|info',
       inprop: 'url|varianttitles',
-      exintro: '1',
+      ...(full ? { exsectionformat: 'wiki' } : { exintro: '1' }),
       explaintext: '1',
-      exlimit: '20',
+      exlimit: String(size),
       redirects: '1',
       ...(variant ? { variant } : {}),
     });
@@ -148,13 +179,17 @@ for (const [locale, { wiki, variant }] of Object.entries(LOCALES)) {
     const pages = new Map(query.pages.map((p) => [p.title, p]));
     for (const id of chunk) {
       const page = pages.get(to(to(links[id][wiki])));
-      const paras = (page?.extract ?? '')
-        .split(/\n+/)
-        .map((p) => p.trim())
-        .filter((p) => p.length > 1);
+      const extract = page?.extract ?? '';
+      const paras = full
+        ? fullText(extract)
+        : extract
+            .split(/\n+/)
+            .map((p) => p.trim())
+            .filter((p) => p.length > 1)
+            .slice(0, 6);
       if (!paras.length) continue;
       const title = (variant && page.varianttitles?.[variant]) || page.title;
-      out[id] = { title, url: `${page.fullurl}${variant ? `?variant=${variant}` : ''}`, paras: paras.slice(0, 6) };
+      out[id] = { title, url: `${page.fullurl}${variant ? `?variant=${variant}` : ''}`, paras };
     }
   }
   fs.writeFileSync(path.join(root, `src/data/objects/wiki/${locale}.json`), JSON.stringify(out));
