@@ -196,6 +196,7 @@ const started = Date.now();
 for (const [n, id] of ids.entries()) {
   const file = path.join(outDir, `${id}.json`);
   const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  if (done?.reviewed) continue; // corrected by hand: never touch it again
   const t = Date.now();
   const fixedBefore = fixed;
   const article = JSON.parse(fs.readFileSync(path.join(articlesDir, `${id}.json`), 'utf8'));
