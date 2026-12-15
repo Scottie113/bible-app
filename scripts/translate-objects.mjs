@@ -205,6 +205,8 @@ for (const [n, id] of ids.entries()) {
     isbe: await translateSections(article.isbe, done?.isbe, id, 'isbe'),
   };
   if (done && !redo && fixed === fixedBefore) continue; // already translated, and all of it passes
+  // reviewed by hand while this object was being translated: keep the hand-corrected file
+  if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, 'utf8')).reviewed) { console.log(`${lang} ${id}: reviewed meanwhile, kept`); continue; }
   fs.writeFileSync(file, JSON.stringify(result));
   const note = done && !redo ? ` (${fixed - fixedBefore} pieces translated again)` : '';
   console.log(`${lang} ${n + 1}/${ids.length} ${id}: ${Math.round((Date.now() - t) / 1000)}s${note}`);
