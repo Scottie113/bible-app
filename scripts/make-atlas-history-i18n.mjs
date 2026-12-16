@@ -5,11 +5,11 @@
  *   node scripts/make-atlas-history-i18n.mjs
  *
  * Source: scripts/atlas-history-translations.json, by entry id:
- *   { "zh-Hans": [title, place, summary], "es": [...], "fr": [...] }
+ *   { "zh-Hans": [title, place, summary], "es": [...], "fr": [...], "pt": [...] }
  * Traditional Chinese is converted from Simplified with OpenCC (Taiwan standard, like the
  * CUV 繁體 the app uses).
  *
- * Output: src/atlas/history-i18n.json  { [id]: { 'zh-Hans', 'zh-Hant', es, fr: [title, place, summary] } }
+ * Output: src/atlas/history-i18n.json  { [id]: { 'zh-Hans', 'zh-Hant', es, fr, pt: [title, place, summary] } }
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
