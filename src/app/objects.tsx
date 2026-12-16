@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BOOKS, findBook } from '@/bible/books';
+import { BOOKS, bookName, findBook } from '@/bible/books';
 import {
   CATEGORY_ORDER,
   numbersWithObjects,
@@ -271,7 +271,7 @@ type SheetProps = {
 
 function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: SheetProps) {
   const { locale, tx } = useObjectsText();
-  const article = useObjectArticle(item?.object.id);
+  const article = useObjectArticle(item?.object.id, locale);
   const wiki = useObjectWiki(item?.object.id, locale);
   // Verse text only when a chapter is chosen; for a whole book the verses are listed as buttons.
   const text = useChapter(translation, scope.book, scope.chapter ?? 1);
@@ -339,7 +339,7 @@ function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: 
                   </ThemedText>
                 )
               )}
-              {wiki && (
+              {wiki && !article?.translated && (
                 <ThemedText type="smallBold" style={styles.english}>
                   {tx('inEnglish')}
                 </ThemedText>
@@ -350,17 +350,17 @@ function ObjectSheet({ item, scope, where, translation, onClose, onGoToVerse }: 
               ) : (
                 <>
                   {article.easton.length > 0 && (
-                    <Block title={tx('easton')}>
+                    <Block title={tx(article.translated ? 'eastonTr' : 'easton')}>
                       {article.easton.map((s) => (
-                        <ArticleText key={s.title} section={s} limit={99} onGoToVerse={onGoToVerse} />
+                        <ArticleText key={s.title} section={s} limit={99} localRefs={article.translated} onGoToVerse={onGoToVerse} />
                       ))}
                     </Block>
                   )}
                   {article.isbe.map((s) => (
                     <Block
                       key={`${s.title}${s.section ?? ''}`}
-                      title={tx('isbe', { title: `${titleCase(s.title)}${s.section ? ` — ${s.section}` : ''}` })}>
-                      <ArticleText section={s} limit={4} onGoToVerse={onGoToVerse} />
+                      title={tx(article.translated ? 'isbeTr' : 'isbe', { title: `${titleCase(s.title)}${s.section ? ` — ${s.section}` : ''}` })}>
+                      <ArticleText section={s} limit={4} localRefs={article.translated} onGoToVerse={onGoToVerse} />
                     </Block>
                   ))}
                 </>
@@ -440,7 +440,24 @@ function PlaceChips({ ids, onPress }: { ids: number[]; onPress: (id: number) => 
 /** "ARMOR; ARMS" -> "Armor; Arms". */
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s;,(-])(\p{L})/gu, (_, a, b: string) => a + b.toUpperCase());
 
-function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection; limit: number; onGoToVerse: (id: number) => void }) {
+/** A verse link's label with the book named in the reader's language: "Eph. 2:16" → "Efesios 2:16". */
+function localRef(label: string, id: number) {
+  const m = label.match(/(\d+(?::\d+)?(?:[-–]\d+)?)\s*$/);
+  if (!m || !/[A-Za-z]/.test(label.slice(0, m.index))) return label;
+  return `${bookName(Math.floor(id / 1_000_000))} ${m[1]}`;
+}
+
+function ArticleText({
+  section,
+  limit,
+  localRefs,
+  onGoToVerse,
+}: {
+  section: ArticleSection;
+  limit: number;
+  localRefs?: boolean;
+  onGoToVerse: (id: number) => void;
+}) {
   const { tx } = useObjectsText();
   const [all, setAll] = useState(false);
   // The preview skips the article's contents list and headings and starts with real text.
@@ -456,7 +473,7 @@ function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection;
               piece
             ) : (
               <ThemedText key={j} type="small" style={styles.ref} onPress={() => onGoToVerse(piece[1])} accessibilityRole="link">
-                {piece[0]}
+                {localRefs ? localRef(piece[0], piece[1]) : piece[0]}
               </ThemedText>
             ),
           )}
@@ -475,17 +492,28 @@ function ArticleText({ section, limit, onGoToVerse }: { section: ArticleSection;
 function WikiText({ wiki }: { wiki: ObjectWiki }) {
   const { tx } = useObjectsText();
   const [all, setAll] = useState(false);
-  const paras = all ? wiki.paras : wiki.paras.slice(0, 2);
+  // The short view: two paragraphs, never ending on a section heading.
+  const opening = wiki.paras.slice(0, 2).filter((p, i, a) => !(i === a.length - 1 && p.startsWith('## ')));
+  const paras = all ? wiki.paras : opening;
   return (
     <Block title={tx('wikipedia', { title: wiki.title })}>
-      {paras.map((p, i) => (
-        <ThemedText key={i} type="small" style={styles.para}>
-          {p}
-        </ThemedText>
-      ))}
+      {paras.map((p, i) =>
+        // A paragraph starting "## " is a section heading of the article.
+        p.startsWith('## ') ? (
+          <ThemedText key={i} type="smallBold" style={styles.wikiHeading} accessibilityRole="header">
+            {p.slice(3)}
+          </ThemedText>
+        ) : (
+          <ThemedText key={i} type="small" style={styles.para}>
+            {p}
+          </ThemedText>
+        ),
+      )}
       {wiki.paras.length > 2 && (
         <Pressable onPress={() => setAll(!all)} accessibilityRole="button">
-          <ThemedText type="linkPrimary">{all ? tx('showLess') : tx('readAll', { n: wiki.paras.length })}</ThemedText>
+          <ThemedText type="linkPrimary">
+            {all ? tx('showLess') : tx('readAll', { n: wiki.paras.filter((p) => !p.startsWith('## ')).length })}
+          </ThemedText>
         </Pressable>
       )}
       <ThemedText type="small" themeColor="textSecondary">
@@ -551,6 +579,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.three },
   block: { gap: Spacing.two },
   para: { fontWeight: 400, lineHeight: 21 },
+  wikiHeading: { marginTop: Spacing.two },
   ref: { textDecorationLine: 'underline', fontWeight: 400 },
   loading: { marginVertical: Spacing.four },
   english: { marginTop: Spacing.two },

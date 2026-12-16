@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { articleLoaders, OBJECTS } from '@/data/objects';
 import IMAGES from '@/data/objects/images.json';
+import { translationLoaders } from '@/data/objects/translations';
 
 import type { VerseId } from './verse-id';
 
@@ -32,7 +33,21 @@ export type ArticleSection = {
   source: 'isbe' | 'easton';
 };
 
-export type ObjectArticle = { easton: ArticleSection[]; isbe: ArticleSection[]; discussed: VerseId[] };
+export type ObjectArticle = { easton: ArticleSection[]; isbe: ArticleSection[]; discussed: VerseId[]; translated?: boolean };
+
+/** A translated article: same sections in the same order, with translated titles and paragraphs. */
+export type ArticleTranslation = {
+  easton: { title: string; paras: ArticlePiece[][] }[];
+  isbe: { title: string; paras: ArticlePiece[][] }[];
+  reviewed?: boolean;
+};
+
+/** The English article with the translation's titles and paragraphs laid over it. */
+function overlay(article: ObjectArticle, tr: ArticleTranslation): ObjectArticle {
+  const pick = (en: ArticleSection[], t: ArticleTranslation['easton']) =>
+    en.map((s, i) => (t[i] && t[i].paras.length === s.paras.length ? { ...s, title: t[i].title, paras: t[i].paras } : s));
+  return { ...article, easton: pick(article.easton, tr.easton), isbe: pick(article.isbe, tr.isbe), translated: true };
+}
 
 /** A picture from Wikimedia Commons (scripts/import-object-images.mjs), shown with its credit. */
 export type ObjectImage = {
@@ -88,23 +103,29 @@ export function numbersWithObjects(found: ObjectFound[], level: 'chapter' | 'ver
 
 const cache = new Map<string, Promise<ObjectArticle>>();
 
-export function useObjectArticle(id: string | undefined) {
-  const [state, setState] = useState<{ id?: string; article?: ObjectArticle }>({});
+/** The article for an object, in the reader's language when a reviewed translation exists, else English. */
+export function useObjectArticle(id: string | undefined, locale = 'en') {
+  const [state, setState] = useState<{ key?: string; article?: ObjectArticle }>({});
+  const key = `${locale}/${id}`;
   useEffect(() => {
     if (!id || !articleLoaders[id]) return;
-    let promise = cache.get(id);
+    let promise = cache.get(key);
     if (!promise) {
-      promise = articleLoaders[id]();
-      promise.catch(() => cache.delete(id));
-      cache.set(id, promise);
+      const english = articleLoaders[id]();
+      const load = translationLoaders[locale]?.[id];
+      promise = load
+        ? Promise.all([english, load().catch(() => null)]).then(([a, t]) => (t?.reviewed ? overlay(a, t) : a))
+        : english;
+      promise.catch(() => cache.delete(key));
+      cache.set(key, promise);
     }
     let cancelled = false;
-    promise.then((article) => !cancelled && setState({ id, article }));
+    promise.then((article) => !cancelled && setState({ key, article }));
     return () => {
       cancelled = true;
     };
-  }, [id]);
-  return id && state.id === id ? state.article : undefined;
+  }, [id, key, locale]);
+  return id && state.key === key ? state.article : undefined;
 }
 
 /** The opening of the matching Wikipedia article in the reader's language (scripts/import-object-wiki.mjs). */
