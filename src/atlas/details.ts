@@ -25,7 +25,7 @@ export type PlaceDetails = {
   openbible?: string;
   wikidata?: string;
   /** Wikipedia article titles by language: en, zh, es, fr. */
-  wikipedia?: Partial<Record<'en' | 'zh' | 'es' | 'fr', string>>;
+  wikipedia?: Partial<Record<'en' | 'zh' | 'es' | 'fr' | 'pt', string>>;
   photos?: PlacePhoto[];
 };
 

@@ -1045,12 +1045,13 @@ function Photos({ placeId, photos }: { placeId: string; photos: PlaceDetails['ph
   );
 }
 
-const WIKI_LANG: Record<Locale, { site: 'en' | 'zh' | 'es' | 'fr'; variant?: string }> = {
+const WIKI_LANG: Record<Locale, { site: 'en' | 'zh' | 'es' | 'fr' | 'pt'; variant?: string }> = {
   en: { site: 'en' },
   'zh-Hans': { site: 'zh', variant: 'zh-hans' },
   'zh-Hant': { site: 'zh', variant: 'zh-hant' },
   es: { site: 'es' },
   fr: { site: 'fr' },
+  pt: { site: 'pt' },
 };
 
 type Summary = { extract: string; url: string; site: string };

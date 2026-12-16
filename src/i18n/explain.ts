@@ -2,10 +2,10 @@ import type { Locale } from './index';
 
 /**
  * Plain-word explanations of what a Hebrew or Greek word's form adds to its meaning,
- * used by src/bible/explain-form.ts: [English, 简体, 繁體, Español, Français].
+ * used by src/bible/explain-form.ts: [English, 简体, 繁體, Español, Français, Português].
  * Written by hand from standard grammar (no AI); "{x}" is filled in by the caller.
  */
-type Texts = [string, string, string, string, string];
+type Texts = [string, string, string, string, string, string];
 
 const TEXTS = {
   // ---------------------------------------------------------------- Greek verbs
@@ -15,6 +15,7 @@ const TEXTS = {
     '現在式：表示動作在進行或反覆發生（「一直……」「正在……」），而不是一次性的事件。',
     'Presente: la acción se muestra como continua o repetida («sigue …», «está …ndo»), no como un hecho único.',
     'Présent : l’action est vue comme en cours ou répétée (« continue de … », « est en train de … »), non comme un fait unique.',
+    'Presente: a ação é mostrada como contínua ou repetida (“continua …”, “está …ndo”), não como um fato único.',
   ],
   'g.I': [
     'Imperfect: an ongoing or repeated action in the past (“was …ing”, “kept …”, “used to …”).',
@@ -22,6 +23,7 @@ const TEXTS = {
     '未完成式：過去持續或反覆的動作（「當時正在……」「常常……」）。',
     'Imperfecto: una acción continua o repetida en el pasado («estaba …ndo», «solía …»).',
     'Imparfait : une action passée qui durait ou se répétait (« était en train de … », « avait l’habitude de … »).',
+    'Imperfeito: uma ação contínua ou repetida no passado (“estava …ndo”, “costumava …”).',
   ],
   'g.A': [
     'Aorist: the action is seen as a whole, a simple event (“did”), without saying how long it lasted.',
@@ -29,6 +31,7 @@ const TEXTS = {
     '不定過去式：把動作看作一個整體、單純的事件（「做了」），不強調持續多久。',
     'Aoristo: la acción se ve como un todo, un hecho simple («hizo»), sin decir cuánto duró.',
     'Aoriste : l’action est vue comme un tout, un fait simple (« fit »), sans dire combien de temps elle a duré.',
+    'Aoristo: a ação é vista como um todo, um fato simples (“fez”), sem dizer quanto tempo durou.',
   ],
   'g.R': [
     'Perfect: a completed action whose result still stands (“has … and it remains so”).',
@@ -36,6 +39,7 @@ const TEXTS = {
     '完成式：動作已經完成，其結果至今仍然存在（「已經……，而且仍是如此」）。',
     'Perfecto: una acción ya cumplida cuyo resultado permanece («ha … y sigue así»).',
     'Parfait : une action accomplie dont le résultat demeure (« a … et cela reste vrai »).',
+    'Perfeito: uma ação concluída cujo resultado permanece (“fez … e assim continua”).',
   ],
   'g.L': [
     'Pluperfect: an action completed earlier whose result still stood at that time (“had …”).',
@@ -43,6 +47,7 @@ const TEXTS = {
     '過去完成式：較早完成的動作，其結果在當時仍然存在（「早已……」）。',
     'Pluscuamperfecto: una acción cumplida antes, cuyo resultado seguía en ese momento («había …»).',
     'Plus-que-parfait : une action accomplie plus tôt, dont le résultat demeurait à ce moment-là (« avait … »).',
+    'Mais-que-perfeito: uma ação concluída antes, cujo resultado ainda permanecia naquele momento (“tinha …”).',
   ],
   'g.F': [
     'Future: the action will happen.',
@@ -50,6 +55,7 @@ const TEXTS = {
     '未來式：動作將要發生。',
     'Futuro: la acción sucederá.',
     'Futur : l’action aura lieu.',
+    'Futuro: a ação vai acontecer.',
   ],
   'g.voice.A': [
     'Active voice: the subject does the action.',
@@ -57,6 +63,7 @@ const TEXTS = {
     '主動語態：主詞自己做這個動作。',
     'Voz activa: el sujeto realiza la acción.',
     'Voix active : le sujet fait l’action.',
+    'Voz ativa: o sujeito pratica a ação.',
   ],
   'g.voice.M': [
     'Middle voice: the subject acts for itself or is personally involved in the action.',
@@ -64,6 +71,7 @@ const TEXTS = {
     '關身語態：主詞為自己做，或親身參與這個動作。',
     'Voz media: el sujeto actúa para sí mismo o está implicado personalmente en la acción.',
     'Voix moyenne : le sujet agit pour lui-même ou est personnellement impliqué dans l’action.',
+    'Voz média: o sujeito age em seu próprio interesse ou está pessoalmente envolvido na ação.',
   ],
   'g.voice.P': [
     'Passive voice: the action is done to the subject. When the doer is not named, it sometimes points to God (the “divine passive”).',
@@ -71,6 +79,7 @@ const TEXTS = {
     '被動語態：動作是加在主詞身上的。若沒有說明是誰做的，有時是暗指神（所謂「神聖被動」）。',
     'Voz pasiva: la acción recae sobre el sujeto. Cuando no se nombra quién la hace, a veces apunta a Dios (la «pasiva divina»).',
     'Voix passive : l’action est faite au sujet. Quand l’auteur n’est pas nommé, cela désigne parfois Dieu (le « passif divin »).',
+    'Voz passiva: a ação é feita ao sujeito. Quando quem faz não é nomeado, às vezes aponta para Deus (a “passiva divina”).',
   ],
   'g.voice.E': [
     'Middle or passive form: the same form can mean either; the context decides.',
@@ -78,6 +87,7 @@ const TEXTS = {
     '關身或被動形式：同一個形式兩種意思都可能，要看上下文。',
     'Forma media o pasiva: puede tener cualquiera de los dos sentidos; decide el contexto.',
     'Forme moyenne ou passive : elle peut avoir l’un ou l’autre sens ; le contexte décide.',
+    'Forma média ou passiva: a mesma forma pode significar uma coisa ou outra; o contexto decide.',
   ],
   'g.voice.D': [
     'Deponent: the form looks middle or passive, but the meaning is active.',
@@ -85,6 +95,7 @@ const TEXTS = {
     '異態動詞：形式是關身或被動，但意思是主動的。',
     'Deponente: la forma parece media o pasiva, pero el sentido es activo.',
     'Déponent : la forme est moyenne ou passive, mais le sens est actif.',
+    'Depoente: a forma parece média ou passiva, mas o sentido é ativo.',
   ],
   'g.mood.I': [
     'Indicative: stated as a fact (something that is, was or will be).',
@@ -92,6 +103,7 @@ const TEXTS = {
     '直說語氣：作為事實陳述（是、曾是或將是）。',
     'Indicativo: se afirma como un hecho (algo que es, fue o será).',
     'Indicatif : énoncé comme un fait (ce qui est, a été ou sera).',
+    'Indicativo: afirmado como fato (algo que é, foi ou será).',
   ],
   'g.mood.S': [
     'Subjunctive: something possible, intended or hoped for, often after “that”, “so that”, “if” or “whoever”.',
@@ -99,6 +111,7 @@ const TEXTS = {
     '假設語氣：可能、打算或盼望的事，常在「使……」「若……」「凡……」之後。',
     'Subjuntivo: algo posible, buscado o esperado; a menudo después de «que», «para que», «si» o «quien».',
     'Subjonctif : quelque chose de possible, voulu ou espéré, souvent après « que », « afin que », « si » ou « quiconque ».',
+    'Subjuntivo: algo possível, pretendido ou desejado, muitas vezes depois de “que”, “para que”, “se” ou “quem quer que”.',
   ],
   'g.mood.O': [
     'Optative: a wish or prayer (“may it …”).',
@@ -106,6 +119,7 @@ const TEXTS = {
     '祈願語氣：表達願望或禱告（「願……」）。',
     'Optativo: un deseo u oración («que …», «ojalá …»).',
     'Optatif : un souhait ou une prière (« puisse… », « que … »).',
+    'Optativo: um desejo ou uma oração (“que …”).',
   ],
   'g.mood.M': [
     'Imperative: a command or request.',
@@ -113,6 +127,7 @@ const TEXTS = {
     '命令語氣：命令或請求。',
     'Imperativo: una orden o petición.',
     'Impératif : un ordre ou une demande.',
+    'Imperativo: uma ordem ou um pedido.',
   ],
   'g.mood.M.P': [
     'Present imperative: a command to keep doing something or to make it a habit (“keep on …”).',
@@ -120,6 +135,7 @@ const TEXTS = {
     '現在式命令語氣：吩咐持續去做或養成習慣（「要常常……」）。',
     'Imperativo presente: una orden de seguir haciendo algo o de hacerlo un hábito («sigue …»).',
     'Impératif présent : un ordre de continuer à faire quelque chose, d’en faire une habitude (« continue de … »).',
+    'Imperativo presente: uma ordem para continuar fazendo algo ou torná-lo um hábito (“continue …”).',
   ],
   'g.mood.M.A': [
     'Aorist imperative: a command to do the action itself, often now or decisively.',
@@ -127,6 +143,7 @@ const TEXTS = {
     '不定過去式命令語氣：吩咐去做這件事本身，常指立刻或果斷地做。',
     'Imperativo aoristo: una orden de hacer la acción en sí, a menudo ya o de forma decidida.',
     'Impératif aoriste : un ordre de faire l’action elle-même, souvent tout de suite ou de façon décisive.',
+    'Imperativo aoristo: uma ordem para fazer a ação em si, muitas vezes agora ou de forma decidida.',
   ],
   'g.mood.N': [
     'Infinitive: the action as an idea (“to …”), often giving the purpose or result.',
@@ -134,6 +151,7 @@ const TEXTS = {
     '不定詞：把動作當作一個概念（「去……」），常表示目的或結果。',
     'Infinitivo: la acción como idea («…r»); a menudo indica propósito o resultado.',
     'Infinitif : l’action comme idée ; il dit souvent le but ou le résultat.',
+    'Infinitivo: a ação como ideia (“…r”), muitas vezes indicando a finalidade ou o resultado.',
   ],
   'g.mood.P': [
     'Participle: a verb used like an adjective or noun (“…ing”, “the one who …”), describing someone by what they do.',
@@ -141,6 +159,7 @@ const TEXTS = {
     '分詞：動詞當作形容詞或名詞用（「……的」「那……的人」），以所做的事來描述人或物。',
     'Participio: un verbo usado como adjetivo o sustantivo («que …», «el que …»); describe a alguien por lo que hace.',
     'Participe : un verbe employé comme adjectif ou nom (« …ant », « celui qui … ») ; il décrit quelqu’un par ce qu’il fait.',
+    'Particípio: um verbo usado como adjetivo ou substantivo (“…ndo”, “aquele que …”), descrevendo alguém pelo que faz.',
   ],
   'g.ptc.P': [
     'A present participle usually happens at the same time as the main verb, and as something ongoing.',
@@ -148,6 +167,7 @@ const TEXTS = {
     '現在分詞通常與主要動詞同時發生，而且是持續的。',
     'Un participio presente suele ocurrir al mismo tiempo que el verbo principal, como algo continuo.',
     'Un participe présent se passe généralement en même temps que le verbe principal, comme quelque chose de continu.',
+    'Um particípio presente geralmente acontece ao mesmo tempo que o verbo principal, e como algo contínuo.',
   ],
   'g.ptc.A': [
     'An aorist participle usually happened before the main verb.',
@@ -155,6 +175,7 @@ const TEXTS = {
     '不定過去式分詞通常發生在主要動詞之前。',
     'Un participio aoristo suele ocurrir antes que el verbo principal.',
     'Un participe aoriste se passe généralement avant le verbe principal.',
+    'Um particípio aoristo geralmente aconteceu antes do verbo principal.',
   ],
   // ---------------------------------------------------------------- Greek cases
   'g.case.N': [
@@ -163,6 +184,7 @@ const TEXTS = {
     '主格：句子的主詞（誰做這個動作），或說明主詞是什麼。',
     'Nominativo: el sujeto (quién hace la acción) o lo que el sujeto es.',
     'Nominatif : le sujet (qui fait l’action) ou ce qu’est le sujet.',
+    'Nominativo: o sujeito (quem ou o que pratica a ação), ou o que o sujeito é.',
   ],
   'g.case.G': [
     'Genitive: usually “of”: belonging, source or description. “The love of God” can mean God’s love or love for God; the context decides.',
@@ -170,6 +192,7 @@ const TEXTS = {
     '屬格：通常譯作「……的」，表示所屬、來源或描述。「神的愛」可以指神的愛，也可以指對神的愛，要看上下文。',
     'Genitivo: normalmente «de»: pertenencia, origen o descripción. «El amor de Dios» puede ser el amor que Dios tiene o el amor a Dios; decide el contexto.',
     'Génitif : en général « de » : appartenance, origine ou description. « L’amour de Dieu » peut être l’amour qu’a Dieu ou l’amour pour Dieu ; le contexte décide.',
+    'Genitivo: geralmente “de”: posse, origem ou descrição. “O amor de Deus” pode significar o amor que Deus tem ou o amor por Deus; o contexto decide.',
   ],
   'g.case.D': [
     'Dative: “to”, “for”, “with”, “in” or “by”: the one who receives, or the means, place or time.',
@@ -177,6 +200,7 @@ const TEXTS = {
     '與格：「給」「為」「用」「在」「藉著」，表示接受者，或方法、地點、時間。',
     'Dativo: «a», «para», «con», «en» o «por»: quien recibe, o el medio, el lugar o el tiempo.',
     'Datif : « à », « pour », « avec », « dans » ou « par » : celui qui reçoit, ou le moyen, le lieu ou le temps.',
+    'Dativo: “a”, “para”, “com”, “em” ou “por”: quem recebe, ou o meio, o lugar ou o tempo.',
   ],
   'g.case.A': [
     'Accusative: the object of the action, or the direction (“into”, “toward”).',
@@ -184,6 +208,7 @@ const TEXTS = {
     '受格：動作的對象，或方向（「進入」「朝向」）。',
     'Acusativo: el objeto de la acción, o la dirección («hacia», «dentro de»).',
     'Accusatif : l’objet de l’action, ou la direction (« vers », « dans »).',
+    'Acusativo: o objeto da ação, ou a direção (“para dentro de”, “em direção a”).',
   ],
   'g.case.V': [
     'Vocative: someone being called or spoken to directly.',
@@ -191,6 +216,7 @@ const TEXTS = {
     '呼格：直接呼叫或對之說話的人。',
     'Vocativo: alguien a quien se llama o se habla directamente.',
     'Vocatif : quelqu’un qu’on appelle ou à qui on parle directement.',
+    'Vocativo: alguém que está sendo chamado ou a quem se fala diretamente.',
   ],
   // ---------------------------------------------------------------- Hebrew verb stems
   'h.stem.q': [
@@ -199,6 +225,7 @@ const TEXTS = {
     'Qal（簡單式）：動詞最基本、單純的意思。',
     'Qal: el sentido simple y básico del verbo.',
     'Qal : le sens simple et de base du verbe.',
+    'Qal: o sentido simples e básico do verbo.',
   ],
   'h.stem.Q': [
     'Qal passive: the passive of the simple meaning (the subject receives the action).',
@@ -206,6 +233,7 @@ const TEXTS = {
     'Qal 被動式：簡單意思的被動（主詞承受這個動作）。',
     'Qal pasivo: el pasivo del sentido simple (el sujeto recibe la acción).',
     'Qal passif : le passif du sens simple (le sujet subit l’action).',
+    'Qal passivo: a passiva do sentido simples (o sujeito recebe a ação).',
   ],
   'h.stem.N': [
     'Niphal: usually passive or reflexive: the subject receives the action or does it to itself.',
@@ -213,6 +241,7 @@ const TEXTS = {
     'Niphal（被動／反身式）：通常是被動或反身——主詞承受這個動作，或對自己做。',
     'Nifal: normalmente pasivo o reflexivo: el sujeto recibe la acción o la hace sobre sí mismo.',
     'Niphal : en général passif ou réfléchi : le sujet subit l’action ou la fait sur lui-même.',
+    'Nifal: geralmente passivo ou reflexivo: o sujeito recebe a ação ou a faz a si mesmo.',
   ],
   'h.stem.p': [
     'Piel: often strengthens the action, or makes it deliberate or repeated (for example “break” → “shatter”).',
@@ -220,6 +249,7 @@ const TEXTS = {
     'Piel（加強式）：常加強動作，或表示刻意、反覆地做（例如「打破」→「打碎」）。',
     'Piel: a menudo intensifica la acción o la hace deliberada o repetida (por ejemplo «romper» → «hacer pedazos»).',
     'Piel : renforce souvent l’action, ou la rend délibérée ou répétée (par exemple « briser » → « mettre en pièces »).',
+    'Piel: muitas vezes intensifica a ação, ou a torna deliberada ou repetida (por exemplo, “quebrar” → “despedaçar”).',
   ],
   'h.stem.P': [
     'Pual: the passive of Piel: the subject receives that strengthened action.',
@@ -227,6 +257,7 @@ const TEXTS = {
     'Pual：Piel 的被動式——主詞承受這種加強的動作。',
     'Pual: el pasivo del Piel: el sujeto recibe esa acción intensificada.',
     'Pual : le passif du Piel : le sujet subit cette action renforcée.',
+    'Pual: a passiva do Piel: o sujeito recebe essa ação intensificada.',
   ],
   'h.stem.h': [
     'Hiphil: causative: the subject makes something happen or causes someone to do it (“make …”, “cause to …”).',
@@ -234,6 +265,7 @@ const TEXTS = {
     'Hiphil（使役式）：主詞使某事發生，或使某人去做（「使……」「叫……」）。',
     'Hifil: causativo: el sujeto hace que algo suceda o que alguien lo haga («hacer …», «causar que …»).',
     'Hiphil : causatif : le sujet fait arriver quelque chose ou le fait faire à quelqu’un (« faire … »).',
+    'Hifil: causativo: o sujeito faz algo acontecer ou faz alguém agir (“fazer …”, “levar a …”).',
   ],
   'h.stem.H': [
     'Hophal: the passive of Hiphil: someone is made to … or caused to …',
@@ -241,6 +273,7 @@ const TEXTS = {
     'Hophal：Hiphil 的被動式——某人被使……',
     'Hofal: el pasivo del Hifil: alguien es hecho …',
     'Hophal : le passif du Hiphil : quelqu’un est amené à … ou rendu …',
+    'Hofal: a passiva do Hifil: alguém é levado a … ou feito …',
   ],
   'h.stem.t': [
     'Hithpael: reflexive or reciprocal: doing it to oneself or to one another, or acting in a certain way.',
@@ -248,6 +281,7 @@ const TEXTS = {
     'Hithpael（反身式）：對自己做或彼此做，或表現出某種樣子。',
     'Hitpael: reflexivo o recíproco: hacerlo a uno mismo o unos a otros, o comportarse de cierta manera.',
     'Hithpael : réfléchi ou réciproque : le faire à soi-même ou les uns aux autres, ou se comporter d’une certaine manière.',
+    'Hitpael: reflexivo ou recíproco: fazer a si mesmo ou uns aos outros, ou agir de certa maneira.',
   ],
   'h.stem.rare': [
     '{stem}: a rarer form; it usually works like Piel, Pual or Hithpael.',
@@ -255,6 +289,7 @@ const TEXTS = {
     '{stem}：較少見的形式，通常與 Piel、Pual 或 Hithpael 的作用相同。',
     '{stem}: una forma menos común; suele funcionar como el Piel, el Pual o el Hitpael.',
     '{stem} : une forme plus rare ; elle fonctionne en général comme le Piel, le Pual ou le Hithpael.',
+    '{stem}: uma forma mais rara; geralmente funciona como Piel, Pual ou Hitpael.',
   ],
   // ---------------------------------------------------------------- Hebrew verb forms
   'h.asp.p': [
@@ -263,6 +298,7 @@ const TEXTS = {
     '完成式：動作被看作已經完成，通常指過去（「他做了」）或已定的事實。',
     'Perfecto: la acción se ve como completa: normalmente pasada («hizo») o un hecho seguro.',
     'Accompli : l’action est vue comme achevée, en général passée (« il fit ») ou un fait établi.',
+    'Perfeito: a ação é vista como completa, geralmente passada (“ele fez”) ou um fato estabelecido.',
   ],
   'h.asp.q': [
     'With “and” in front, this form usually continues a series of future events or instructions (“and you shall …”).',
@@ -270,6 +306,7 @@ const TEXTS = {
     '前面加上「和」時，這個形式通常接續一連串將來的事或吩咐（「你要……」）。',
     'Con «y» delante, esta forma suele continuar una serie de hechos futuros o de instrucciones («y harás …»).',
     'Précédée de « et », cette forme continue en général une série d’événements futurs ou d’instructions (« et tu feras … »).',
+    'Com “e” na frente, esta forma geralmente continua uma série de acontecimentos futuros ou de instruções (“e farás …”).',
   ],
   'h.asp.i': [
     'Imperfect: the action is not complete: future, ongoing, habitual or possible (“will …”, “keeps …”, “may …”).',
@@ -277,6 +314,7 @@ const TEXTS = {
     '未完成式：動作還沒有完成——將來、持續、習慣或可能（「將要……」「常常……」「可以……」）。',
     'Imperfecto: la acción no está completa: futura, continua, habitual o posible («hará», «sigue …», «puede …»).',
     'Inaccompli : l’action n’est pas achevée : future, en cours, habituelle ou possible (« fera », « continue de … », « peut … »).',
+    'Imperfeito: a ação não está completa: futura, contínua, habitual ou possível (“fará …”, “continua …”, “pode …”).',
   ],
   'h.asp.w': [
     'Narrative form (“and he …”): the next event in a story, usually in the past.',
@@ -284,6 +322,7 @@ const TEXTS = {
     '敘事形式（「他就……」）：故事中接下來發生的事，通常是過去。',
     'Forma narrativa («y él …»): el siguiente hecho de un relato, normalmente en pasado.',
     'Forme narrative (« et il … ») : l’événement suivant d’un récit, en général au passé.',
+    'Forma narrativa (“e ele …”): o próximo acontecimento de uma história, geralmente no passado.',
   ],
   'h.asp.h': [
     'Cohortative: “let me …” or “let us …”: the speaker’s resolve or wish.',
@@ -291,6 +330,7 @@ const TEXTS = {
     '自勉式：「讓我……」「我們要……」——說話者的決心或願望。',
     'Cohortativo: «déjame …», «hagamos …»: la decisión o el deseo de quien habla.',
     'Cohortatif : « que je … », « allons … » : la résolution ou le souhait de celui qui parle.',
+    'Coortativo: “deixa-me …” ou “vamos …”: a decisão ou o desejo de quem fala.',
   ],
   'h.asp.j': [
     'Jussive: “let him …” or “may it …”: a wish, request or mild command.',
@@ -298,6 +338,7 @@ const TEXTS = {
     '祈使式：「願他……」「要……」——願望、請求或溫和的命令。',
     'Yusivo: «que él …», «sea …»: un deseo, una petición o una orden suave.',
     'Jussif : « qu’il … », « que cela soit … » : un souhait, une demande ou un ordre doux.',
+    'Jussivo: “que ele …” ou “que seja …”: um desejo, um pedido ou uma ordem branda.',
   ],
   'h.asp.v': [
     'Imperative: a direct command or plea.',
@@ -305,6 +346,7 @@ const TEXTS = {
     '命令式：直接的命令或懇求。',
     'Imperativo: una orden o súplica directa.',
     'Impératif : un ordre ou une supplication directe.',
+    'Imperativo: uma ordem direta ou uma súplica.',
   ],
   'h.asp.r': [
     'Active participle: describes someone by what they keep doing (“one who …”). It is often used as a noun (“shepherd” is literally “one who shepherds”) and shows a lasting role, not a single act.',
@@ -312,6 +354,7 @@ const TEXTS = {
     '主動分詞：以一個人持續在做的事來描述他（「那……的」）。常當名詞用（「牧者」字面意思是「那牧養的」），表示持續的身分，而不是一次的行動。',
     'Participio activo: describe a alguien por lo que hace continuamente («el que …»). A menudo funciona como sustantivo («pastor» es literalmente «el que pastorea») y muestra un papel duradero, no un acto aislado.',
     'Participe actif : décrit quelqu’un par ce qu’il fait sans cesse (« celui qui … »). Il sert souvent de nom (« berger » veut dire « celui qui fait paître ») et montre un rôle durable, pas un acte isolé.',
+    'Particípio ativo: descreve alguém pelo que continua fazendo (“aquele que …”). Muitas vezes é usado como substantivo (“pastor” é literalmente “aquele que pastoreia”) e mostra um papel duradouro, não um ato único.',
   ],
   'h.asp.s': [
     'Passive participle: describes someone or something by what has been done to it (“blessed”, “written”).',
@@ -319,6 +362,7 @@ const TEXTS = {
     '被動分詞：以加在人或物身上的事來描述它（「蒙福的」「寫著的」）。',
     'Participio pasivo: describe a alguien o algo por lo que se le ha hecho («bendito», «escrito»).',
     'Participe passif : décrit quelqu’un ou quelque chose par ce qui lui a été fait (« béni », « écrit »).',
+    'Particípio passivo: descreve alguém ou algo pelo que lhe foi feito (“bendito”, “escrito”).',
   ],
   'h.asp.a': [
     'Infinitive absolute: often placed beside the main verb to strengthen it (“surely”, “certainly”), or used as a command.',
@@ -326,6 +370,7 @@ const TEXTS = {
     '獨立不定詞：常放在主要動詞旁邊加強語氣（「必定」「的確」），或作命令用。',
     'Infinitivo absoluto: a menudo va junto al verbo principal para reforzarlo («ciertamente»), o sirve de orden.',
     'Infinitif absolu : souvent placé à côté du verbe principal pour le renforcer (« certainement »), ou employé comme ordre.',
+    'Infinitivo absoluto: muitas vezes posto ao lado do verbo principal para reforçá-lo (“certamente”, “de fato”), ou usado como ordem.',
   ],
   'h.asp.c': [
     'Infinitive construct: the action as a noun (“to …”, “when …”), often after “to” or “when”.',
@@ -333,6 +378,7 @@ const TEXTS = {
     '附屬不定詞：把動作當作名詞（「去……」「當……的時候」），常在「為要」或「當」之後。',
     'Infinitivo constructo: la acción como sustantivo («para …», «al …»), a menudo después de «para» o «cuando».',
     'Infinitif construit : l’action comme un nom (« pour … », « quand … »), souvent après « pour » ou « quand ».',
+    'Infinitivo construto: a ação como substantivo (“…r”, “quando …”), muitas vezes depois de “para” ou “quando”.',
   ],
   // ---------------------------------------------------------------- Hebrew nouns and attached words
   'h.construct': [
@@ -341,6 +387,7 @@ const TEXTS = {
     '附屬形：與後面的詞連在一起，意思是「……的」（「耶和華的話」）。',
     'Forma constructa: unida a la palabra siguiente con «de» («palabra del SEÑOR»).',
     'État construit : relié au mot suivant par « de » (« parole de l’Éternel »).',
+    'Estado construto: ligado à palavra seguinte por “de” (“palavra do SENHOR”).',
   ],
   'h.dual': [
     'Dual: a pair, two of something (hands, eyes …).',
@@ -348,6 +395,7 @@ const TEXTS = {
     '雙數：成對的東西（雙手、雙眼……）。',
     'Dual: un par, dos de algo (manos, ojos …).',
     'Duel : une paire, deux d’une chose (mains, yeux …).',
+    'Dual: um par, duas coisas (mãos, olhos …).',
   ],
   'h.and': [
     'Starts with “and” (וְ): it links to what came before; it can also mean “but”, “then” or “so”.',
@@ -355,6 +403,7 @@ const TEXTS = {
     '前面有「和」（וְ）：與前文相連；也可以是「但」「然後」或「所以」。',
     'Empieza con «y» (וְ): enlaza con lo anterior; también puede significar «pero», «entonces» o «así que».',
     'Commence par « et » (וְ) : relie à ce qui précède ; peut aussi vouloir dire « mais », « alors » ou « donc ».',
+    'Começa com “e” (וְ): liga ao que veio antes; também pode significar “mas”, “então” ou “assim”.',
   ],
   'h.the': [
     'Starts with “the” (הַ): a specific, known person or thing.',
@@ -362,6 +411,7 @@ const TEXTS = {
     '前面有冠詞（הַ）：指特定、已知的人或物。',
     'Empieza con el artículo (הַ): una persona o cosa concreta y conocida.',
     'Commence par l’article (הַ) : une personne ou une chose précise et connue.',
+    'Começa com “o/a” (הַ): uma pessoa ou coisa específica e conhecida.',
   ],
   'h.question': [
     'Starts with הֲ, which turns the sentence into a question.',
@@ -369,6 +419,7 @@ const TEXTS = {
     '前面有 הֲ，把句子變成問句。',
     'Empieza con הֲ, que convierte la frase en pregunta.',
     'Commence par הֲ, qui fait de la phrase une question.',
+    'Começa com הֲ, que transforma a frase numa pergunta.',
   ],
   'h.prep.ב': [
     'Starts with בְּ: “in”, “with” or “by”.',
@@ -376,6 +427,7 @@ const TEXTS = {
     '前面有 בְּ：「在」「用」「藉著」。',
     'Empieza con בְּ: «en», «con» o «por».',
     'Commence par בְּ : « dans », « avec » ou « par ».',
+    'Começa com בְּ: “em”, “com” ou “por”.',
   ],
   'h.prep.ל': [
     'Starts with לְ: “to” or “for”.',
@@ -383,6 +435,7 @@ const TEXTS = {
     '前面有 לְ：「向」「給」「為」。',
     'Empieza con לְ: «a» o «para».',
     'Commence par לְ : « à » ou « pour ».',
+    'Começa com לְ: “a” ou “para”.',
   ],
   'h.prep.מ': [
     'Starts with מִ: “from”, “out of” or “more than”.',
@@ -390,6 +443,7 @@ const TEXTS = {
     '前面有 מִ：「從」「出於」「比……更」。',
     'Empieza con מִ: «de», «desde» o «más que».',
     'Commence par מִ : « de », « hors de » ou « plus que ».',
+    'Começa com מִ: “de”, “para fora de” ou “mais do que”.',
   ],
   'h.prep.כ': [
     'Starts with כְּ: “like” or “as”.',
@@ -397,6 +451,7 @@ const TEXTS = {
     '前面有 כְּ：「像」「如同」。',
     'Empieza con כְּ: «como».',
     'Commence par כְּ : « comme ».',
+    'Começa com כְּ: “como”.',
   ],
   'h.suffix': [
     'Ends with a pronoun joined to the word: “{who}”.',
@@ -404,6 +459,7 @@ const TEXTS = {
     '詞尾連著一個代名詞：「{who}」。',
     'Termina con un pronombre unido a la palabra: «{who}».',
     'Se termine par un pronom attaché au mot : « {who} ».',
+    'Termina com um pronome unido à palavra: “{who}”.',
   ],
   'h.object': [
     'Object marker (אֵת): not translated; it points to the definite object of the verb.',
@@ -411,20 +467,21 @@ const TEXTS = {
     '受詞標記（אֵת）：不翻譯出來，用來指出動詞的特定受詞。',
     'Marcador de objeto (אֵת): no se traduce; señala el objeto definido del verbo.',
     'Marqueur d’objet (אֵת) : non traduit ; il désigne l’objet défini du verbe.',
+    'Marcador de objeto (אֵת): não se traduz; aponta para o objeto definido do verbo.',
   ],
   // ---------------------------------------------------------------- pronoun endings ("my", "his" …)
-  'pn.1s': ['my, me', '我的、我', '我的、我', 'mi, me', 'mon, me'],
-  'pn.1p': ['our, us', '我们的、我们', '我們的、我們', 'nuestro, nos', 'notre, nous'],
-  'pn.2s': ['your, you', '你的、你', '你的、你', 'tu, te', 'ton, te'],
-  'pn.2p': ['your, you (plural)', '你们的、你们', '你們的、你們', 'vuestro, os', 'votre, vous'],
-  'pn.3ms': ['his, him, its', '他的、他', '他的、他', 'su, lo (de él)', 'son, le (à lui)'],
-  'pn.3fs': ['her, its', '她的、她', '她的、她', 'su, la (de ella)', 'son, la (à elle)'],
-  'pn.3p': ['their, them', '他们的、他们', '他們的、他們', 'su, los (de ellos)', 'leur, les'],
+  'pn.1s': ['my, me', '我的、我', '我的、我', 'mi, me', 'mon, me', 'meu, me'],
+  'pn.1p': ['our, us', '我们的、我们', '我們的、我們', 'nuestro, nos', 'notre, nous', 'nosso, nos'],
+  'pn.2s': ['your, you', '你的、你', '你的、你', 'tu, te', 'ton, te', 'teu, te'],
+  'pn.2p': ['your, you (plural)', '你们的、你们', '你們的、你們', 'vuestro, os', 'votre, vous', 'vosso, vos (plural)'],
+  'pn.3ms': ['his, him, its', '他的、他', '他的、他', 'su, lo (de él)', 'son, le (à lui)', 'seu, o (dele)'],
+  'pn.3fs': ['her, its', '她的、她', '她的、她', 'su, la (de ella)', 'son, la (à elle)', 'seu, a (dela)'],
+  'pn.3p': ['their, them', '他们的、他们', '他們的、他們', 'su, los (de ellos)', 'leur, les', 'seu, os (deles)'],
 } satisfies Record<string, Texts>;
 
 export type ExplainKey = keyof typeof TEXTS;
 
-const COLUMN: Record<Locale, number> = { en: 0, 'zh-Hans': 1, 'zh-Hant': 2, es: 3, fr: 4 };
+const COLUMN: Record<Locale, number> = { en: 0, 'zh-Hans': 1, 'zh-Hant': 2, es: 3, fr: 4, pt: 5 };
 
 export function explainText(key: ExplainKey, locale: Locale, values: Record<string, string> = {}) {
   const text: string = (TEXTS[key] as Texts)[COLUMN[locale]] ?? TEXTS[key][0];
