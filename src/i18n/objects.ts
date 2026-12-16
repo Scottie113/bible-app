@@ -3,7 +3,8 @@ import type { Locale } from './index';
 /**
  * The encyclopedia page (Research ▸ Encyclopedia) in the app's languages:
  * [English, 简体, 繁體, Español, Français]. "{n}" and the like are filled in by the caller.
- * The articles themselves are not translated: other languages show Wikipedia's own article.
+ * Other languages show Wikipedia's own article, then the encyclopedias — translated where a
+ * reviewed translation exists (eastonTr / isbeTr), else in English.
  */
 type Texts = [string, string, string, string, string];
 
@@ -91,6 +92,20 @@ const TEXTS = {
     '詳述 · 國際標準聖經百科（1915，英文）：{title}',
     'A fondo · ISBE (1915, en inglés): {title}',
     'En détail · ISBE (1915, en anglais) : {title}',
+  ],
+  eastonTr: [
+    'In brief · Easton’s Bible Dictionary (1897)',
+    '简介 · 伊斯顿圣经词典（1897，机器翻译，已校对）',
+    '簡介 · 伊斯頓聖經詞典（1897，機器翻譯，已校對）',
+    'En breve · Diccionario Bíblico de Easton (1897; traducción automática revisada)',
+    'En bref · Dictionnaire biblique d’Easton (1897 ; traduction automatique relue)',
+  ],
+  isbeTr: [
+    'In depth · ISBE (1915): {title}',
+    '详述 · 国际标准圣经百科（1915，机器翻译，已校对）：{title}',
+    '詳述 · 國際標準聖經百科（1915，機器翻譯，已校對）：{title}',
+    'A fondo · ISBE (1915; traducción automática revisada): {title}',
+    'En détail · ISBE (1915 ; traduction automatique relue) : {title}',
   ],
   namedInBible: [
     'Named in {n} verses of the Bible',
