@@ -1,9 +1,9 @@
 // The encyclopedia in other languages: for each Bible object, the opening of the matching
-// Wikipedia article in Spanish, French and Chinese (Simplified and Traditional), found through
+// Wikipedia article in Spanish, French, Portuguese and Chinese (Simplified and Traditional), found through
 // the English article's language links. Wikipedia text is CC BY-SA 4.0, so the app shows the
 // article title, a link to it and the licence with it.
 //
-//   node scripts/import-object-wiki.mjs
+//   node scripts/import-object-wiki.mjs [--only pt]     (--only: just these locales, comma-separated)
 //
 // Writes src/data/objects/wiki/<locale>.json: { [object id]: { title, url, paras } }.
 import fs from 'node:fs';
@@ -93,6 +93,7 @@ const ARTICLES = {
 const LOCALES = {
   es: { wiki: 'es' },
   fr: { wiki: 'fr' },
+  pt: { wiki: 'pt' },
   'zh-Hans': { wiki: 'zh', variant: 'zh-hans', full: true },
   'zh-Hant': { wiki: 'zh', variant: 'zh-hant', full: true },
 };
@@ -154,7 +155,8 @@ for (const id of ids) {
 
 // 2. The opening section (or, for full, the whole article) of each linked article, as plain text.
 fs.mkdirSync(path.join(root, 'src/data/objects/wiki'), { recursive: true });
-for (const [locale, { wiki, variant, full }] of Object.entries(LOCALES)) {
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
+for (const [locale, { wiki, variant, full }] of Object.entries(LOCALES).filter(([l]) => !only || only.includes(l))) {
   const wanted = ids.filter((id) => links[id]?.[wiki]);
   const out = {};
   // Whole-article extracts come one page per request.
