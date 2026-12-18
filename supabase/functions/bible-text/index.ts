@@ -22,7 +22,7 @@ const YVP_KEY = Deno.env.get('YVP_APP_KEY') ?? '';
 const YVP = 'https://api.youversion.com/v1';
 
 /** The reader languages the app offers. */
-const LANGUAGES = ['en', 'zh', 'es', 'fr'];
+const LANGUAGES = ['en', 'zh', 'es', 'fr', 'pt'];
 
 const ESV_COPYRIGHT =
   'Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, ' +
