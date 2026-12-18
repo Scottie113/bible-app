@@ -74,9 +74,15 @@ function appLanguage(tag: string) {
   return lower.split('-')[0];
 }
 
+/**
+ * YouVersion copies of Bibles the app already bundles (which also work offline), hidden from
+ * the list: ASV, BSB, Louis Segond 1910, 免费的易读圣经, Bíblia Livre Para Todos.
+ */
+const BUNDLED_ELSEWHERE = new Set([12, 3034, 93, 3354, 3254]);
+
 /** YouVersion versions this app key is licensed for, as translations ("yv-111" for NIV). */
 export function youVersionTranslations(): Translation[] {
-  return available.youversion.map((b) => ({
+  return available.youversion.filter((b) => !BUNDLED_ELSEWHERE.has(b.id)).map((b) => ({
     id: `yv-${b.id}`,
     abbreviation: b.abbreviation,
     name: b.title,
