@@ -23,6 +23,7 @@ panels of a Bible atlas app. Readers are ordinary Bible readers in the target la
      撒母耳, 示罗, 伯特利, 何西阿, 摩利橡树, 希实本. Book names as in 和合本 (约书亚记, 撒母耳记上).
    - `es`: Reina-Valera 1909 (e.g. Gilgal, Siquem, Ebal, Gerizim, Silo, Bet-el, Hesbón, Jordán).
    - `fr`: Louis Segond 1910 (e.g. Guilgal, Sichem, Ébal, Garizim, Silo, Béthel, Hesbon, Jourdain).
+   - `pt`: Almeida 1911 (e.g. Gilgal, Siquém, Ebal, Gerizim, Siló, Betel, Hesbom, Jordão); Brazilian spelling.
    If unsure of a rare name, transliterate sensibly in that Bible's style.
 5. Modern Arabic/Turkish site names (Khirbet el-Mefjir, Tell el-Jurn, Jiljilieh, el-A'al) stay
    in Latin letters as written; you may add nothing. Measurements: keep Easton's miles/feet
