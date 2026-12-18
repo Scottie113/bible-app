@@ -1,6 +1,7 @@
 import { en, type StringKey, type Strings } from './en';
 import { es } from './es';
 import { fr } from './fr';
+import { pt } from './pt';
 import { zhHans } from './zh-Hans';
 import { zhHant } from './zh-Hant';
 
@@ -8,9 +9,9 @@ import { zhHant } from './zh-Hant';
  * Interface language. Follows the reader's Language choice; for Chinese it
  * follows the script of the version being read (简体 or 繁體).
  */
-export type Locale = 'en' | 'zh-Hans' | 'zh-Hant' | 'es' | 'fr';
+export type Locale = 'en' | 'zh-Hans' | 'zh-Hant' | 'es' | 'fr' | 'pt';
 
-const TABLES: Record<Locale, Strings> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, es, fr };
+const TABLES: Record<Locale, Strings> = { en, 'zh-Hans': zhHans, 'zh-Hant': zhHant, es, fr, pt };
 
 /** Keys that come in _one/_other pairs, used without the suffix: t('read.notes', { n: 3 }). */
 type PluralKey = StringKey extends infer K ? (K extends `${infer Base}_one` ? Base : never) : never;
@@ -43,4 +44,4 @@ export const stringsFor = (locale: Locale): Strings => TABLES[locale];
 
 /** BCP-47 tag for dates and numbers. */
 export const dateLocale = (locale: Locale) =>
-  ({ en: 'en-US', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es', fr: 'fr' })[locale];
+  ({ en: 'en-US', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es', fr: 'fr', pt: 'pt-BR' })[locale];

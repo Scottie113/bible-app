@@ -1,5 +1,5 @@
 // Translates the English encyclopedia articles (Easton's 1897 and ISBE 1915, both public domain)
-// into Spanish, French and Simplified Chinese with a free model running on this computer through
+// into Spanish, French, Portuguese and Simplified Chinese with a free model running on this computer through
 // Ollama (https://ollama.com). This runs once, ahead of time; the app only shows the stored text.
 //
 //   ollama pull qwen2.5:14b
@@ -12,7 +12,7 @@
 //
 // Checks. Bible references inside the text stay links: each one is replaced by a marker such as
 // ⟦3⟧ before translating and must come back exactly once. The translation's length must be in
-// proportion to the English, it must not add paragraphs, and Spanish and French must not contain
+// proportion to the English, it must not add paragraphs, and Spanish, French and Portuguese must not contain
 // Chinese. (Given a short heading, the model sometimes writes a whole invented article instead.)
 // A piece that still fails after three tries is kept in English and reported.
 import fs from 'node:fs';
@@ -26,6 +26,7 @@ const articlesDir = path.join(root, 'src/data/objects/articles');
 const LANGS = {
   es: { name: 'Spanish', bible: 'the Reina-Valera 1960', ratio: [0.6, 1.9] },
   fr: { name: 'French', bible: 'the Louis Segond', ratio: [0.6, 1.9] },
+  pt: { name: 'Brazilian Portuguese', bible: 'the Almeida Bible', ratio: [0.6, 1.9] },
   'zh-Hans': { name: 'Simplified Chinese', bible: 'the Chinese Union Version (和合本)', ratio: [0.12, 0.9] },
 };
 

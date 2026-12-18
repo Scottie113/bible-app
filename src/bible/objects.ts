@@ -135,6 +135,7 @@ type WikiFile = Record<string, ObjectWiki>;
 const wikiLoaders: Record<string, () => Promise<WikiFile>> = {
   es: () => import('@/data/objects/wiki/es.json').then((m) => m.default as WikiFile),
   fr: () => import('@/data/objects/wiki/fr.json').then((m) => m.default as WikiFile),
+  pt: () => import('@/data/objects/wiki/pt.json').then((m) => m.default as WikiFile),
   'zh-Hans': () => import('@/data/objects/wiki/zh-Hans.json').then((m) => m.default as WikiFile),
   'zh-Hant': () => import('@/data/objects/wiki/zh-Hant.json').then((m) => m.default as WikiFile),
 };

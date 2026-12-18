@@ -1,13 +1,22 @@
+import almeida from '@/data/bibles/almeida';
 import asv from '@/data/bibles/asv';
+import blivre from '@/data/bibles/blivre';
+import blivretr from '@/data/bibles/blivretr';
+import bltpt from '@/data/bibles/bltpt';
+import bpm from '@/data/bibles/bpm';
 import bsb from '@/data/bibles/bsb';
 import cuvs from '@/data/bibles/cuvs';
 import cuvt from '@/data/bibles/cuvt';
 import feb from '@/data/bibles/feb';
 import kjv from '@/data/bibles/kjv';
 import lsg from '@/data/bibles/lsg';
+import nva from '@/data/bibles/nva';
 import occbs from '@/data/bibles/occbs';
 import occbt from '@/data/bibles/occbt';
+import onbv from '@/data/bibles/onbv';
 import rv1909 from '@/data/bibles/rv1909';
+import tftpt from '@/data/bibles/tftpt';
+import ulbpt from '@/data/bibles/ulbpt';
 import wcb from '@/data/bibles/wcb';
 import web from '@/data/bibles/web';
 
@@ -153,6 +162,112 @@ export const TRANSLATIONS: Translation[] = [
     license: 'Public domain',
     source: 'eBible.org spaRV1909',
     load: rv1909,
+  },
+  {
+    id: 'almeida',
+    abbreviation: 'Almeida 1911',
+    name: 'Almeida 1911 (Português)',
+    language: 'pt',
+    license: 'Public domain',
+    source: 'CrossWire PorAlmeida1911',
+    notice: 'Bíblia Sagrada, tradução de João Ferreira de Almeida, reimpressão de 1911. Domínio público. Texto do módulo PorAlmeida1911 da CrossWire.',
+    load: almeida,
+  },
+  {
+    id: 'blivre',
+    abbreviation: 'BLivre',
+    name: 'Bíblia Livre (Português)',
+    language: 'pt',
+    license: 'CC BY 3.0 BR',
+    source: 'CrossWire PorBLivre',
+    notice:
+      'Bíblia Livre © Diego Santos, Mario Sérgio e Marco Teles (sites.google.com/site/biblialivre). ' +
+      'Licença Creative Commons Atribuição 3.0 Brasil (creativecommons.org/licenses/by/3.0/br). Texto do módulo PorBLivre da CrossWire, sem as notas.',
+    load: blivre,
+  },
+  {
+    id: 'blivretr',
+    abbreviation: 'BLivre TR',
+    name: 'Bíblia Livre, Textus Receptus (Português)',
+    language: 'pt',
+    license: 'CC BY 3.0 BR',
+    source: 'eBible.org porbr2018',
+    notice:
+      'Bíblia Livre (edição Textus Receptus) © 2018 Diego Santos, Mario Sérgio e Marco Teles (sites.google.com/site/biblialivre). ' +
+      'Licença Creative Commons Atribuição 3.0 Brasil (creativecommons.org/licenses/by/3.0/br). Texto do eBible.org.',
+    load: blivretr,
+  },
+  {
+    id: 'onbv',
+    abbreviation: 'NBV',
+    name: 'Biblica® Nova Bíblia Viva (Português)',
+    language: 'pt',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org poronbv',
+    notice:
+      'Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Unmodified text from eBible.org.',
+    load: onbv,
+  },
+  {
+    id: 'bpm',
+    abbreviation: 'BPM',
+    name: 'Bíblia Portuguesa Mundial (Português)',
+    language: 'pt',
+    license: 'Public domain',
+    source: 'eBible.org porbrbsl',
+    notice: 'Bíblia Portuguesa Mundial. Domínio público. Rascunho de tradução ainda em revisão, segundo os seus autores. Texto do eBible.org.',
+    load: bpm,
+  },
+  {
+    id: 'nva',
+    abbreviation: 'NVA',
+    name: 'Bíblia Nova Versão de Acesso Livre (Português)',
+    language: 'pt',
+    license: 'CC BY-SA 4.0',
+    source: 'CrossWire PorNVA',
+    notice:
+      'Bíblia Nova Versão de Acesso Livre (NVA), baseada na Unlocked Literal Bible. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Texto do módulo PorNVA da CrossWire, sem as notas.',
+    load: nva,
+  },
+  {
+    id: 'ulbpt',
+    abbreviation: 'ULB',
+    name: 'Unlocked Literal Bible (Português do Brasil)',
+    language: 'pt',
+    license: 'CC BY-SA 4.0',
+    source: 'Door43 pt-br_ulb v6.9',
+    notice:
+      'Brazilian Portuguese Unlocked Literal Bible, Door43 (git.door43.org/Door43-Catalog/pt-br_ulb). ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Footnotes and headings not shown.',
+    load: ulbpt,
+  },
+  {
+    id: 'tftpt',
+    abbreviation: 'TfT',
+    name: 'Tradução para Tradutores (Português, Novo Testamento)',
+    language: 'pt',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org portft',
+    coverage: 'nt',
+    notice:
+      'A Bíblia Sagrada, Tradução para Tradutores © 2018 Ellis W. Deibler, Jr. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Text from eBible.org.',
+    load: tftpt,
+  },
+  {
+    id: 'bltpt',
+    abbreviation: 'BLT',
+    name: 'Bíblia Livre Para Todos (Português, Novo Testamento)',
+    language: 'pt',
+    license: 'CC BY-SA 4.0',
+    source: 'eBible.org porblt',
+    coverage: 'nt',
+    notice:
+      'Bíblia Livre Para Todos © 2022 Free Bible Ministry, Inc. ' +
+      'Licensed under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Text from eBible.org.',
+    load: bltpt,
   },
 ];
 

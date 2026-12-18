@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 import * as OpenCC from 'opencc-js';
 
-const LANGS = ['zh-Hans', 'es', 'fr'];
+const LANGS = ['zh-Hans', 'es', 'fr', 'pt'];
 const outDir = 'src/data/atlas/easton';
 const toTraditional = OpenCC.Converter({ from: 'cn', to: 'tw' });
 const chunkKey = (id) => (/^[a-z]/.test(id) ? id[0] : '_');

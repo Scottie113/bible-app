@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * Atlas place names in Chinese (简/繁), Spanish and French, as the app's Bibles spell them.
+ * Atlas place names in Chinese (简/繁), Spanish, French and Portuguese, as the app's Bibles spell them.
  * Run after scripts/import-atlas-details.mjs.
  *
  *   node scripts/import-atlas-names.mjs <cache folder>
  *
  * Candidate names come from Wikidata labels and aliases (CC0) for the places that have a
  * Wikidata id. Each candidate is checked against the verses that mention the place in
- * that language's Bible (CUV 简体 / 繁體, Reina-Valera 1909, Louis Segond), and the one
+ * that language's Bible (CUV 简体 / 繁體, Reina-Valera 1909, Louis Segond, Bíblia Livre), and the one
  * those verses actually use wins: so Jericho is 耶利哥 (the Bible's name) rather than the
  * modern 杰里科. A place keeps its English name when no candidate is found in the text.
  * Wikidata answers are cached in the folder (wikidata-labels.json).
  *
- * Output: src/data/atlas/place-names.json  { [placeId]: { 'zh-Hans'?, 'zh-Hant'?, es?, fr? } }
+ * Output: src/data/atlas/place-names.json  { [placeId]: { 'zh-Hans'?, 'zh-Hant'?, es?, fr?, pt? } }
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,10 +38,10 @@ const details = Object.assign(
 );
 
 // --- Wikidata labels and aliases (cached) ---
-const LANGS = ['zh', 'zh-hans', 'zh-hant', 'zh-cn', 'zh-tw', 'zh-hk', 'es', 'fr'];
+const LANGS = ['zh', 'zh-hans', 'zh-hant', 'zh-cn', 'zh-tw', 'zh-hk', 'es', 'fr', 'pt', 'pt-br'];
 const cachePath = join(cacheDir, 'wikidata-labels.json');
 const cache = existsSync(cachePath) ? readJson(cachePath) : {};
-const qids = [...new Set(places.map((p) => details[p.id]?.wikidata).filter((q) => q && !(q in cache)))];
+const qids = [...new Set(places.map((p) => details[p.id]?.wikidata).filter((q) => q && !(q in cache && 'pt' in cache[q])))];
 for (let i = 0; i < qids.length; i += 50) {
   const batch = qids.slice(i, i + 50);
   const url =
@@ -89,6 +89,7 @@ function variants(name) {
   const base = name.replace(/\s*[(（][^)）]*[)）]\s*/g, '').trim();
   out.add(base);
   out.add(base.replace(/^(tel|tell|tel·|río|monte|mont|mer|mar)\s+/i, ''));
+  out.add(base.replace(/^(rio|antigo|antiga)\s+/i, '').replace(/\s+(antigo|antiga)$/i, ''));
   out.add(base.replace(/^(特尔|特爾|泰勒)/, ''));
   out.add(base.replace(/(城|古城|遗址|遺址)$/, ''));
   return [...out].filter((v) => v);
@@ -112,6 +113,8 @@ const TARGETS = [
   { locale: 'zh-Hant', bible: 'cuvt', langs: ['zh-hant', 'zh-tw', 'zh-hk', 'zh', 'zh-hans', 'zh-cn'] },
   { locale: 'es', bible: 'rv1909', langs: ['es'] },
   { locale: 'fr', bible: 'lsg', langs: ['fr'] },
+  // Bíblia Livre: Almeida's names in today's spelling (Egito, Moisés), as readers expect on a map.
+  { locale: 'pt', bible: 'blivre', langs: ['pt-br', 'pt'] },
 ];
 
 function count(texts, name) {
@@ -134,7 +137,7 @@ for (const place of places) {
     const texts = verses.map((v) => verseText(target.bible, v)).filter(Boolean);
     if (!texts.length) continue;
     const candidates = new Set(target.langs.flatMap((l) => (labels[l] ?? []).flatMap(variants)));
-    // Spanish and French Bibles often keep the English spelling (Dan, Gath).
+    // Spanish, French and Portuguese Bibles often keep the English spelling (Dan, Gath).
     if (!target.locale.startsWith('zh')) candidates.add(place.name);
     let best;
     let bestCount = 0;
@@ -250,6 +253,27 @@ console.log(`Second pass named ${extra} more`);
 // "米甸人" (Midianites), "亚兰王" (king of Aram): the place is the name itself.
 for (const names of Object.values(out))
   for (const l of ['zh-Hans', 'zh-Hant']) if (names[l]?.length > 2 && /[人王]$/.test(names[l])) names[l] = names[l].slice(0, -1);
+
+// Portuguese names the passes above miss or cut short: Bíblia Livre writes "monte das Oliveiras",
+// "mar Vermelho" in lower case, and Wikidata lacks some. Each is kept only if the Bíblia Livre has it.
+const PT_NAMES = {
+  Lebanon: 'Líbano', Negeb: 'Negueve', Nile: 'Nilo', 'Red Sea': 'Mar Vermelho', Asher: 'Aser',
+  'Ramoth-gilead': 'Ramote de Gileade', Naphtali: 'Naftali', Zebulun: 'Zebulom', Arabah: 'Arabá',
+  'Ephraim (Territory)': 'Efraim', 'Benjamin (Territory)': 'Benjamim', Issachar: 'Issacar', Ammon: 'Amom',
+  Reuben: 'Rúben', 'River of Arnon': 'Arnom', Horeb: 'Horebe', 'Mount Horeb': 'Monte Horebe',
+  'Mount of Olives': 'Monte das Oliveiras', 'Holy Place': 'Lugar Santo', 'Most Holy Place': 'Santo dos Santos',
+  'Salt Sea': 'Mar Salgado', 'Sea of Galilee': 'Mar da Galileia', 'West Manasseh': 'Manassés',
+  'East Manasseh (Half-Tribe)': 'Manassés',
+};
+{
+  const text = allVerses('blivre').map(([, t]) => t).join('\n').toLowerCase();
+  for (const [english, name] of Object.entries(PT_NAMES)) {
+    const matching = places.filter((p) => p.name === english);
+    if (!matching.length) console.warn(`PT_NAMES: no place "${english}"`);
+    else if (!text.includes(name.toLowerCase())) console.warn(`PT_NAMES: "${name}" not in the Bíblia Livre`);
+    else for (const p of matching) (out[p.id] ??= {}).pt = name;
+  }
+}
 
 // A place named in one Chinese script but not the other: show that name rather than English.
 for (const names of Object.values(out)) {
