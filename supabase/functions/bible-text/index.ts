@@ -291,7 +291,9 @@ const decode = (s: string) =>
 function splitHtml(html: string, book: string, chapter: number): string[] | undefined {
   const cleaned = html
     .replace(/<(h\d|header)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<([a-z0-9]+)\b[^>]*class="[^"]*\b(?:note|footnote|heading|label|yv-h|yv-n)\b[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<([a-z0-9]+)\b[^>]*class="[^"]*\b(?:note|footnote|heading|label|yv-h|yv-n|yv-vlbl)\b[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    // Small capitals (L<sc>ord</sc>) are LORD.
+    .replace(/<span\b[^>]*class="[^"]*\bsc\b[^"]*"[^>]*>([^<]*)<\/span>/gi, (_, s: string) => s.toUpperCase())
     .replace(/<([a-z0-9]+)\b[^>]*data-verse-footnote[^>]*>[\s\S]*?<\/\1>/gi, ' ');
   const marker = new RegExp(
     `<[a-z0-9]+\\b[^>]*?(?:\\bv="(\\d+)"|data-usfm="${book}\\.${chapter}\\.(\\d+)"|data-verse="(\\d+)")[^>]*>`,
@@ -306,7 +308,9 @@ function splitHtml(html: string, book: string, chapter: number): string[] | unde
   const verses: string[] = [];
   starts.forEach((s, i) => {
     const chunk = cleaned.slice(s.at, starts[i + 1]?.at ?? cleaned.length);
-    const text = decode(chunk.replace(/<[^>]+>/g, ' '))
+    // Lines and paragraphs become spaces; inline tags (names, small capitals, words of Jesus)
+    // vanish, so "L<span>ord</span>" and "叫<span>尼哥德慕</span>，" don't split apart.
+    const text = decode(chunk.replace(/<\/?(?:div|p|br|li|tr|td|table|blockquote)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, ''))
       .replace(/\s+/g, ' ')
       .trim()
       .replace(new RegExp(`^${s.verse}\\s+`), '');
