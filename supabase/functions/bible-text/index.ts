@@ -87,18 +87,40 @@ type YvBible = {
 
 type Listed = { id: number; abbreviation: string; title: string; language: string; copyright: string };
 
+// ---- Short-term memory of things that rarely change ----
+//
+// YouVersion limits requests per app key. The list of licensed versions and each version's
+// details (name, copyright line) are kept in memory for a while instead of being asked for on
+// every app start and every chapter. Bible text itself is never kept: YouVersion's caching
+// guide forbids storing it.
+
+const LIST_FOR_MS = 60 * 60 * 1000; // the licensed list: 1 hour
+const INFO_FOR_MS = 24 * 60 * 60 * 1000; // a version's name and copyright: 1 day
+let listed: { at: number; youversion: Listed[] } | undefined;
+const infos = new Map<number, { at: number; info: YvBible }>();
+
 async function available() {
-  const youversion: Listed[] = [];
-  // A YouVersion problem (bad key, outage) must not hide ESV, so it only empties its own list.
-  if (YVP_KEY) {
+  // A YouVersion problem (bad key, outage, rate limit) must not hide ESV, so it only affects its
+  // own list, and a list from earlier is kept rather than emptied.
+  if (YVP_KEY && (!listed || Date.now() - listed.at > LIST_FOR_MS)) {
     try {
+      const youversion: Listed[] = [];
       await listYouVersion(youversion);
+      listed = { at: Date.now(), youversion };
     } catch (e) {
       console.error('YouVersion list failed:', e instanceof Error ? e.message : e);
-      youversion.length = 0;
     }
   }
-  return { esv: !!ESV_KEY, youversion };
+  return { esv: !!ESV_KEY, youversion: YVP_KEY ? (listed?.youversion ?? []) : [] };
+}
+
+/** A version's details (name, copyright), from memory when asked for in the last day. */
+async function bibleInfo(bible: number): Promise<YvBible> {
+  const kept = infos.get(bible);
+  if (kept && Date.now() - kept.at < INFO_FOR_MS) return kept.info;
+  const info = (await yvGet(`${YVP}/bibles/${bible}`)) as YvBible;
+  infos.set(bible, { at: Date.now(), info });
+  return info;
 }
 
 async function listYouVersion(youversion: Listed[]) {
@@ -322,7 +344,7 @@ function splitHtml(html: string, book: string, chapter: number): string[] | unde
 async function yvChapter(bible: number, book: string, chapter: number) {
   if (!YVP_KEY) throw new HttpError(503, 'YouVersion is not set up on this server');
   const [info, passage] = await Promise.all([
-    yvGet(`${YVP}/bibles/${bible}`) as Promise<YvBible>,
+    bibleInfo(bible),
     yvGet(`${YVP}/bibles/${bible}/passages/${book}.${chapter}?format=html&include_headings=false&include_notes=false`),
   ]);
   const copyright = info.copyright || info.promotional_content || '';
