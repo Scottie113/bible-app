@@ -76,9 +76,10 @@ function appLanguage(tag: string) {
 
 /**
  * YouVersion copies of Bibles the app already bundles (which also work offline), hidden from
- * the list: ASV, BSB, Louis Segond 1910, 免费的易读圣经, Bíblia Livre Para Todos.
+ * the list: ASV, BSB, Louis Segond 1910, 免费的易读圣经, Bíblia Livre Para Todos, 当代译本 / 當代譯本
+ * and Nova Bíblia Viva.
  */
-const BUNDLED_ELSEWHERE = new Set([12, 3034, 93, 3354, 3254]);
+const BUNDLED_ELSEWHERE = new Set([12, 3034, 93, 3354, 3254, 36, 1392, 1966]);
 
 /** YouVersion versions this app key is licensed for, as translations ("yv-111" for NIV). */
 export function youVersionTranslations(): Translation[] {
