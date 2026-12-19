@@ -54,6 +54,8 @@ export const es: Strings = {
   'read.notes_one': '{n} nota',
   'read.notes_other': '{n} notas',
   'read.mentions': 'Sus notas y documentos sobre esto',
+  'verse.encyclopedia': 'En la enciclopedia',
+  'verse.notes': 'Sus notas sobre este versículo',
 
   'verse.signInToHighlight': 'Inicie sesión para resaltar y tomar notas',
   'verse.addToNote': '+ Añadir a una nota',

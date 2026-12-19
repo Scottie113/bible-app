@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,8 @@ import {
   type ObjectScope,
   type ObjectWiki,
 } from '@/bible/objects';
+import { useLocalSearchParams } from 'expo-router';
+
 import { useReadingLocation } from '@/bible/reading-location';
 import { useChapter } from '@/bible/source';
 import { formatRef, fromVerseId, parseRef } from '@/bible/verse-id';
@@ -50,6 +52,18 @@ export default function ObjectsScreen() {
   const [choosingBook, setChoosingBook] = useState(false);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<ObjectFound | null>(null);
+
+  // Opened from a verse in the Read tab: /objects?book=43&chapter=3&verse=16&open=<object id>.
+  const params = useLocalSearchParams<{ book?: string; chapter?: string; verse?: string; open?: string }>();
+  useEffect(() => {
+    const b = Number(params.book);
+    if (!b) return;
+    const c = params.chapter ? Number(params.chapter) : null;
+    const v = params.verse ? Number(params.verse) : null;
+    const next = { book: b, chapter: c, verse: c == null ? null : v };
+    setScope(next);
+    setOpen(params.open ? (objectsIn(next).find((o) => o.object.id === params.open) ?? null) : null);
+  }, [params.book, params.chapter, params.verse, params.open]);
 
   const { book, chapter, verse } = scope;
   const found = useMemo(() => objectsIn(scope), [scope]);
