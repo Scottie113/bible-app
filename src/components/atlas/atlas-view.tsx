@@ -18,6 +18,7 @@ import {
   type ChronologyId,
 } from '@/atlas/chronology';
 import {
+  eventTitle,
   events,
   placeById,
   placeName,
@@ -592,7 +593,7 @@ export default function AtlasView({ dark, locale, onOpenVerse }: Props) {
                 {current.slice(0, 40).map((e) => (
                   <li key={e.id}>
                     <button onClick={() => setSelected({ kind: 'event', id: e.id })}>
-                      <span>{e.title}</span>
+                      <span>{eventTitle(e)}</span>
                       <span className="atlas-muted">{rangeLabel(e, chronology)}</span>
                     </button>
                   </li>
@@ -1223,7 +1224,7 @@ function EventPanel({
   return (
     <>
       <button className="atlas-back" onClick={onBack}>{t('atlas.back')}</button>
-      <h2>{event.title}</h2>
+      <h2>{eventTitle(event)}</h2>
       <div className="atlas-muted">{rangeLabel(event, chronology)}</div>
       {event.places.length > 0 && (
         <>

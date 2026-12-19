@@ -7,6 +7,7 @@ import { BOOKS, bookName, normalizeName } from '@/bible/books';
 import { formatRef, fromVerseId, parseRef } from '@/bible/verse-id';
 import PLACE_NAMES from '@/data/atlas/place-names.json';
 import { getLocale, t, type Locale, type TKey } from '@/i18n';
+import EVENT_TITLES from '@/data/atlas/event-titles.json';
 import EVENTS from '@/data/atlas/events.json';
 import PLACES from '@/data/atlas/places.json';
 import VERSE_YEARS from '@/data/atlas/verse-years.json';
@@ -40,6 +41,15 @@ export function placeName(p: Place | undefined) {
   if (!p) return undefined;
   const locale = getLocale();
   return (locale === 'en' ? undefined : placeNames[p.id]?.[locale]) ?? p.name;
+}
+
+/** Event titles in other languages (machine-translated, then reviewed by hand), by event id. */
+const eventTitles = EVENT_TITLES as Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
+
+/** An event's title in the interface language, or its English title. */
+export function eventTitle(e: AtlasEvent) {
+  const locale = getLocale();
+  return (locale === 'en' ? undefined : eventTitles[e.id]?.[locale]) ?? e.title;
 }
 
 /** Places named in each verse. */
@@ -226,12 +236,12 @@ export async function suggest(query: string): Promise<Suggestion[]> {
   }).slice(0, 5);
   for (const h of historyMatches) out.push({ kind: h.kind, label: historyText(h).title, sub: historyText(h).place, id: h.id });
 
-  // Events whose title contains the words.
-  for (const e of events.filter((x) => normalizeName(x.title).includes(q)).slice(0, 4)) {
+  // Events whose title (English or the interface language) contains the words.
+  for (const e of events.filter((x) => normalizeName(`${x.title} ${eventTitle(x)}`).includes(q)).slice(0, 4)) {
     out.push({
       kind: 'event',
-      label: e.title,
-      make: () => ({ kind: 'event', label: e.title, verses: e.refs, places: e.places }),
+      label: eventTitle(e),
+      make: () => ({ kind: 'event', label: eventTitle(e), verses: e.refs, places: e.places }),
     });
   }
   return out;
