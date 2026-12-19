@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { findRefs, refLabel, type FoundRef } from '@/bible/find-refs';
 import { useReadingLocation } from '@/bible/reading-location';
 import { Screen } from '@/components/screen';
-import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, Fonts, Spacing } from '@/constants/theme';
@@ -16,15 +15,11 @@ import { useAccount, useStoreState } from '@/sync/account';
 const SAVE_DELAY_MS = 600;
 
 export default function NoteScreen() {
-  const { configured, session } = useAccount();
-  if (!configured) {
-    return (
-      <Screen>
-        <AccountsNotSetUp />
-      </Screen>
-    );
-  }
-  return <Screen>{session ? <NoteEditor /> : session === null ? <SignIn /> : null}</Screen>;
+  return (
+    <Screen>
+      <NoteEditor />
+    </Screen>
+  );
 }
 
 /**

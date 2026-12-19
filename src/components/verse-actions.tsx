@@ -29,7 +29,7 @@ export type VerseMention = { kind: 'note' | 'doc'; id: string; title: string; sn
 
 /** Bar shown under a tapped verse: highlight colors, add to note, close. */
 export function VerseActions({ verseId, quote, onClose, mentions, onOpenMention }: Props) {
-  const { session, store } = useAccount();
+  const { store } = useAccount();
   const { highlights } = useStoreState();
   const router = useRouter();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -38,21 +38,6 @@ export function VerseActions({ verseId, quote, onClose, mentions, onOpenMention 
   const label = formatRef(fromVerseId(verseId));
   const current = highlights[verseId];
   const currentColor = current && !current.deleted_at ? current.color : null;
-
-  if (!session || !store) {
-    return (
-      <ThemedView type="backgroundElement" style={styles.panel}>
-        <View style={styles.bar}>
-          <ThemedText type="small">{label}</ThemedText>
-          <Pressable onPress={() => router.push('/docs/notes')} accessibilityRole="link">
-            <ThemedText type="linkPrimary">{t('verse.signInToHighlight')}</ThemedText>
-          </Pressable>
-          <CloseButton onPress={onClose} />
-        </View>
-        <VerseExtras verseId={verseId} mentions={mentions} onOpenMention={onOpenMention} />
-      </ThemedView>
-    );
-  }
 
   const toggle = (color: HighlightColor) => store.setHighlight(verseId, currentColor === color ? null : color);
 

@@ -131,6 +131,13 @@ export const zhHant: Strings = {
   'status.savingN': '正在儲存 {n} 項…',
 
   'notes.title': '筆記',
+  'backup.onDevice': '你的筆記、標記和文件只儲存在這台裝置上。如需備份或轉到另一台裝置，請匯出備份檔案，再在那台裝置上匯入。',
+  'backup.browserWarning': '清除瀏覽器資料、使用私密視窗，或（在 iPhone 和 iPad 上）7 天不開啟本網站，都可能使它們被刪除，請不時匯出備份。',
+  'backup.export': '匯出備份',
+  'backup.import': '匯入備份',
+  'backup.imported': '已匯入 {n} 項。',
+  'backup.nothingNew': '沒有新內容：這台裝置已有該備份中的全部內容。',
+  'backup.notBackup': '該檔案不是 InterLinear Bible 的備份。',
   'notes.new': '+ 新增筆記',
   'notes.search': '搜尋筆記',
   'notes.noMatch': '沒有符合的筆記。',

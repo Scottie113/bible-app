@@ -135,6 +135,13 @@ export const fr: Strings = {
   'status.savingN': 'Enregistrement de {n}…',
 
   'notes.title': 'Notes',
+  'backup.onDevice': 'Vos notes, surlignages et documents sont enregistrés uniquement sur cet appareil. Pour en garder une copie ou les transférer sur un autre appareil, exportez une sauvegarde et importez-la là-bas.',
+  'backup.browserWarning': 'Effacer les données du navigateur, utiliser une fenêtre privée ou (sur iPhone et iPad) ne pas ouvrir ce site pendant 7 jours peut les effacer ; exportez une sauvegarde de temps en temps.',
+  'backup.export': 'Exporter une sauvegarde',
+  'backup.import': 'Importer une sauvegarde',
+  'backup.imported': '{n} éléments importés.',
+  'backup.nothingNew': 'Rien de nouveau : cet appareil contient déjà tout ce qui est dans cette sauvegarde.',
+  'backup.notBackup': 'Ce fichier n’est pas une sauvegarde InterLinear Bible.',
   'notes.new': '+ Nouvelle note',
   'notes.search': 'Rechercher dans vos notes',
   'notes.noMatch': 'Aucune note ne correspond.',

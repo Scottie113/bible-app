@@ -10,8 +10,11 @@ type AnyRow = Note | Highlight | ReadingState | DocumentRow;
 const TABLES = ['notes', 'highlights', 'reading_state', 'documents'] as const;
 
 /**
- * One signed-in person's notes, highlights and reading place, kept on the
- * device and synced with the server.
+ * One person's notes, highlights, documents and reading place, kept on the device.
+ * With no server (db = null, as the app runs now) that is all: nothing leaves the device,
+ * and backups move data between devices (exportBackup / importBackup).
+ *
+ * With a server it also syncs:
  *
  * - Every change is saved on the device first (works offline, feels instant),
  *   then queued in the "outbox" and sent to the server.
@@ -40,6 +43,17 @@ const EMPTY: StoreState = {
   status: 'loading',
 };
 
+/** Marks a file as an InterLinear Bible backup. */
+const BACKUP_APP = 'InterLinear Bible backup';
+type Backup = {
+  app: string;
+  version: number;
+  exported_at: string;
+  notes: Note[];
+  highlights: Highlight[];
+  documents: DocumentRow[];
+};
+
 const RETRY_MS = 15_000;
 /** Re-read a few seconds before the last pull, in case of rows committed slightly out of order. */
 const PULL_OVERLAP_MS = 5_000;
@@ -59,7 +73,7 @@ export class UserStore {
   private runs = 0;
 
   constructor(
-    private readonly db: SupabaseClient,
+    private readonly db: SupabaseClient | null,
     readonly userId: string,
   ) {}
 
@@ -94,13 +108,17 @@ export class UserStore {
     }
     // Stopped (or restarted) while loading: let the newest start() carry on.
     if (this.closed || run !== this.runs) return;
+    if (!this.db) {
+      this.set({ status: 'synced' }, false);
+      return;
+    }
     this.listen();
     await this.sync();
   }
 
   stop() {
     this.closed = true;
-    if (this.channel) void this.db.removeChannel(this.channel);
+    if (this.channel) void this.db?.removeChannel(this.channel);
     this.channel = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
@@ -112,7 +130,7 @@ export class UserStore {
 
   /** Send pending changes, then fetch anything new. Safe to call any time. */
   async sync() {
-    if (this.closed) return;
+    if (this.closed || !this.db) return;
     const sent = await this.flush();
     // Couldn't send: we're offline, so don't wait for a download to time out as well.
     const pulled = sent && (await this.pull());
@@ -147,6 +165,7 @@ export class UserStore {
 
   // ---------------------------------------------------------------- local changes
   private enqueue(entry: string) {
+    if (!this.db) return; // device only: the change is already saved
     if (!this.state.outbox.includes(entry)) this.set({ outbox: [...this.state.outbox, entry] });
     void this.sync();
   }
@@ -243,6 +262,61 @@ export class UserStore {
     this.enqueue('reading_state:me');
   }
 
+  // ---------------------------------------------------------------- backup file
+
+  /** Everything worth keeping, as the text of a backup file. Deleted items are kept so deletions carry over. */
+  exportBackup(): string {
+    const backup: Backup = {
+      app: BACKUP_APP,
+      version: 1,
+      exported_at: now(),
+      notes: Object.values(this.state.notes),
+      highlights: Object.values(this.state.highlights),
+      documents: Object.values(this.state.documents),
+    };
+    return JSON.stringify(backup);
+  }
+
+  /**
+   * Merge a backup file into what is on this device: for each note, highlight and document the
+   * newer version wins, so importing the same file twice changes nothing.
+   * Returns how many items were added or updated, or null if the text is not a backup.
+   */
+  importBackup(text: string): number | null {
+    let backup: Partial<Backup>;
+    try {
+      backup = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    if (!backup || backup.app !== BACKUP_APP || typeof backup.version !== 'number') return null;
+    const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+    const notes = { ...this.state.notes };
+    const highlights = { ...this.state.highlights };
+    const documents = { ...this.state.documents };
+    let changed = 0;
+    for (const n of list<Note>(backup.notes)) {
+      if (typeof n?.id !== 'string' || typeof n.updated_at !== 'string') continue;
+      if (notes[n.id]?.updated_at === n.updated_at || !newer(notes[n.id], n)) continue;
+      notes[n.id] = { ...n, user_id: this.userId, verse_ids: verseIdsIn(`${n.title ?? ''}\n${n.body ?? ''}`) };
+      changed++;
+    }
+    for (const h of list<Highlight>(backup.highlights)) {
+      if (typeof h?.verse_id !== 'number' || typeof h.updated_at !== 'string') continue;
+      if (highlights[h.verse_id]?.updated_at === h.updated_at || !newer(highlights[h.verse_id], h)) continue;
+      highlights[h.verse_id] = { ...h, user_id: this.userId };
+      changed++;
+    }
+    for (const d of list<DocumentRow>(backup.documents)) {
+      if (typeof d?.id !== 'string' || typeof d.updated_at !== 'string') continue;
+      if (documents[d.id]?.updated_at === d.updated_at || !newer(documents[d.id], d)) continue;
+      documents[d.id] = { ...d, user_id: this.userId };
+      changed++;
+    }
+    if (changed) this.set({ notes, highlights, documents });
+    return changed;
+  }
+
   // ---------------------------------------------------------------- server
   private rowFor(entry: string): { table: TableName; row: object; conflict: string } | null {
     const [table, key] = entry.split(':') as [TableName, string];
@@ -268,6 +342,8 @@ export class UserStore {
 
   /** Send the outbox. Returns false if the server could not be reached. */
   private async flush(): Promise<boolean> {
+    const db = this.db;
+    if (!db) return true;
     if (this.flushing) return true;
     this.flushing = true;
     try {
@@ -275,7 +351,7 @@ export class UserStore {
         const item = this.rowFor(entry);
         if (item) {
           const sentAt = this.snapshotOf(entry);
-          const { data, error } = await this.db
+          const { data, error } = await db
             .from(item.table)
             .upsert(item.row, { onConflict: item.conflict })
             .select();
@@ -303,13 +379,15 @@ export class UserStore {
 
   /** Fetch every row changed since the last pull. Returns false if offline. */
   private async pull(): Promise<boolean> {
+    const db = this.db;
+    if (!db) return true;
     const since = this.state.lastPulled
       ? new Date(Date.parse(this.state.lastPulled) - PULL_OVERLAP_MS).toISOString()
       : '1970-01-01T00:00:00Z';
     let newest = this.state.lastPulled;
     try {
       for (const table of TABLES) {
-        const { data, error } = await this.db
+        const { data, error } = await db
           .from(table)
           .select('*')
           .gt('synced_at', since)
@@ -360,6 +438,7 @@ export class UserStore {
 
   /** Live updates from other devices. */
   private listen() {
+    if (!this.db) return;
     const filter = `user_id=eq.${this.userId}`;
     const channel = this.db.channel(`user-${this.userId}`);
     for (const table of TABLES) {
