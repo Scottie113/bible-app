@@ -17,14 +17,14 @@ import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
 import { useVerseScroll } from '@/components/use-verse-scroll';
 import { VersionCredit } from '@/components/version-credit';
-import { VerseActions } from '@/components/verse-actions';
+import { VerseActions, type VerseMention } from '@/components/verse-actions';
 import { Fonts, HighlightColors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useStoreState } from '@/sync/account';
 
 /** A note or document that mentions a verse. */
-type Mention = { kind: 'note' | 'doc'; id: string; title: string; snippet: string };
+type Mention = VerseMention;
 
 export default function ReadScreen() {
   const { book, chapter, language, translation, setTranslation } = useReadingLocation();
@@ -61,6 +61,11 @@ export default function ReadScreen() {
   const chapterNotes = notesByVerse.get(chapterStart);
 
   const selected = focused && verses?.[focused - 1];
+  const openMention = (m: Mention) => {
+    setNotesFor(null);
+    if (m.kind === 'note') router.push({ pathname: '/docs/notes/[id]', params: { id: m.id } });
+    else router.push({ pathname: '/docs/[id]', params: { id: m.id } });
+  };
 
   return (
     <Screen ref={scrollRef}>
@@ -140,6 +145,8 @@ export default function ReadScreen() {
                     verseId={v.id}
                     quote={{ text: v.text, translation: getTranslation(translation).abbreviation }}
                     onClose={() => setFocused(null)}
+                    mentions={verseNotes}
+                    onOpenMention={openMention}
                   />
                 )}
               </View>
@@ -153,11 +160,7 @@ export default function ReadScreen() {
       <NotesList
         notes={notesFor}
         onClose={() => setNotesFor(null)}
-        onOpen={(m) => {
-          setNotesFor(null);
-          if (m.kind === 'note') router.push({ pathname: '/docs/notes/[id]', params: { id: m.id } });
-          else router.push({ pathname: '/docs/[id]', params: { id: m.id } });
-        }}
+        onOpen={openMention}
       />
     </Screen>
   );

@@ -54,6 +54,8 @@ export const zhHant: Strings = {
   'read.notes_one': '{n} 則筆記',
   'read.notes_other': '{n} 則筆記',
   'read.mentions': '與此相關的筆記和文件',
+  'verse.encyclopedia': '百科中的相關條目',
+  'verse.notes': '你對這節經文的筆記',
 
   'verse.signInToHighlight': '登入後即可標記經文和寫筆記',
   'verse.addToNote': '+ 加入筆記',

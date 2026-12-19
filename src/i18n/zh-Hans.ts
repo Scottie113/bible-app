@@ -54,6 +54,8 @@ export const zhHans: Strings = {
   'read.notes_one': '{n} 条笔记',
   'read.notes_other': '{n} 条笔记',
   'read.mentions': '与此相关的笔记和文档',
+  'verse.encyclopedia': '百科中的相关条目',
+  'verse.notes': '你对这节经文的笔记',
 
   'verse.signInToHighlight': '登录后即可标记经文和写笔记',
   'verse.addToNote': '+ 加入笔记',

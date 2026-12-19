@@ -56,6 +56,8 @@ export const en = {
   'read.notes_one': '{n} note',
   'read.notes_other': '{n} notes',
   'read.mentions': 'Your notes and documents on this',
+  'verse.encyclopedia': 'In the encyclopedia',
+  'verse.notes': 'Your notes on this verse',
 
   'verse.signInToHighlight': 'Sign in to highlight and take notes',
   'verse.addToNote': '+ Add to note',
