@@ -9,7 +9,6 @@ import type { VerseRef } from '@/bible/verse-id';
 import RichEditor, { type SavePayload } from '@/components/editor/rich-editor';
 import { getTemplates } from '@/components/editor/templates';
 import { Screen } from '@/components/screen';
-import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
@@ -21,17 +20,6 @@ import { useAccount, useStoreState } from '@/sync/account';
 const TITLE_SAVE_DELAY_MS = 600;
 
 export default function DocScreen() {
-  const { configured, session } = useAccount();
-  if (!configured) {
-    return (
-      <Screen>
-        <AccountsNotSetUp />
-      </Screen>
-    );
-  }
-  if (!session) {
-    return <Screen>{session === null ? <SignIn /> : <ActivityIndicator />}</Screen>;
-  }
   return <DocEditor />;
 }
 

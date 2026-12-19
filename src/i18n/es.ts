@@ -134,6 +134,13 @@ export const es: Strings = {
   'status.savingN': 'Guardando {n}…',
 
   'notes.title': 'Notas',
+  'backup.onDevice': 'Sus notas, resaltados y documentos se guardan solo en este dispositivo. Para tener una copia o pasarlos a otro dispositivo, exporte una copia de seguridad e impórtela allí.',
+  'backup.browserWarning': 'Borrar los datos del navegador, usar una ventana privada o (en iPhone y iPad) no abrir este sitio durante 7 días puede borrarlos; exporte una copia de seguridad de vez en cuando.',
+  'backup.export': 'Exportar copia de seguridad',
+  'backup.import': 'Importar copia de seguridad',
+  'backup.imported': 'Se importaron {n} elementos.',
+  'backup.nothingNew': 'Nada nuevo: este dispositivo ya tiene todo lo de esa copia.',
+  'backup.notBackup': 'Ese archivo no es una copia de seguridad de InterLinear Bible.',
   'notes.new': '+ Nueva nota',
   'notes.search': 'Buscar en sus notas',
   'notes.noMatch': 'Ninguna nota coincide.',

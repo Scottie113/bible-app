@@ -1,57 +1,71 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { refLabel, findRefs } from '@/bible/find-refs';
 import { DocsSubNav } from '@/components/docs-subnav';
 import { Screen } from '@/components/screen';
-import { AccountsNotSetUp, SignIn } from '@/components/sign-in';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Accent, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n/use-i18n';
 import { useAccount, useStoreState } from '@/sync/account';
+import { canImportBackup, pickBackupFile, saveBackupFile } from '@/sync/backup-file';
 
 export default function NotesScreen() {
-  const { configured, session } = useAccount();
-  const { t } = useI18n();
-
-  if (!configured) {
-    return (
-      <Screen>
-        <DocsSubNav />
-        <ThemedText type="subtitle">{t('notes.title')}</ThemedText>
-        <AccountsNotSetUp />
-      </Screen>
-    );
-  }
-  if (session === undefined) {
-    return (
-      <Screen>
-        <DocsSubNav />
-        <ActivityIndicator style={styles.loading} />
-      </Screen>
-    );
-  }
   return (
     <Screen>
       <DocsSubNav />
-      {session ? <NotesList /> : <SignIn />}
+      <NotesList />
     </Screen>
   );
 }
 
-const STATUS_KEY = {
-  loading: 'status.loading',
-  syncing: 'status.syncing',
-  synced: 'status.synced',
-  offline: 'status.offline',
-} as const;
+/** "Saved on this device", with buttons to export a backup file and import one. */
+function Backup() {
+  const { store } = useAccount();
+  const { t } = useI18n();
+  const [message, setMessage] = useState<string | null>(null);
+  const day = new Date().toISOString().slice(0, 10);
+  const exportFile = async () => {
+    setMessage(null);
+    try {
+      await saveBackupFile(`interlinear-bible-backup-${day}.json`, store.exportBackup());
+    } catch {
+      // Share sheet closed: nothing to do.
+    }
+  };
+  const importFile = async () => {
+    setMessage(null);
+    const text = await pickBackupFile();
+    if (text == null) return;
+    const n = store.importBackup(text);
+    setMessage(n == null ? t('backup.notBackup') : n === 0 ? t('backup.nothingNew') : t('backup.imported', { n }));
+  };
+  return (
+    <ThemedView type="backgroundElement" style={styles.backup}>
+      <ThemedText type="small" themeColor="textSecondary">
+        {t('backup.onDevice')}
+        {Platform.OS === 'web' ? ` ${t('backup.browserWarning')}` : ''}
+      </ThemedText>
+      <View style={styles.backupButtons}>
+        <Pressable onPress={exportFile} accessibilityRole="button">
+          <ThemedText type="linkPrimary">{t('backup.export')}</ThemedText>
+        </Pressable>
+        {canImportBackup && (
+          <Pressable onPress={importFile} accessibilityRole="button">
+            <ThemedText type="linkPrimary">{t('backup.import')}</ThemedText>
+          </Pressable>
+        )}
+      </View>
+      {message && <ThemedText type="smallBold">{message}</ThemedText>}
+    </ThemedView>
+  );
+}
 
 function NotesList() {
-  const { session, signOut } = useAccount();
-  const { notes, status, outbox } = useStoreState();
+  const { notes } = useStoreState();
   const [query, setQuery] = useState('');
   const router = useRouter();
   const theme = useTheme();
@@ -76,14 +90,7 @@ function NotesList() {
         </Pressable>
       </View>
 
-      <View style={styles.account}>
-        <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-          {session?.user.email} · {status === 'syncing' && outbox.length ? t('status.savingN', { n: outbox.length }) : t(STATUS_KEY[status])}
-        </ThemedText>
-        <Pressable onPress={signOut} accessibilityRole="button">
-          <ThemedText type="linkPrimary">{t('common.signOut')}</ThemedText>
-        </Pressable>
-      </View>
+      <Backup />
 
       <TextInput
         value={query}
@@ -134,12 +141,11 @@ function NotesList() {
 }
 
 const styles = StyleSheet.create({
-  loading: { marginTop: Spacing.six },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   newButton: { backgroundColor: Accent, borderRadius: Spacing.two, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three },
   newButtonText: { color: '#fff', fontWeight: 700 },
-  account: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-  flex: { flex: 1 },
+  backup: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
+  backupButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.four },
   search: { borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two, fontSize: 16 },
   card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
   refs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.one },
