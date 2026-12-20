@@ -1,5 +1,8 @@
-# Builds the web version of the app and publishes it with GitHub Pages:
-#   https://<owner>.github.io/<repo>/
+# Publishes the website with GitHub Pages:
+#   https://<owner>.github.io/<repo>/       front page, privacy, support, credits (the website/ folder)
+#   https://<owner>.github.io/<repo>/app/   the Bible reader (built from this app)
+# Once a custom domain (ilbible.org) is attached in Settings > Pages, add a repository
+# variable CUSTOM_DOMAIN=ilbible.org so the reader is built for https://ilbible.org/app/.
 # Runs on every push to main, or by hand (Actions tab > Deploy website > Run workflow).
 #
 # Accounts, notes and documents need a cloud Supabase project. When you have one, add
@@ -46,7 +49,8 @@ jobs:
 
       - name: Build website
         env:
-          WEB_BASE_URL: /${{ github.event.repository.name }}
+          # The reader lives in the app/ sub-folder: /app on the custom domain, /<repo>/app on github.io.
+          WEB_BASE_URL: ${{ vars.CUSTOM_DOMAIN != '' && '/app' || format('/{0}/app', github.event.repository.name) }}
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
           # Development lock: the site asks for a password. This is the password's SHA-256
@@ -54,12 +58,14 @@ jobs:
           # either way, so it lives here (a repository secret SITE_PASSWORD_SHA256 overrides it).
           # To open the site to everyone later, delete this line.
           EXPO_PUBLIC_SITE_PASSWORD_SHA256: ${{ secrets.SITE_PASSWORD_SHA256 || '6cc9443399acd8aa227e6623999254d57e95a04f18223b7f9751e743be21765a' }}
-        run: npx expo export --platform web --output-dir dist
+        run: npx expo export --platform web --output-dir dist/app
 
       - name: Prepare for GitHub Pages
-        # 404.html = the app itself, so links like /bible-app/notes work when opened directly.
+        # The website pages go at the top. 404.html = the reader itself, so links like
+        # /app/docs/notes work when opened directly (GitHub Pages has one 404 page per site).
         run: |
-          cp dist/index.html dist/404.html
+          cp -r website/. dist/
+          cp dist/app/index.html dist/404.html
           touch dist/.nojekyll
 
       - uses: actions/configure-pages@v6
