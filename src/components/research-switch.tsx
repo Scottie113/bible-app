@@ -4,7 +4,6 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 export type ResearchSide = 'atlas' | 'objects';
@@ -55,11 +54,11 @@ export function ResearchSwitch({ side, inScreen }: { side: ResearchSide; inScree
 const styles = StyleSheet.create({
   row: { alignItems: 'center' },
   inScreen: { marginTop: Platform.OS === 'web' ? -12 : 0 },
-  // Square-ish corners, unlike the round nav bar, so the switch reads as its own control.
-  track: { flexDirection: 'row', borderRadius: 6, padding: 4, gap: 4, width: '100%', maxWidth: 420 },
-  side: { flex: 1, alignItems: 'center', paddingVertical: Spacing.two, borderRadius: 4 },
+  // Square-ish corners and smaller than the round nav bar, so it reads as a sub-menu of Research.
+  track: { flexDirection: 'row', borderRadius: 6, padding: 3, gap: 3, width: '100%', maxWidth: 280 },
+  side: { flex: 1, alignItems: 'center', paddingVertical: 5, borderRadius: 4 },
   on: { backgroundColor: BLUE },
   pressed: { opacity: 0.6 },
-  label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
   onLabel: { color: '#ffffff' },
 });

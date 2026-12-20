@@ -34,6 +34,13 @@ export const HighlightColors = {
 
 export const Accent = '#3c87f7';
 
+/** Each picker has its own color, so its button and chip read as a pair. */
+export const PickerColor = {
+  language: '#16a34a', // green
+  version: Accent, // blue
+  meaning: '#8b5cf6', // purple
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */

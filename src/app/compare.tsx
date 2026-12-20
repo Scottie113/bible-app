@@ -26,7 +26,7 @@ import { ThemedView } from '@/components/themed-view';
 import { useVerseScroll } from '@/components/use-verse-scroll';
 import { VersionCredit } from '@/components/version-credit';
 import { WordSheet } from '@/components/word-sheet';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Fonts, PickerColor, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 /**
@@ -82,9 +82,9 @@ export default function OriginalScreen() {
           {t('orig.compareWith', { lang: langName })}
         </ThemedText>
         <View style={styles.row}>
-          <PickerButton label={t('orig.versions')} onPress={() => setPicker('versions')} />
+          <PickerButton label={t('orig.versions')} onPress={() => setPicker('versions')} color={PickerColor.version} />
           {compare.length ? (
-            compare.map((id) => <SelectedChip key={id} label={getTranslation(id).abbreviation} />)
+            compare.map((id) => <SelectedChip key={id} label={getTranslation(id).abbreviation} color={PickerColor.version} />)
           ) : (
             <ThemedText type="small" themeColor="textSecondary">
               {t('orig.noneOnly', { lang: langName })}
@@ -92,8 +92,8 @@ export default function OriginalScreen() {
           )}
         </View>
         <View style={styles.row}>
-          <PickerButton label={t('orig.meaning')} onPress={() => setPicker('meaning')} />
-          <SelectedChip label={meaningLabel} />
+          <PickerButton label={t('orig.meaning')} onPress={() => setPicker('meaning')} color={PickerColor.meaning} />
+          <SelectedChip label={meaningLabel} color={PickerColor.meaning} />
           <Toggle
             label={t('orig.pronunciation')}
             on={showTranslit}

@@ -4,6 +4,7 @@ import { APP_LANGUAGES } from '@/bible/languages';
 import { useReadingLocation } from '@/bible/reading-location';
 import { PickerButton, SelectedChip } from '@/components/picker-button';
 import { PickerSheet } from '@/components/picker-sheet';
+import { PickerColor } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
 /**
@@ -17,8 +18,8 @@ export function LanguagePicker() {
   const current = APP_LANGUAGES.find((l) => l.id === language) ?? APP_LANGUAGES[0];
   return (
     <>
-      <PickerButton label={t('language.button')} onPress={() => setOpen(true)} />
-      <SelectedChip label={current.label} />
+      <PickerButton label={t('language.button')} onPress={() => setOpen(true)} color={PickerColor.language} />
+      <SelectedChip label={current.label} color={PickerColor.language} />
       <PickerSheet
         visible={open}
         title={t('language.button')}
