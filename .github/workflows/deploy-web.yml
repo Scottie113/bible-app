@@ -53,11 +53,8 @@ jobs:
           WEB_BASE_URL: ${{ vars.CUSTOM_DOMAIN != '' && '/app' || format('/{0}/app', github.event.repository.name) }}
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
-          # Development lock: the site asks for a password. This is the password's SHA-256
-          # fingerprint, never the password itself. It ends up in the public web bundle
-          # either way, so it lives here (a repository secret SITE_PASSWORD_SHA256 overrides it).
-          # To open the site to everyone later, delete this line.
-          EXPO_PUBLIC_SITE_PASSWORD_SHA256: ${{ secrets.SITE_PASSWORD_SHA256 || '6cc9443399acd8aa227e6623999254d57e95a04f18223b7f9751e743be21765a' }}
+          # No password: the site is open to everyone (opened 2026-12-20). To lock it again,
+          # set EXPO_PUBLIC_SITE_PASSWORD_SHA256 here to the SHA-256 fingerprint of a password.
         run: npx expo export --platform web --output-dir dist/app
 
       - name: Prepare for GitHub Pages
