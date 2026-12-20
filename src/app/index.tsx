@@ -18,7 +18,7 @@ import { PickerSheet } from '@/components/picker-sheet';
 import { useVerseScroll } from '@/components/use-verse-scroll';
 import { VersionCredit } from '@/components/version-credit';
 import { VerseActions, type VerseMention } from '@/components/verse-actions';
-import { Fonts, HighlightColors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, HighlightColors, MaxContentWidth, PickerColor, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useStoreState } from '@/sync/account';
@@ -72,8 +72,8 @@ export default function ReadScreen() {
       <ChapterHeader />
       <View style={styles.versionRow}>
         <LanguagePicker />
-        <PickerButton label={t('read.version')} onPress={() => setPickingVersion(true)} />
-        <SelectedChip label={getTranslation(translation).abbreviation} />
+        <PickerButton label={t('read.version')} onPress={() => setPickingVersion(true)} color={PickerColor.version} />
+        <SelectedChip label={getTranslation(translation).abbreviation} color={PickerColor.version} />
       </View>
       <PickerSheet
         visible={pickingVersion}

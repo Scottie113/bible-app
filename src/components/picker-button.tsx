@@ -5,11 +5,11 @@ import { ThemedView } from '@/components/themed-view';
 import { Accent, Spacing } from '@/constants/theme';
 
 /** Opens a picker window: "Versions ▾". */
-export function PickerButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function PickerButton({ label, onPress, color = Accent }: { label: string; onPress: () => void; color?: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
-      <View style={styles.button}>
-        <ThemedText type="smallBold" style={styles.buttonText}>
+      <View style={[styles.button, { borderColor: color }]}>
+        <ThemedText type="smallBold" style={{ color }}>
           {label} ▾
         </ThemedText>
       </View>
@@ -17,12 +17,19 @@ export function PickerButton({ label, onPress }: { label: string; onPress: () =>
   );
 }
 
-/** Shows something that is selected (not a button). */
-export function SelectedChip({ label }: { label: string }) {
+/** Shows something that is selected (not a button), tinted to match its picker button. */
+export function SelectedChip({ label, color }: { label: string; color?: string }) {
+  if (!color) {
+    return (
+      <ThemedView type="backgroundSelected" style={styles.chip}>
+        <ThemedText type="smallBold">{label}</ThemedText>
+      </ThemedView>
+    );
+  }
   return (
-    <ThemedView type="backgroundSelected" style={styles.chip}>
+    <View style={[styles.chip, { backgroundColor: `${color}2e` }]}>
       <ThemedText type="smallBold">{label}</ThemedText>
-    </ThemedView>
+    </View>
   );
 }
 
@@ -32,9 +39,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
     borderWidth: 1,
-    borderColor: Accent,
   },
-  buttonText: { color: Accent },
   chip: { paddingVertical: Spacing.one, paddingHorizontal: Spacing.three, borderRadius: Spacing.three },
   pressed: { opacity: 0.6 },
 });
