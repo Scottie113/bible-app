@@ -137,6 +137,7 @@ export const en = {
 
   'notes.title': 'Notes',
   'backup.onDevice': 'Your notes, highlights and documents are saved on this device only. To keep a copy or move them to another device, export a backup and import it there.',
+  'backup.onDeviceNotes': 'Your notes and highlights are saved on this device only. To keep a copy or move them to another device, export a backup and import it there.',
   'backup.browserWarning': 'Clearing your browser data, using a private window, or (on iPhone and iPad) not opening this site for 7 days can erase them, so export a backup now and then.',
   'backup.export': 'Export backup',
   'backup.import': 'Import backup',

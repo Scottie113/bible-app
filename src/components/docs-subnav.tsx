@@ -3,11 +3,17 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { HAS_DOCUMENTS } from '@/constants/edition';
 import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n/use-i18n';
 
-/** The Documents tab holds documents and notes: this switches between their lists. */
+/** The Documents tab holds documents and notes: this switches between their lists. The website has notes only. */
 export function DocsSubNav() {
+  if (!HAS_DOCUMENTS) return null;
+  return <SubNav />;
+}
+
+function SubNav() {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useI18n();

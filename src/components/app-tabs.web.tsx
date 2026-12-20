@@ -10,6 +10,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { Image, Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 
+import { HAS_DOCUMENTS } from '@/constants/edition';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n/use-i18n';
@@ -46,8 +47,9 @@ export default function AppTabs() {
           <ResearchButton>{t('tabs.research')}</ResearchButton>
           <TabTrigger name="atlas" href="/atlas" style={styles.hidden} />
           <TabTrigger name="objects" href="/objects" style={styles.hidden} />
-          <TabTrigger name="docs" href="/docs" asChild>
-            <TabButton>{t('tabs.documents')}</TabButton>
+          {/* The website has notes only; the installed apps also have Documents (the word processor). */}
+          <TabTrigger name="docs" href={HAS_DOCUMENTS ? '/docs' : '/docs/notes'} asChild>
+            <TabButton>{t(HAS_DOCUMENTS ? 'tabs.documents' : 'tabs.notes')}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

@@ -132,6 +132,7 @@ export const zhHans: Strings = {
 
   'notes.title': '笔记',
   'backup.onDevice': '你的笔记、标记和文档只保存在这台设备上。如需备份或转到另一台设备，请导出备份文件，再在那台设备上导入。',
+  'backup.onDeviceNotes': '你的笔记和标记只保存在这台设备上。如需备份或转到另一台设备，请导出备份文件，再在那台设备上导入。',
   'backup.browserWarning': '清除浏览器数据、使用隐私窗口，或（在 iPhone 和 iPad 上）7 天不打开本网站，都可能使它们被删除，请不时导出备份。',
   'backup.export': '导出备份',
   'backup.import': '导入备份',

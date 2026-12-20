@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { getTemplates } from '@/components/editor/templates';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { HAS_DOCUMENTS } from '@/constants/edition';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -20,6 +21,7 @@ import { useAccount, useStoreState } from '@/sync/account';
 const TITLE_SAVE_DELAY_MS = 600;
 
 export default function DocScreen() {
+  if (!HAS_DOCUMENTS) return <Redirect href="/docs/notes" />;
   return <DocEditor />;
 }
 
