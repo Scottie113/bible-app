@@ -135,6 +135,7 @@ export const es: Strings = {
 
   'notes.title': 'Notas',
   'backup.onDevice': 'Sus notas, resaltados y documentos se guardan solo en este dispositivo. Para tener una copia o pasarlos a otro dispositivo, exporte una copia de seguridad e impórtela allí.',
+  'backup.onDeviceNotes': 'Sus notas y resaltados se guardan solo en este dispositivo. Para tener una copia o pasarlos a otro dispositivo, exporte una copia de seguridad e impórtela allí.',
   'backup.browserWarning': 'Borrar los datos del navegador, usar una ventana privada o (en iPhone y iPad) no abrir este sitio durante 7 días puede borrarlos; exporte una copia de seguridad de vez en cuando.',
   'backup.export': 'Exportar copia de seguridad',
   'backup.import': 'Importar copia de seguridad',

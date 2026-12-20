@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { getTemplates } from '@/components/editor/templates';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { HAS_DOCUMENTS } from '@/constants/edition';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n/use-i18n';
@@ -14,6 +15,7 @@ import { useStoreState } from '@/sync/account';
 
 /** Documents: sermons, study guides and other longer writing. */
 export default function DocsScreen() {
+  if (!HAS_DOCUMENTS) return <Redirect href="/docs/notes" />;
   return (
     <Screen>
       <DocsSubNav />

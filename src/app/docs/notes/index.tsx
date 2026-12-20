@@ -7,6 +7,7 @@ import { DocsSubNav } from '@/components/docs-subnav';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { HAS_DOCUMENTS } from '@/constants/edition';
 import { Accent, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n/use-i18n';
@@ -46,7 +47,7 @@ function Backup() {
   return (
     <ThemedView type="backgroundElement" style={styles.backup}>
       <ThemedText type="small" themeColor="textSecondary">
-        {t('backup.onDevice')}
+        {t(HAS_DOCUMENTS ? 'backup.onDevice' : 'backup.onDeviceNotes')}
         {Platform.OS === 'web' ? ` ${t('backup.browserWarning')}` : ''}
       </ThemedText>
       <View style={styles.backupButtons}>

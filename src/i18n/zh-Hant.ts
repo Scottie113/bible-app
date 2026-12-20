@@ -132,6 +132,7 @@ export const zhHant: Strings = {
 
   'notes.title': '筆記',
   'backup.onDevice': '你的筆記、標記和文件只儲存在這台裝置上。如需備份或轉到另一台裝置，請匯出備份檔案，再在那台裝置上匯入。',
+  'backup.onDeviceNotes': '你的筆記和標記只儲存在這台裝置上。如需備份或轉到另一台裝置，請匯出備份檔案，再在那台裝置上匯入。',
   'backup.browserWarning': '清除瀏覽器資料、使用私密視窗，或（在 iPhone 和 iPad 上）7 天不開啟本網站，都可能使它們被刪除，請不時匯出備份。',
   'backup.export': '匯出備份',
   'backup.import': '匯入備份',
